@@ -371,6 +371,10 @@ a.btn { text-decoration: none; }
 .qform { margin: 0; }
 .ans { display: flex; align-items: center; gap: 10px; max-width: 440px; }
 .ans input { min-width: 0; min-height: 54px; padding: 8px 16px; font-size: 21px; }
+.xprev { min-height: 1.6em; margin: 8px 0 0; font-size: 17px; line-height: 1.6; }
+.xprev .k { color: var(--ink2); font-size: 14px; }
+.xprev .m { font-weight: 700; }
+.xhelp { margin: 2px 0 0; }
 .unit { flex: none; font-size: 17px; color: var(--ink2); }
 .choices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .choices.row3 { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); max-width: 440px; }
@@ -3021,6 +3025,1972 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     ]
   });
 
+  /* ================= LỚP 7, 8 – BIỂU THỨC ĐẠI SỐ: ĐA THỨC VÀ PHÂN THỨC ================= */
+  /* Đơn thức {c: phân số, m: {biến: số mũ}}; đa thức là mảng đơn thức đã thu gọn (không còn hạng tử đồng dạng, không có hệ số 0). */
+  const mClean = function (m) { const o = {}; Object.keys(m).forEach(function (v) { if (m[v]) o[v] = m[v]; }); return o; };
+  const mKey = function (m) { return Object.keys(m).filter(function (v) { return m[v]; }).sort().map(function (v) { return v + m[v]; }).join(''); };
+  const mDeg = function (m) { return Object.keys(m).reduce(function (s, v) { return s + m[v]; }, 0); };
+  function Pn(ts) {
+    const map = {}, keys = [];
+    ts.forEach(function (t) {
+      const k = mKey(t.m);
+      if (map[k]) map[k] = { c: Fadd(map[k].c, t.c), m: map[k].m };
+      else { map[k] = { c: t.c, m: mClean(t.m) }; keys.push(k); }
+    });
+    return keys.map(function (k) { return map[k]; }).filter(function (t) { return t.c.n !== 0; });
+  }
+  const Pconst = function (f) { return f.n === 0 ? [] : [{ c: f, m: {} }]; };
+  const Pvar = function (v) { const m = {}; m[v] = 1; return [{ c: F(1), m: m }]; };
+  const Padd = function (p, q) { return Pn(p.concat(q)); };
+  const Pneg = function (p) { return p.map(function (t) { return { c: F(-t.c.n, t.c.d), m: t.m }; }); };
+  const Psub = function (p, q) { return Padd(p, Pneg(q)); };
+  function Pmul(p, q) {
+    const out = [];
+    p.forEach(function (a) {
+      q.forEach(function (b) {
+        const m = Object.assign({}, a.m);
+        Object.keys(b.m).forEach(function (v) { m[v] = (m[v] || 0) + b.m[v]; });
+        out.push({ c: Fmul(a.c, b.c), m: m });
+      });
+    });
+    const r = Pn(out);
+    if (r.length > 400) throw new Error('Đa thức quá dài');
+    return r;
+  }
+  const Ppow = function (p, e) { let r = Pconst(F(1)); for (let i = 0; i < e; i++) r = Pmul(r, p); return r; };
+  const Peq = function (p, q) { return Psub(p, q).length === 0; };
+  const Pdeg = function (p) { return p.reduce(function (s, t) { return Math.max(s, mDeg(t.m)); }, p.length ? 0 : -1); };
+  const Pval = function (p, env) { return p.reduce(function (s, t) { return s + Fval(t.c) * Object.keys(t.m).reduce(function (x, v) { return x * Math.pow(env[v], t.m[v]); }, 1); }, 0); };
+  /* Đọc nhanh đơn thức kiểu 'x2y' = x²y và đa thức [[3, 'x2'], [−2, 'x'], [5, '']] */
+  const mono = function (s) { const m = {}; (String(s).match(/[a-z]\d*/g) || []).forEach(function (p) { m[p[0]] = (m[p[0]] || 0) + (p.length > 1 ? +p.slice(1) : 1); }); return m; };
+  const rawP = function (arr) { return arr.map(function (a) { return { c: typeof a[0] === 'number' ? F(a[0]) : a[0], m: mono(a[1]) }; }); };
+  const PP = function (arr) { return Pn(rawP(arr)); };
+
+  /* Sắp xếp: bậc giảm dần, rồi số mũ của biến đứng trước trong bảng chữ cái giảm dần (x² + 2xy + y²). */
+  function Psort(p) {
+    const vars = uniq([].concat.apply([], p.map(function (t) { return Object.keys(t.m); }))).sort();
+    return p.slice().sort(function (a, b) {
+      const d = mDeg(b.m) - mDeg(a.m);
+      if (d) return d;
+      for (let i = 0; i < vars.length; i++) { const e = (b.m[vars[i]] || 0) - (a.m[vars[i]] || 0); if (e) return e; }
+      return 0;
+    });
+  }
+  const mHTML = function (m) { return Object.keys(m).filter(function (v) { return m[v]; }).sort().map(function (v) { return m[v] === 1 ? v : v + '<sup>' + m[v] + '</sup>'; }).join(''); };
+  const mTXT = function (m) { return Object.keys(m).filter(function (v) { return m[v]; }).sort().map(function (v) { return m[v] === 1 ? v : v + '^' + m[v]; }).join(''); };
+  function tAbs(t, html) {
+    const a = F(Math.abs(t.c.n), t.c.d), mv = html ? mHTML(t.m) : mTXT(t.m);
+    if (!mv) return html ? frac(a) : (a.d === 1 ? String(a.n) : a.n + '/' + a.d);
+    if (a.n === 1 && a.d === 1) return mv;
+    if (a.d === 1) return (html ? N(a.n) : String(a.n)) + mv;
+    return html ? fR(a.n, a.d) + mv : '(' + a.n + '/' + a.d + ')' + mv;
+  }
+  /* Viết đa thức. keep: giữ nguyên thứ tự (và cả các hạng tử đồng dạng nếu chưa thu gọn). */
+  function Pfmt(p, html, keep) {
+    const ts = keep ? p : Psort(p);
+    if (!ts.length) return '0';
+    return ts.map(function (t, i) {
+      const neg = t.c.n < 0, body = tAbs(t, html);
+      if (i === 0) return (neg ? (html ? '−' : '-') : '') + body;
+      return (neg ? (html ? ' − ' : ' - ') : ' + ') + body;
+    }).join('');
+  }
+  const ph = function (p) { return Pfmt(p, true); };
+  const ptx = function (p) { return Pfmt(p, false); };
+  const phk = function (p) { return Pfmt(p, true, true); };
+  const ptk = function (p) { return Pfmt(p, false, true); };
+  /* Có cần ngoặc khi làm thừa số? Cần khi có từ hai hạng tử trở lên hoặc bắt đầu bằng dấu trừ. */
+  const needPar = function (p) { return p.length > 1 || (p.length === 1 && p[0].c.n < 0); };
+  const parH = function (p) { return needPar(p) ? '(' + ph(p) + ')' : ph(p); };
+  const parT = function (p) { return needPar(p) ? '(' + ptx(p) + ')' : ptx(p); };
+  /* Đáp án dạng đa thức */
+  const AP = function (p) { return { txt: ptx(p), html: ph(p) }; };
+  /* Đáp án dạng tích: k · đơn thức · (đa thức)^e …; fs = [[đa thức, số mũ], …] */
+  function AF(k, m, fs) {
+    const mm = mono(m || '');
+    let h = '', t = '';
+    if (k === -1) { h = '−'; t = '-'; } else if (k !== 1 || (!mKey(mm) && !fs.length)) { h = N(k); t = String(k); }
+    h += mHTML(mm); t += mTXT(mm);
+    fs.forEach(function (f) { h += '(' + ph(f[0]) + ')' + (f[1] > 1 ? '<sup>' + f[1] + '</sup>' : ''); t += '(' + ptx(f[0]) + ')' + (f[1] > 1 ? '^' + f[1] : ''); });
+    return { txt: t, html: h };
+  }
+  /* Đáp án dạng phân thức tử/mẫu (đã tối giản); mẫu là hằng số 1 thì là đa thức. */
+  function AR(n, d) {
+    if (d.length === 1 && !mKey(d[0].m) && d[0].c.n === 1 && d[0].c.d === 1) return AP(n);
+    const dt = d.length === 1 && d[0].c.n > 0 && d[0].c.d === 1 && (Object.keys(d[0].m).length === 0 || (d[0].c.n === 1 && Object.keys(d[0].m).length === 1 && mDeg(d[0].m) === 1)) ? ptx(d) : '(' + ptx(d) + ')';
+    const nt = n.length > 1 ? '(' + ptx(n) + ')' : ptx(n);
+    return { txt: nt + '/' + dt, html: fR(ph(n), ph(d)) };
+  }
+  /* Câu hỏi có đáp án là biểu thức. expect: 'poly' (đa thức thu gọn), 'factor' (tích, cần đủ số nhân tử), 'frac' (phân thức tối giản). */
+  function QX(html, ans, hint, explain, extra) {
+    return Object.assign({ type: 'expr', html: html, answer: ans.txt, answerHtml: ans.html, hint: hint || '', explain: explain || '', expect: 'poly' }, extra || {});
+  }
+
+  /* ----- Đọc biểu thức con gõ ----- */
+  const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function tokExpr(s) {
+    const T = [];
+    let i = 0, sp = false;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === ' ') { sp = true; i++; continue; }
+      const prev = T[T.length - 1], adj = !sp;
+      sp = false;
+      if (/\d/.test(c)) {
+        let j = i;
+        while (j < s.length && /\d/.test(s[j])) j++;
+        let dec = '';
+        if ((s[j] === ',' || s[j] === '.') && /\d/.test(s[j + 1] || '')) { let k = j + 1; while (k < s.length && /\d/.test(s[k])) k++; dec = s.slice(j + 1, k); }
+        const ip = s.slice(i, j);
+        if (adj && prev && (prev.t === 'v' || prev.t === ')') && !dec) {
+          /* x2 hoặc (x + 1)2: chữ số viết liền sau biến hay dấu ngoặc là số mũ */
+          T.push({ t: '^' }); T.push({ t: 'n', v: F(+ip), raw: ip });
+        } else if (dec) {
+          if (dec.length > 6) return null;
+          T.push({ t: 'n', v: red(F(+(ip + dec), Math.pow(10, dec.length))), raw: ip + ',' + dec });
+        } else {
+          if (ip.length > 9) return null;
+          T.push({ t: 'n', v: F(+ip), raw: ip });
+        }
+        i = dec ? j + 1 + dec.length : j;
+        continue;
+      }
+      if (/[a-z]/.test(c)) { T.push({ t: 'v', v: c }); i++; continue; }
+      if ('+-*/^()'.indexOf(c) >= 0) { T.push({ t: c }); i++; continue; }
+      if (c === '.') { T.push({ t: '*' }); i++; continue; }
+      return null;
+    }
+    return T;
+  }
+  function parseExprAST(raw) {
+    let s = norm(raw).toLowerCase().replace(/[×·∙•]/g, '*').replace(/:/g, '/').replace(/[\[{]/g, '(').replace(/[\]}]/g, ')');
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return SUPS.indexOf(c); }).join(''); });
+    s = s.replace(/^[a-z][a-z0-9]*\s*(\(\s*[a-z]\s*(,\s*[a-z]\s*)?\))?\s*=\s*/, '').trim();
+    if (!s || s.length > 160 || /=/.test(s)) return null;
+    const T = tokExpr(s);
+    if (!T || !T.length) return null;
+    let i = 0;
+    const take = function (t) { if (T[i] && T[i].t === t) { i++; return true; } return false; };
+    const starts = function (tk) { return tk && (tk.t === 'n' || tk.t === 'v' || tk.t === '('); };
+    function primary() {
+      const tk = T[i];
+      if (!tk) throw new Error('hết');
+      if (tk.t === 'n') { i++; return { k: 'num', v: tk.v, raw: tk.raw }; }
+      if (tk.t === 'v') { i++; return { k: 'var', v: tk.v }; }
+      if (tk.t === '(') { i++; const e = sum(); if (!take(')')) throw new Error(')'); return { k: 'grp', a: e }; }
+      throw new Error('ký hiệu');
+    }
+    function power() {
+      const b = primary();
+      if (!take('^')) return b;
+      const par = take('('), tk = T[i];
+      if (!tk || tk.t !== 'n' || tk.v.d !== 1 || tk.v.n > 12) throw new Error('mũ');
+      i++;
+      if (par && !take(')')) throw new Error(')');
+      return { k: 'pow', a: b, e: tk.v.n };
+    }
+    function unary() { if (take('-')) return { k: 'neg', a: unary() }; if (take('+')) return unary(); return power(); }
+    function seq() { const fs = [unary()]; while (starts(T[i])) fs.push(power()); return fs.length === 1 ? fs[0] : { k: 'mul', fs: fs, imp: true }; }
+    function product() {
+      let a = seq();
+      for (;;) {
+        if (take('*')) { const b = seq(); a = a.k === 'mul' && !a.imp ? { k: 'mul', fs: a.fs.concat([b]) } : { k: 'mul', fs: [a, b] }; }
+        else if (take('/')) a = { k: 'div', a: a, b: seq() };
+        else return a;
+      }
+    }
+    function sum() {
+      const ts = [{ s: 1, a: product() }];
+      for (;;) {
+        if (take('+')) ts.push({ s: 1, a: product() });
+        else if (take('-')) ts.push({ s: -1, a: product() });
+        else break;
+      }
+      return ts.length === 1 ? ts[0].a : { k: 'add', ts: ts };
+    }
+    try { const e = sum(); return i === T.length ? e : null; } catch (err) { return null; }
+  }
+  const ONE = Pconst(F(1));
+  /* Giá trị của biểu thức: phân thức {n: tử, d: mẫu} (chưa rút gọn) */
+  function evalAST(e) {
+    switch (e.k) {
+      case 'num': return { n: Pconst(e.v), d: ONE };
+      case 'var': return { n: Pvar(e.v), d: ONE };
+      case 'grp': return evalAST(e.a);
+      case 'neg': { const r = evalAST(e.a); return { n: Pneg(r.n), d: r.d }; }
+      case 'pow': { const r = evalAST(e.a); return { n: Ppow(r.n, e.e), d: Ppow(r.d, e.e) }; }
+      case 'mul': return e.fs.map(evalAST).reduce(function (x, y) { return { n: Pmul(x.n, y.n), d: Pmul(x.d, y.d) }; });
+      case 'div': {
+        const x = evalAST(e.a), y = evalAST(e.b);
+        if (!y.n.length) throw new Error('chia cho 0');
+        return { n: Pmul(x.n, y.d), d: Pmul(x.d, y.n) };
+      }
+      case 'add': return e.ts.map(function (t) { const r = evalAST(t.a); return t.s < 0 ? { n: Pneg(r.n), d: r.d } : r; }).reduce(function (x, y) {
+        return Peq(x.d, y.d) ? { n: Padd(x.n, y.n), d: x.d } : { n: Padd(Pmul(x.n, y.d), Pmul(y.n, x.d)), d: Pmul(x.d, y.d) };
+      });
+    }
+    throw new Error('nút lạ');
+  }
+  function exprValue(raw) {
+    const a = typeof raw === 'string' ? parseExprAST(raw) : raw;
+    if (!a) return null;
+    try { const v = evalAST(a); return v.d.length === 1 && !mKey(v.d[0].m) ? { n: Pn(v.n.map(function (t) { return { c: Fdiv(t.c, v.d[0].c), m: t.m }; })), d: ONE } : v; } catch (err) { return null; }
+  }
+  const flatMul = function (e) { return e.k === 'mul' ? [].concat.apply([], e.fs.map(flatMul)) : [e]; };
+  const unNeg = function (e) { while (e.k === 'neg') e = e.a; return e; };
+  const hasDiv = function (e) { return e.k === 'div' || (e.a && typeof e.a === 'object' && hasDiv(e.a)) || (e.b && hasDiv(e.b)) || (e.fs && e.fs.some(hasDiv)) || (e.ts && e.ts.some(function (t) { return hasDiv(t.a); })); };
+  /* Một hạng tử viết gọn: một số (nếu có) nhân với các lũy thừa của biến, mỗi biến một lần. */
+  function termInfo(e) {
+    e = unNeg(e);
+    let den = false;
+    if (e.k === 'div') { if (unNeg(e.b).k !== 'num') return { flat: false }; den = true; e = unNeg(e.a); }
+    const fs = flatMul(e), seen = {};
+    let nums = 0, flat = true, dup = false;
+    fs.forEach(function (f) {
+      f = unNeg(f);
+      if (f.k === 'num') nums++;
+      else if (f.k === 'var' || (f.k === 'pow' && f.a.k === 'var')) { const v = f.k === 'var' ? f.v : f.a.v; if (seen[v]) dup = true; seen[v] = 1; }
+      else if (f.k === 'pow' && f.a.k === 'num') nums += 2;
+      else flat = false;
+    });
+    return { flat: flat, collected: flat && !dup && nums <= 1, den: den };
+  }
+  function polyForm(ast) {
+    const top = ast.k === 'add' ? ast.ts.map(function (t) { return t.a; }) : [ast];
+    if (top.length === 1 && unNeg(top[0]).k === 'num') return { flat: true, collected: true, degs: [0] };
+    const inf = top.map(termInfo);
+    if (!inf.every(function (x) { return x.flat; })) return { flat: false, collected: false };
+    const keys = [], degs = [];
+    top.forEach(function (t) { const v = exprValue(t); if (v && v.n.length === 1) { keys.push(mKey(v.n[0].m)); degs.push(mDeg(v.n[0].m)); } else keys.push('?'); });
+    const distinct = keys.indexOf('?') < 0 && uniq(keys).length === keys.length;
+    return { flat: true, collected: distinct && inf.every(function (x) { return x.collected; }), degs: degs };
+  }
+  /* Đếm số nhân tử khác hằng số của một tích (tính cả số mũ): 2x(x − 3)(x + 3) có 3 nhân tử. */
+  function factorCount(e) {
+    e = unNeg(e);
+    return flatMul(e).reduce(function (s, f) { return s + fCount(f); }, 0);
+  }
+  function fCount(f) {
+    let e = 1;
+    f = unNeg(f);
+    if (f.k === 'pow') { e = f.e; f = unNeg(f.a); }
+    if (f.k === 'num') return 0;
+    if (f.k === 'var') return e;
+    if (f.k === 'grp') {
+      const inner = unNeg(f.a);
+      if (inner.k === 'add') { const v = exprValue(inner); return v && Pdeg(v.n) > 0 ? e : 0; }
+      return e * factorCount(inner);
+    }
+    if (f.k === 'mul') return e * factorCount(f);
+    return e;
+  }
+  /* Các nhân tử là tổng (trong ngoặc) của một tích */
+  function groupPolys(e) {
+    const out = [];
+    flatMul(unNeg(e)).forEach(function (f) {
+      f = unNeg(f);
+      if (f.k === 'pow') f = unNeg(f.a);
+      if (f.k === 'grp' && unNeg(f.a).k === 'add') { const v = exprValue(f.a); if (v && Pdeg(v.d) <= 0) out.push(v.n); }
+    });
+    return out;
+  }
+  const intContent = function (p) { return p.every(function (t) { return t.c.d === 1; }) ? p.reduce(function (g, t) { return gcd(g, t.c.n); }, 0) : 1; };
+  /* Chấm đáp án biểu thức */
+  function gradeExpr(q, input) {
+    const ast = parseExprAST(input);
+    if (!ast) return { ok: false, code: 'invalid' };
+    let v;
+    try { v = evalAST(ast); } catch (err) { return { ok: false, code: 'invalid' }; }
+    const A = exprValue(q.answer), OK = { ok: true, code: 'ok' };
+    if (!A) return { ok: false, code: 'invalid' };
+    if (!Peq(Pmul(v.n, A.d), Pmul(A.n, v.d))) {
+      if (A.n.length && Peq(Pmul(v.n, A.d), Pneg(Pmul(A.n, v.d)))) return { ok: false, code: 'sign' };
+      return { ok: false, code: 'wrong' };
+    }
+    const want = q.expect || 'poly';
+    if (want === 'factor') {
+      /* đủ số nhân tử và không nhân tử nào còn thừa số chung là số (2x − 6 phải viết 2(x − 3)) */
+      if (factorCount(ast) < q.factors || groupPolys(ast).some(function (p) { return intContent(p) > 1; })) return { ok: false, code: 'not-factored' };
+      return OK;
+    }
+    if (want === 'frac') {
+      if (Pdeg(A.d) <= 0) return Pdeg(v.d) <= 0 ? OK : { ok: false, code: 'not-simplest' };
+      const top = unNeg(ast);
+      if (top.k !== 'div' || hasDiv(top.a) || hasDiv(top.b)) return { ok: false, code: 'one-frac' };
+      if (Pdeg(v.d) > Pdeg(A.d) || gcd(intContent(v.n), intContent(v.d)) > 1) return { ok: false, code: 'not-simplest' };
+      return OK;
+    }
+    if (want === 'any') return OK;
+    const pf = polyForm(ast);
+    if (!pf.collected) return { ok: false, code: 'not-collected' };
+    if (q.order === 'desc' && pf.degs.some(function (d, k) { return k > 0 && d >= pf.degs[k - 1]; })) return { ok: false, code: 'not-sorted' };
+    return OK;
+  }
+  /* Hiển thị biểu thức con vừa gõ đúng như máy đọc được */
+  function astHTML(e) {
+    switch (e.k) {
+      case 'num': return e.raw || N(Fval(e.v));
+      case 'var': return e.v;
+      case 'grp': return '(' + astHTML(e.a) + ')';
+      case 'neg': return '−' + astHTML(e.a);
+      case 'pow': return astHTML(e.a) + '<sup>' + e.e + '</sup>';
+      case 'mul': return e.fs.map(function (f, k) {
+        const s = astHTML(f), prev = e.fs[k - 1];
+        if (!k) return s;
+        const dot = !e.imp || f.k === 'num' || f.k === 'neg' || (f.k === 'pow' && f.a.k === 'num') || (prev && prev.k === 'div');
+        return (dot ? DOT : '') + s;
+      }).join('');
+      case 'div': { const strip = function (x) { return x.k === 'grp' ? astHTML(x.a) : astHTML(x); }; return fR(strip(e.a), strip(e.b)); }
+      case 'add': return e.ts.map(function (t, k) { return (k ? (t.s < 0 ? ' − ' : ' + ') : (t.s < 0 ? '−' : '')) + astHTML(t.a); }).join('');
+    }
+    return '';
+  }
+  function previewExpr(raw) { const a = parseExprAST(raw); return a ? astHTML(a) : null; }
+  /* ================= LỚP 7 – SỐ VÀ ĐẠI SỐ ================= */
+  function skillG(g) { return function (id, name, notes, gens) { skill(id, name, notes, gens); SK[id].grade = g; }; }
+  const skill7 = skillG(7), skill8 = skillG(8);
+  const rq = function (R, maxN, maxD) { return randSimple(R, maxN, maxD, true); };
+  const neg = function (f) { return F(-f.n, f.d); };
+  /* a/b ± c/d: quy đồng rồi cộng tử */
+  function addSteps(x, y, sub) {
+    const L = lcm(x.d, y.d), a = x.n * L / x.d, b = y.n * L / y.d, t = sub ? a - b : a + b, r = red(F(t, L)), op = sub ? ' − ' : ' + ';
+    let s = frac(x) + op + fracP(y);
+    if (x.d !== L || y.d !== L) s += ' = ' + fR(a, L) + op + fRP(b, L);
+    s += ' = ' + fR(t, L);
+    if (r.d !== L) s += ' = ' + frac(r);
+    return s;
+  }
+  const decimals = function (x) { return (String(fix(x)).split('.')[1] || '').length; };
+  /* Làm tròn số m · 10^(−k) đến j chữ số thập phân (j có thể âm: hàng chục, trăm…) */
+  const roundDec = function (x, j) {
+    const k = Math.max(decimals(x), j, 0), m = Math.round(Math.abs(x) * Math.pow(10, k)), p = Math.pow(10, k - j), q = Math.floor(m / p), r = m - q * p;
+    return fix((x < 0 ? -1 : 1) * (2 * r >= p ? q + 1 : q) * p / Math.pow(10, k));
+  };
+  /* Biểu diễn thập phân của n/d: phần nguyên, phần không tuần hoàn, chu kì */
+  function decRep(n, d) {
+    const ip = Math.floor(n / d), digits = [], seen = {};
+    let r = n % d;
+    while (r !== 0 && seen[r] === undefined) { seen[r] = digits.length; r *= 10; digits.push(Math.floor(r / d)); r %= d; }
+    if (r === 0) return { ip: ip, pre: digits.join(''), rep: '' };
+    return { ip: ip, pre: digits.slice(0, seen[r]).join(''), rep: digits.slice(seen[r]).join('') };
+  }
+  const repStr = function (f) { const e = decRep(Math.abs(f.n), f.d); return (f.n < 0 ? '−' : '') + N(e.ip) + (e.pre || e.rep ? ',' + e.pre + (e.rep ? '(' + e.rep + ')' : '') : ''); };
+  const showQ = function (f) { return 10 % f.d === 0 ? N(Fval(f)) : frac(f); };
+  const ABS = function (s) { return '|' + s + '|'; };
+
+  /* ----- 7.1 Tập hợp các số hữu tỉ ----- */
+  skill7('so-huu-ti', 'Tập hợp các số hữu tỉ', [
+    'Số hữu tỉ là số viết được dưới dạng phân số ' + fR('a', 'b') + ' với a, b ∈ ℤ, b ≠ 0. Tập hợp các số hữu tỉ kí hiệu là ℚ.',
+    'Mỗi số hữu tỉ được biểu diễn bởi một điểm trên trục số. Hai số đối nhau nằm về hai phía của điểm 0 và cách đều điểm 0.',
+    'So sánh hai số hữu tỉ: viết chúng dưới dạng phân số cùng mẫu dương rồi so sánh tử, hoặc viết dưới dạng số thập phân rồi so sánh.',
+    'Số hữu tỉ lớn hơn 0 là số hữu tỉ dương, nhỏ hơn 0 là số hữu tỉ âm; số 0 không là số hữu tỉ dương cũng không là số hữu tỉ âm.'
+  ], {
+    1: [
+      function (R) {
+        if (R.chance(0.5)) {
+          const f = rq(R, 9, 9);
+          return Q('Số đối của số hữu tỉ ' + frac(f) + ' là', neg(f), 'Số đối của a là −a: chỉ đổi dấu.', 'Số đối của ' + frac(f) + ' là ' + frac(neg(f)) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/4' });
+        }
+        const x = fix(R.sign() * R.int(1, 99) / 10);
+        return Q('Số đối của số hữu tỉ ' + N(x) + ' là', -x, 'Số đối của a là −a: chỉ đổi dấu.', 'Số đối của ' + N(x) + ' là ' + N(-x) + '.');
+      },
+      function (R) {
+        const a = R.int(1, 9), b = R.int(2, 9), c = R.int(1, 9), d = R.int(2, 9), pos = R.chance(0.5) ? fR(c + 1, d) : N(R.int(1, 99) / 10);
+        const right = R.pick([fR(-a, b), fR(a, -b), N(-R.int(1, 99) / 10)]);
+        return mc(R, right, [fR(-c, -d), '0', pos], 'Trong các số sau, số nào là số hữu tỉ âm?', 'Số hữu tỉ âm là số nhỏ hơn 0. Phân số có tử và mẫu cùng dấu thì dương, khác dấu thì âm.',
+          right + ' nhỏ hơn 0 nên là số hữu tỉ âm. Còn ' + fR(-c, -d) + ' = ' + fR(c, d) + ' và ' + pos + ' là số dương; 0 không dương cũng không âm.');
+      }
+    ],
+    2: [
+      function (R) {
+        let x, y; do { x = rq(R, 9, 9); y = rq(R, 9, 9); } while (Feq(x, y));
+        const c = Fcmp(x, y), L = lcm(x.d, y.d), a = x.n * L / x.d, b = y.n * L / y.d;
+        return cmpQ(c, 'Chọn dấu thích hợp: ' + frac(x) + ' ? ' + frac(y), 'Quy đồng mẫu dương rồi so sánh các tử.',
+          frac(x) + ' = ' + fR(a, L) + ', ' + frac(y) + ' = ' + fR(b, L) + '. Vì ' + N(a) + ' ' + CMP[c < 0 ? 0 : 1] + ' ' + N(b) + ' nên ' + frac(x) + ' ' + CMP[c < 0 ? 0 : 1] + ' ' + frac(y) + '.');
+      },
+      function (R) {
+        const d = R.pick([2, 4, 5, 8, 20, 25, 50]); let n;
+        do { n = R.int(1, 3 * d) * R.sign(); } while (n % d === 0 || gcd(Math.abs(n), d) !== 1);
+        const f = F(n, d), x = fix(n / d), k = decimals(x), den = Math.pow(10, k);
+        return Q('Viết số thập phân ' + N(x) + ' dưới dạng phân số tối giản.', f, 'Viết thành phân số có mẫu ' + den + ' rồi rút gọn.',
+          N(x) + ' = ' + fR(Math.round(x * den), den) + ' = ' + frac(f) + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: −3/4' });
+      }
+    ],
+    3: [
+      function (R) {
+        let x, y, lo, hi;
+        do { x = rq(R, 30, 7); y = rq(R, 30, 7); lo = Math.floor(Fval(x)) + 1; hi = Math.ceil(Fval(y)) - 1; } while (Fcmp(x, y) >= 0 || hi < lo || hi - lo > 5);
+        const ans = range(lo, hi);
+        return Q('Tìm các số nguyên x sao cho ' + frac(x) + ' ' + LT + ' x ' + LT + ' ' + frac(y) + '. Viết các số đó, cách nhau bởi dấu chấm phẩy.', ans, 'Tìm hai số nguyên liên tiếp kẹp mỗi phân số.',
+          'Vì ' + N(lo - 1) + ' ' + LT + ' ' + frac(x) + ' ' + LT + ' ' + N(lo) + ' và ' + N(hi) + ' ' + LT + ' ' + frac(y) + ' ' + LT + ' ' + N(hi + 1) + ' nên x ∈ ' + setStr(ans) + '.', { type: 'set', placeholder: 'Ví dụ: −1; 0; 1' });
+      },
+      function (R) {
+        const vals = [];
+        while (vals.length < 4) { const f = R.chance(0.5) ? rq(R, 12, 9) : red(F(R.sign() * R.int(1, 40), 10)); if (!vals.some(function (v) { return Feq(v, f); })) vals.push(f); }
+        const big = R.chance(0.5), sorted = vals.slice().sort(Fcmp), ans = big ? sorted[3] : sorted[0];
+        return mc(R, showQ(ans), vals.filter(function (v) { return v !== ans; }).map(showQ), 'Số ' + (big ? 'lớn nhất' : 'nhỏ nhất') + ' trong các số ' + vals.map(showQ).join('; ') + ' là',
+          'Đưa về cùng dạng (phân số cùng mẫu hoặc số thập phân) rồi so sánh.', 'Sắp xếp tăng dần: ' + sorted.map(showQ).join(' ' + LT + ' ') + '. Số ' + (big ? 'lớn nhất' : 'nhỏ nhất') + ' là ' + showQ(ans) + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.2 Cộng, trừ, nhân, chia số hữu tỉ ----- */
+  skill7('tinh-Q', 'Cộng, trừ, nhân, chia số hữu tỉ', [
+    'Cộng, trừ hai số hữu tỉ: viết chúng dưới dạng phân số cùng mẫu dương rồi cộng, trừ các tử và giữ nguyên mẫu; với số thập phân có thể cộng, trừ như số thập phân.',
+    'Nhân: ' + fR('a', 'b') + DOT + fR('c', 'd') + ' = ' + fR('a · c', 'b · d') + '. Chia: ' + fR('a', 'b') + DIV + fR('c', 'd') + ' = ' + fR('a', 'b') + DOT + fR('d', 'c') + ' (c ≠ 0).',
+    'Phép cộng và phép nhân số hữu tỉ có tính chất giao hoán, kết hợp; phép nhân phân phối với phép cộng: a · b + a · c = a · (b + c).'
+  ], {
+    1: [
+      function (R) {
+        let x, y, sub, r; do { x = rq(R, 9, 9); y = rq(R, 9, 9); sub = R.chance(0.5); r = sub ? Fsub(x, y) : Fadd(x, y); } while (r.n === 0);
+        return Q('Tính: ' + frac(x) + (sub ? ' − ' : ' + ') + fracP(y), r, 'Quy đồng mẫu dương rồi ' + (sub ? 'trừ' : 'cộng') + ' các tử.', addSteps(x, y, sub) + '.', { type: 'frac', simplest: true });
+      },
+      function (R) {
+        let x, X, y, sub, r; do { x = fix(R.sign() * R.int(1, 30) / 10); X = red(F(Math.round(x * 10), 10)); y = F(R.int(1, 9) * R.sign(), R.pick([2, 4, 5])); y = red(y); sub = R.chance(0.5); r = sub ? Fsub(X, y) : Fadd(X, y); } while (r.n === 0 || y.d === 1);
+        return Q('Tính: ' + N(x) + (sub ? ' − ' : ' + ') + fracP(y), r, X.d === 1 ? 'Quy đồng mẫu rồi tính.' : 'Viết ' + N(x) + ' dưới dạng phân số rồi quy đồng.', (X.d === 1 ? '' : N(x) + ' = ' + frac(X) + '; ') + addSteps(X, y, sub) + '.', { type: 'frac', simplest: true });
+      }
+    ],
+    2: [
+      function (R) {
+        const x = rq(R, 9, 9), y = rq(R, 9, 9), div = R.chance(0.5), r = div ? Fdiv(x, y) : Fmul(x, y), inv = F(y.d, y.n);
+        return Q('Tính: ' + frac(x) + (div ? DIV : DOT) + fracP(y), r, div ? 'Chia cho một số là nhân với số nghịch đảo của nó.' : 'Nhân tử với tử, mẫu với mẫu rồi rút gọn.',
+          (div ? frac(x) + DIV + fracP(y) + ' = ' + frac(x) + DOT + fracP(inv) + ' = ' : frac(x) + DOT + fracP(y) + ' = ') + fR(P(x.n) + DOT + P(div ? inv.n : y.n), N(x.d) + DOT + N(div ? inv.d : y.d)) + ' = ' + frac(r) + '.', { type: 'frac', simplest: true });
+      },
+      function (R) {
+        let x, y, z, m, sub, r; do { x = rq(R, 7, 6); y = rq(R, 7, 6); z = rq(R, 7, 6); m = Fmul(x, y); sub = R.chance(0.5); r = sub ? Fsub(m, z) : Fadd(m, z); } while (r.n === 0);
+        return Q('Tính: ' + frac(x) + DOT + fracP(y) + (sub ? ' − ' : ' + ') + fracP(z), r, 'Nhân trước, cộng trừ sau.',
+          frac(x) + DOT + fracP(y) + ' = ' + frac(m) + '; ' + addSteps(m, z, sub) + '.', { type: 'frac', simplest: true });
+      }
+    ],
+    3: [
+      function (R) {
+        const x = rq(R, 9, 9), d = R.int(3, 9), a = R.int(1, d - 1), k = R.int(1, 3), sub = R.chance(0.4);
+        const y = red(F(sub ? k * d + a : a, d)), z = red(F(sub ? a : k * d - a, d)), r = Fmul(x, F(k));
+        if (Fval(y) === 0 || Fval(z) === 0) return Q('Tính hợp lí: ' + frac(x) + DOT + N(k), r, '', frac(x) + DOT + N(k) + ' = ' + frac(r) + '.', { type: 'frac', simplest: true });
+        return Q('Tính hợp lí: ' + frac(x) + DOT + frac(y) + (sub ? ' − ' : ' + ') + frac(x) + DOT + frac(z), r, 'Đặt ' + frac(x) + ' làm thừa số chung: a · b ' + (sub ? '−' : '+') + ' a · c = a · (b ' + (sub ? '−' : '+') + ' c).',
+          frac(x) + DOT + '(' + frac(y) + (sub ? ' − ' : ' + ') + frac(z) + ') = ' + frac(x) + DOT + N(k) + ' = ' + frac(r) + '.', { type: 'frac', simplest: true });
+      },
+      function (R) {
+        let x, y, z, w, d1, d2, r; do { x = rq(R, 7, 6); y = rq(R, 7, 6); z = rq(R, 5, 5); w = rq(R, 7, 6); d1 = Fsub(x, y); d2 = d1.n ? Fdiv(d1, z) : F(0); r = Fadd(d2, w); } while (r.n === 0 || d1.n === 0);
+        return Q('Tính: (' + frac(x) + ' − ' + fracP(y) + ')' + DIV + fracP(z) + ' + ' + fracP(w), r, 'Trong ngoặc trước, rồi chia, cuối cùng cộng.',
+          frac(x) + ' − ' + fracP(y) + ' = ' + frac(d1) + '; ' + frac(d1) + DIV + fracP(z) + ' = ' + frac(d2) + '; ' + addSteps(d2, w, false) + '.', { type: 'frac', simplest: true });
+      }
+    ]
+  });
+
+  /* ----- 7.3 Lũy thừa với số mũ tự nhiên của một số hữu tỉ ----- */
+  skill7('luy-thua-Q', 'Lũy thừa với số mũ tự nhiên của một số hữu tỉ', [
+    'x<sup>n</sup> = x · x · … · x (n thừa số x), với x ∈ ℚ, n ∈ ℕ, n ' + GT + ' 1. Quy ước x<sup>1</sup> = x; x<sup>0</sup> = 1 (x ≠ 0).',
+    '(' + fR('a', 'b') + ')<sup>n</sup> = ' + fR('a<sup>n</sup>', 'b<sup>n</sup>') + '. Lũy thừa bậc chẵn của một số âm là số dương, bậc lẻ là số âm.',
+    'x<sup>m</sup> · x<sup>n</sup> = x<sup>m + n</sup>; x<sup>m</sup> : x<sup>n</sup> = x<sup>m − n</sup> (x ≠ 0, m ≥ n); (x<sup>m</sup>)<sup>n</sup> = x<sup>m · n</sup>.',
+    '(x · y)<sup>n</sup> = x<sup>n</sup> · y<sup>n</sup>; (x : y)<sup>n</sup> = x<sup>n</sup> : y<sup>n</sup> (y ≠ 0).'
+  ], {
+    1: [
+      function (R) {
+        const f = rq(R, 5, 6), n = R.pick([2, 3]), r = F(Math.pow(f.n, n), Math.pow(f.d, n));
+        return Q('Tính: (' + frac(f) + ')<sup>' + n + '</sup>', r, 'Nâng cả tử và mẫu lên lũy thừa ' + n + '; chú ý dấu khi cơ số âm.',
+          '(' + frac(f) + ')<sup>' + n + '</sup> = ' + fR(P(f.n) + '<sup>' + n + '</sup>', f.d + '<sup>' + n + '</sup>') + ' = ' + frac(r) + '.', { type: 'frac', simplest: true });
+      },
+      function (R) {
+        const x = R.pick([0.1, 0.2, 0.3, 0.4, 0.5, 1.2, 1.5]) * R.sign(), n = Math.abs(x) > 1 ? 2 : R.pick([2, 3]), v = fix(Math.pow(x, n));
+        return Q('Tính: (' + N(x) + ')<sup>' + n + '</sup>', v, 'Nhân ' + n + ' thừa số ' + P(x) + ' với nhau.', '(' + N(x) + ')<sup>' + n + '</sup> = ' + range(1, n).map(function () { return P(x); }).join(DOT) + ' = ' + N(v) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const f = rq(R, 5, 7), t = R.int(0, 2), B = '(' + frac(f) + ')';
+        let m, k, n, html;
+        if (t === 0) { m = R.int(2, 7); k = R.int(2, 7); n = m + k; html = B + '<sup>' + m + '</sup>' + DOT + B + '<sup>' + k + '</sup>'; }
+        else if (t === 1) { m = R.int(5, 12); k = R.int(2, m - 1); n = m - k; html = B + '<sup>' + m + '</sup>' + DIV + B + '<sup>' + k + '</sup>'; }
+        else { m = R.int(2, 5); k = R.int(2, 4); n = m * k; html = '[' + B + '<sup>' + m + '</sup>]<sup>' + k + '</sup>'; }
+        return Q('Tìm số tự nhiên n, biết ' + html + ' = ' + B + '<sup>n</sup>.', n, ['Nhân hai lũy thừa cùng cơ số: cộng số mũ.', 'Chia hai lũy thừa cùng cơ số: trừ số mũ.', 'Lũy thừa của lũy thừa: nhân số mũ.'][t],
+          html + ' = ' + B + '<sup>' + [m + ' + ' + k, m + ' − ' + k, m + DOT + k][t] + '</sup> = ' + B + '<sup>' + n + '</sup>, nên n = ' + n + '.');
+      },
+      function (R) {
+        let u, w, v; do { u = rq(R, 6, 6); w = R.pick([F(1), F(-1), F(2), F(-2), F(1, 2), F(-1, 2), F(3), F(1, 3)]); v = Fdiv(w, u); } while (Math.abs(v.n) > 12 || v.d > 12 || Feq(u, v));
+        const n = R.pick([2, 3, 4]), r = F(Math.pow(w.n, n), Math.pow(w.d, n));
+        return Q('Tính: (' + frac(u) + ')<sup>' + n + '</sup>' + DOT + '(' + frac(v) + ')<sup>' + n + '</sup>', r, 'Dùng x<sup>n</sup> · y<sup>n</sup> = (x · y)<sup>n</sup>.',
+          '(' + frac(u) + DOT + fracP(v) + ')<sup>' + n + '</sup> = (' + frac(w) + ')<sup>' + n + '</sup> = ' + frac(r) + '.', { type: 'frac', simplest: true });
+      }
+    ],
+    3: [
+      function (R) {
+        if (R.chance(0.5)) {
+          const p = R.int(1, 9), q = R.pick([2, 4, 5, 10]); if (gcd(p, q) !== 1) return Q('Tìm x, biết x<sup>2</sup> = ' + N(p * p) + '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.', [p, -p], 'x<sup>2</sup> = a<sup>2</sup> khi x = a hoặc x = −a.', 'x = ' + p + ' hoặc x = −' + p + ' vì ' + p + '<sup>2</sup> = (−' + p + ')<sup>2</sup> = ' + p * p + '.', { type: 'set', placeholder: 'Ví dụ: −3; 3' });
+          const v = fix(p / q);
+          return Q('Tìm x, biết x<sup>2</sup> = ' + fR(p * p, q * q) + '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.', [v, -v], 'Tìm số có bình phương bằng ' + fR(p * p, q * q) + '; đừng quên số âm.',
+            'x = ' + fR(p, q) + ' hoặc x = −' + fR(p, q) + ' vì (' + fR(p, q) + ')<sup>2</sup> = (−' + fR(p, q) + ')<sup>2</sup> = ' + fR(p * p, q * q) + '.', { type: 'set', placeholder: 'Ví dụ: 3/2; −3/2' });
+        }
+        const f = rq(R, 4, 5), r = F(Math.pow(f.n, 3), Math.pow(f.d, 3));
+        return Q('Tìm x, biết x<sup>3</sup> = ' + frac(r) + '.', f, 'Tìm số có lập phương bằng ' + frac(r) + '; lập phương của số âm là số âm.', 'x = ' + frac(f) + ' vì (' + frac(f) + ')<sup>3</sup> = ' + frac(r) + '.', { type: 'frac', placeholder: 'Ví dụ: −2/3' });
+      },
+      function (R) {
+        let f, n; do { f = rq(R, 4, 5); n = R.int(2, 5); } while (Math.pow(f.d, n) > 1000);
+        const r = F(Math.pow(f.n, n), Math.pow(f.d, n));
+        return Q('Tìm số tự nhiên n, biết (' + frac(f) + ')<sup>n</sup> = ' + frac(r) + '.', n, 'Viết ' + frac(r) + ' dưới dạng lũy thừa của ' + frac(f) + '.',
+          frac(r) + ' = ' + fR(P(f.n) + '<sup>' + n + '</sup>', f.d + '<sup>' + n + '</sup>') + ' = (' + frac(f) + ')<sup>' + n + '</sup>, nên n = ' + n + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.4 Thứ tự thực hiện các phép tính. Quy tắc dấu ngoặc và quy tắc chuyển vế ----- */
+  skill7('chuyen-ve', 'Thứ tự thực hiện phép tính, quy tắc dấu ngoặc và chuyển vế', [
+    'Thứ tự thực hiện các phép tính: lũy thừa → nhân và chia → cộng và trừ. Với biểu thức có ngoặc: ( ) → [ ] → { }.',
+    'Quy tắc dấu ngoặc: bỏ dấu ngoặc có dấu “+” đằng trước thì giữ nguyên dấu các số hạng trong ngoặc; bỏ dấu ngoặc có dấu “−” đằng trước thì đổi dấu tất cả các số hạng trong ngoặc.',
+    'Quy tắc chuyển vế: khi chuyển một số hạng từ vế này sang vế kia của một đẳng thức, ta phải đổi dấu số hạng đó. Ví dụ x + a = b thì x = b − a.'
+  ], {
+    1: [
+      function (R) {
+        const a = rq(R, 9, 9), b = rq(R, 9, 9), sub = R.chance(0.5), x = sub ? Fadd(b, a) : Fsub(b, a);
+        return Q('Tìm x, biết x ' + (sub ? '− ' : '+ ') + fracP(a) + ' = ' + frac(b) + '.', x, 'Chuyển ' + fracP(a) + ' sang vế phải và đổi dấu.',
+          'x = ' + frac(b) + (sub ? ' + ' : ' − ') + fracP(a) + ' = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/6' });
+      },
+      function (R) {
+        const a = fix(R.int(-60, 60) / 10), b = fix(R.int(-60, 60) / 10), x = fix(a - b);
+        if (x === 0) return Q('Tìm x, biết ' + N(a) + ' − x = ' + N(fix(a - 1)) + '.', 1, 'Chuyển vế.', 'x = ' + N(a) + ' − ' + P(fix(a - 1)) + ' = 1.');
+        return Q('Tìm x, biết ' + N(a) + ' − x = ' + N(b) + '.', x, 'Chuyển x sang vế phải và ' + N(b) + ' sang vế trái (đổi dấu).', 'x = ' + N(a) + ' − ' + P(b) + ' = ' + N(x) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        let a, b, x0, c; do { a = rq(R, 5, 5); b = red(F(nz(R, -9, 9), a.d)); x0 = R.chance(0.6) ? F(nz(R, -6, 6)) : rq(R, 5, 3); c = Fadd(Fmul(a, x0), b); } while (c.n === 0 || c.d > 30);
+        const ax = Fsub(c, b);
+        return Q('Tìm x, biết ' + frac(a) + 'x + ' + fracP(b) + ' = ' + frac(c) + '.', x0, 'Chuyển ' + fracP(b) + ' sang vế phải, sau đó chia hai vế cho ' + frac(a) + '.',
+          frac(a) + 'x = ' + frac(c) + ' − ' + fracP(b) + ' = ' + frac(ax) + ', nên x = ' + frac(ax) + DIV + fracP(a) + ' = ' + frac(x0) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/6' });
+      },
+      function (R) {
+        let a, b, c, r; do { a = fix(R.int(11, 99) / 10); b = rq(R, 9, 7); c = rq(R, 9, 7); r = Fadd(b, c); } while (r.n === 0);
+        return Q('Tính hợp lí: (' + N(a) + ' + ' + fracP(b) + ') − (' + N(a) + ' − ' + fracP(c) + ')', r, 'Bỏ dấu ngoặc (đổi dấu các số hạng trong ngoặc có dấu “−” đằng trước) rồi nhóm ' + N(a) + ' − ' + N(a) + '.',
+          N(a) + ' + ' + fracP(b) + ' − ' + N(a) + ' + ' + fracP(c) + ' = (' + N(a) + ' − ' + N(a) + ') + ' + addSteps(b, c, false) + '.', { type: 'frac', simplest: true });
+      }
+    ],
+    3: [
+      function (R) {
+        let a, c, e, x; do { a = rq(R, 9, 6); c = rq(R, 9, 6); e = rq(R, 9, 6); x = Fsub(Fadd(a, c), e); } while (x.n === 0);
+        return Q('Tìm x, biết ' + frac(a) + ' − (x − ' + fracP(c) + ') = ' + frac(e) + '.', x, 'Bỏ dấu ngoặc (đổi dấu) rồi chuyển vế.',
+          frac(a) + ' − x + ' + fracP(c) + ' = ' + frac(e) + ', nên x = ' + frac(a) + ' + ' + fracP(c) + ' − ' + fracP(e) + ' = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/6' });
+      },
+      function (R) {
+        let p, q, r, s, d, sq2, dv, res; do { p = rq(R, 5, 4); q = rq(R, 5, 4); r = rq(R, 4, 4); s = rq(R, 5, 4); d = Fsub(p, q); sq2 = Fmul(d, d); dv = d.n ? Fdiv(sq2, r) : F(0); res = Fsub(dv, s); } while (d.n === 0 || res.n === 0 || dv.d > 50);
+        return Q('Tính: (' + frac(p) + ' − ' + fracP(q) + ')<sup>2</sup>' + DIV + fracP(r) + ' − ' + fracP(s), res, 'Trong ngoặc → lũy thừa → chia → trừ.',
+          frac(p) + ' − ' + fracP(q) + ' = ' + frac(d) + '; (' + frac(d) + ')<sup>2</sup> = ' + frac(sq2) + '; ' + frac(sq2) + DIV + fracP(r) + ' = ' + frac(dv) + '; ' + addSteps(dv, s, true) + '.', { type: 'frac', simplest: true });
+      }
+    ]
+  });
+
+  /* ----- 7.5 Số thập phân vô hạn tuần hoàn ----- */
+  const FIN_D = [2, 4, 5, 8, 10, 16, 20, 25, 40], REP_D = [3, 6, 7, 9, 11, 12, 15, 22, 27, 33, 37];
+  const fracWith = function (R, ds, maxN) { let n, d; do { d = R.pick(ds); n = R.int(1, maxN || 2 * d); } while (gcd(n, d) !== 1 || n % d === 0); return F(n, d); };
+  skill7('tp-vo-han', 'Số thập phân vô hạn tuần hoàn', [
+    'Phân số tối giản có mẫu dương không có ước nguyên tố nào khác 2 và 5 thì viết được dưới dạng số thập phân hữu hạn; ngược lại thì viết được dưới dạng số thập phân vô hạn tuần hoàn.',
+    'Trong số thập phân vô hạn tuần hoàn, cụm chữ số lặp lại mãi gọi là chu kì và được viết trong dấu ngoặc: ' + fR(1, 3) + ' = 0,333… = 0,(3); ' + fR(5, 6) + ' = 0,8333… = 0,8(3).',
+    'Mỗi số hữu tỉ được biểu diễn bởi một số thập phân hữu hạn hoặc vô hạn tuần hoàn. Ví dụ 0,(1) = ' + fR(1, 9) + ', 0,(01) = ' + fR(1, 99) + '.'
+  ], {
+    1: [
+      function (R) {
+        const right = fracWith(R, FIN_D, 30), w = [];
+        while (w.length < 3) { const f = fracWith(R, REP_D, 40); if (!w.some(function (x) { return Feq(x, f); })) w.push(f); }
+        const fz = factorize(right.d).map(function (pe) { return pe[0]; }).join(' và ');
+        return mc(R, frac(right), w.map(frac), 'Phân số nào viết được dưới dạng số thập phân hữu hạn?', 'Phân tích mẫu (của phân số tối giản) ra thừa số nguyên tố: chỉ có 2 và 5 thì là số thập phân hữu hạn.',
+          'Mẫu ' + right.d + ' chỉ có ước nguyên tố ' + fz + ' nên ' + frac(right) + ' = ' + N(Fval(right)) + '. Các mẫu còn lại có ước nguyên tố khác 2 và 5.');
+      },
+      function (R) {
+        let f, e; do { f = fracWith(R, REP_D, 60); e = decRep(f.n, f.d); } while (e.rep.length > 6 || e.rep[0] === '0');
+        const shown = N(e.ip) + ',' + e.pre + e.rep + e.rep + (e.rep.length < 3 ? e.rep : '') + '…';
+        return Q('Số thập phân vô hạn tuần hoàn ' + shown + ' có chu kì là', +e.rep, 'Tìm cụm chữ số sau dấu phẩy lặp lại mãi.', 'Cụm chữ số ' + e.rep + ' lặp lại mãi, nên ' + shown + ' = ' + repStr(f) + ' có chu kì ' + e.rep + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const f = fracWith(R, REP_D, 40), cands = [F(f.n + 1, f.d), F(f.n + 2, f.d), F(f.n, f.d + 1), F(f.n + f.d, f.d), F(f.n - 1, f.d)].filter(function (g) { return g.n > 0; }).map(function (g) { return repStr(red(g)); });
+        return mc(R, repStr(f), cands, 'Viết phân số ' + frac(f) + ' dưới dạng số thập phân.', 'Chia tử cho mẫu đến khi thấy cụm chữ số lặp lại.',
+          frac(f) + ' = ' + f.n + DIV + f.d + ' = ' + repStr(f) + ' (cụm ' + decRep(f.n, f.d).rep + ' lặp lại mãi).');
+      },
+      function (R) {
+        if (R.chance(0.5)) {
+          const a = R.int(1, 8), f = red(F(a, 9));
+          return Q('Viết số thập phân 0,(' + a + ') dưới dạng phân số tối giản.', f, '0,(1) = ' + fR(1, 9) + '.', '0,(' + a + ') = ' + a + DOT + '0,(1) = ' + a + DOT + fR(1, 9) + ' = ' + frac(f) + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: 1/3' });
+        }
+        let ab; do { ab = R.int(10, 98); } while (ab % 11 === 0);
+        const f = red(F(ab, 99));
+        return Q('Viết số thập phân 0,(' + ab + ') dưới dạng phân số tối giản.', f, '0,(01) = ' + fR(1, 99) + '.', '0,(' + ab + ') = ' + ab + DOT + '0,(01) = ' + fR(ab, 99) + (f.d !== 99 ? ' = ' + frac(f) : '') + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: 4/11' });
+      }
+    ],
+    3: [
+      function (R) {
+        const b = R.int(1, 9); let a; do { a = R.int(1, 9); } while (a === b);
+        const f = red(F(9 * b + a, 90));
+        return Q('Viết số thập phân 0,' + b + '(' + a + ') dưới dạng phân số tối giản.', f, '0,' + b + '(' + a + ') = ' + fR(1, 10) + DOT + b + ',(' + a + ') và 0,(' + a + ') = ' + fR(a, 9) + '.',
+          '0,' + b + '(' + a + ') = ' + fR(1, 10) + DOT + '(' + b + ' + ' + fR(a, 9) + ') = ' + fR(1, 10) + DOT + fR(9 * b + a, 9) + ' = ' + fR(9 * b + a, 90) + (f.d !== 90 ? ' = ' + frac(f) : '') + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: 1/6' });
+      },
+      function (R) {
+        const r = R.int(1, 8), X = '0,(' + r + ')', t = R.int(0, 2);
+        const Y = [N(fix(r * 11 / 100)), frac(red(F(r, 9))), N(fix((r * 11 + 1) / 100))][t], c = [1, 0, -1][t];
+        return cmpQ(c, 'Chọn dấu thích hợp: ' + X + ' ? ' + Y, 'Viết ' + X + ' dưới dạng 0,' + r + r + r + '… hoặc dưới dạng phân số rồi so sánh.',
+          X + ' = 0,' + r + r + r + '… = ' + frac(red(F(r, 9))) + ', nên ' + X + ' ' + CMP[[1, 2, 0][t]] + ' ' + Y + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.6 Làm tròn và ước lượng ----- */
+  skill7('lam-tron-7', 'Làm tròn số và ước lượng kết quả', [
+    'Làm tròn đến một hàng: nếu chữ số đầu tiên bị bỏ đi lớn hơn hoặc bằng 5 thì cộng thêm 1 vào chữ số cuối cùng được giữ lại; nếu nhỏ hơn 5 thì giữ nguyên.',
+    'Làm tròn với độ chính xác d: d = 0,5 → làm tròn đến hàng đơn vị; d = 0,05 → hàng phần mười; d = 0,005 → hàng phần trăm; d = 5 → hàng chục; d = 50 → hàng trăm; d = 500 → hàng nghìn.',
+    'Làm tròn số âm: làm tròn số đối của nó rồi thêm dấu “−” trước kết quả.',
+    'Ước lượng kết quả: làm tròn các số trước khi tính để được kết quả gần đúng, dễ tính nhẩm.'
+  ], {
+    1: [
+      function (R) {
+        let k, x, j; do { k = R.pick([3, 4]); x = fix(R.sign() * R.int(1000, 99999) / Math.pow(10, k)); j = R.pick([1, 2]); } while (decimals(x) <= j);
+        const v = roundDec(x, j);
+        return Q('Làm tròn số ' + N(x) + ' đến hàng ' + (j === 1 ? 'phần mười' : 'phần trăm') + '.', v, 'Xét chữ số ở hàng ' + (j === 1 ? 'phần trăm' : 'phần nghìn') + ': ≥ 5 thì tăng 1, ' + LT + ' 5 thì giữ nguyên.',
+          N(x) + ' ≈ ' + N(v) + '.');
+      },
+      function (R) {
+        let x, j; do { x = fix(R.sign() * R.int(1000, 99999) / 1000); j = R.pick([1, 2]); } while (decimals(x) <= j);
+        const d = j === 1 ? '0,05' : '0,005', v = roundDec(x, j);
+        return Q('Làm tròn số ' + N(x) + ' với độ chính xác d = ' + d + '.', v, 'Độ chính xác ' + d + ' nên làm tròn đến hàng ' + (j === 1 ? 'phần mười' : 'phần trăm') + '.',
+          'd = ' + d + ' nên làm tròn đến hàng ' + (j === 1 ? 'phần mười' : 'phần trăm') + ': ' + N(x) + ' ≈ ' + N(v) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        let x, j; do { x = R.sign() * R.int(10000, 9999999); j = R.pick([-1, -2, -3]); } while (x % Math.pow(10, -j) === 0);
+        const d = [5, 50, 500][-j - 1], v = roundDec(x, j);
+        return Q('Làm tròn số ' + N(x) + ' với độ chính xác d = ' + d + '.', v, 'Độ chính xác ' + d + ' nên làm tròn đến hàng ' + ['chục', 'trăm', 'nghìn'][-j - 1] + '.',
+          'd = ' + d + ' nên làm tròn đến hàng ' + ['chục', 'trăm', 'nghìn'][-j - 1] + ': ' + N(x) + ' ≈ ' + N(v) + '.');
+      },
+      function (R) {
+        let n; do { n = R.int(2, 99); } while (isSq(n));
+        const s = Math.sqrt(n), j = R.pick([1, 2]), v = fix(Math.round(s * Math.pow(10, j)) / Math.pow(10, j));
+        return Q('Làm tròn số ' + rt(n) + ' đến hàng ' + (j === 1 ? 'phần mười' : 'phần trăm') + '.', v, 'Tính ' + rt(n) + ' (máy tính cầm tay) rồi làm tròn.',
+          rt(n) + ' = ' + N(Math.floor(s * 10000) / 10000) + '… ≈ ' + N(v) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const a = fix(R.int(110, 990) / 10), b = fix(R.int(110, 990) / 10), ra = roundDec(a, -1), rb = roundDec(b, -1), v = ra * rb;
+        if (ra === 0 || rb === 0) return Q('Làm tròn số ' + N(a) + ' đến hàng chục.', ra, '', N(a) + ' ≈ ' + N(ra) + '.');
+        return Q('Ước lượng kết quả phép tính ' + N(a) + DOT + N(b) + ' bằng cách làm tròn mỗi thừa số đến hàng chục.', v, 'Làm tròn ' + N(a) + ' và ' + N(b) + ' đến hàng chục rồi nhân.',
+          N(a) + DOT + N(b) + ' ≈ ' + N(ra) + DOT + N(rb) + ' = ' + N(v) + '.');
+      },
+      function (R) {
+        let a, b; do { a = R.int(101, 999); b = R.int(101, 999); } while (a % 10 === 0 || b % 10 === 0 || a === b);
+        if (a < b) { const t = a; a = b; b = t; }
+        const area = a * b / 100, v = roundDec(area, 1);
+        return Q('Một mảnh vườn hình chữ nhật có chiều dài ' + N(a / 10) + ' m, chiều rộng ' + N(b / 10) + ' m. Tính diện tích mảnh vườn và làm tròn kết quả đến hàng phần mười.', v,
+          'Diện tích = dài · rộng; tính chính xác rồi mới làm tròn.', 'S = ' + N(a / 10) + DOT + N(b / 10) + ' = ' + N(fix(area)) + ' ≈ ' + N(v) + ' (m²).', { unit: 'm²' });
+      }
+    ]
+  });
+
+  /* ----- 7.7 Số vô tỉ. Căn bậc hai số học ----- */
+  skill7('can-sh', 'Số vô tỉ. Căn bậc hai số học', [
+    'Số vô tỉ là số viết được dưới dạng số thập phân vô hạn không tuần hoàn, ví dụ ' + rt(2) + ' = 1,41421…, π = 3,14159…',
+    'Căn bậc hai số học của số a không âm là số x không âm sao cho x<sup>2</sup> = a, kí hiệu ' + rt('a') + '. Ví dụ ' + rt(49) + ' = 7 vì 7 ≥ 0 và 7<sup>2</sup> = 49.',
+    'Số âm không có căn bậc hai số học. Nếu số tự nhiên a không là bình phương của số tự nhiên nào thì ' + rt('a') + ' là số vô tỉ.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.int(1, 20);
+        return Q('Tính: ' + rt(N(n * n)), n, 'Tìm số không âm có bình phương bằng ' + N(n * n) + '.', rt(N(n * n)) + ' = ' + n + ' vì ' + n + ' ≥ 0 và ' + n + '<sup>2</sup> = ' + N(n * n) + '.');
+      },
+      function (R) {
+        let k; do { k = R.int(2, 50); } while (isSq(k));
+        const m = R.int(2, 9), p = R.int(1, 9), q = R.pick([3, 7, 9]);
+        return mc(R, rt(k), [rt(m * m), fR(p, q), '0,(' + R.int(1, 9) + ')'], 'Số nào sau đây là số vô tỉ?', 'Số vô tỉ là số thập phân vô hạn không tuần hoàn.',
+          k + ' không là bình phương của số tự nhiên nào nên ' + rt(k) + ' là số vô tỉ. Còn ' + rt(m * m) + ' = ' + m + ', ' + fR(p, q) + ' và số thập phân vô hạn tuần hoàn đều là số hữu tỉ.');
+      }
+    ],
+    2: [
+      function (R) {
+        const r = R.pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.1, 1.2, 1.3, 1.4, 1.5]), d = fix(r * r);
+        return Q('Tính: ' + rt(N(d)), r, 'Tìm số không âm có bình phương bằng ' + N(d) + '.', rt(N(d)) + ' = ' + N(r) + ' vì ' + N(r) + '<sup>2</sup> = ' + N(d) + '.');
+      },
+      function (R) {
+        const a = R.int(2, 12), b = R.int(2, 12), c = R.int(1, 10), k = R.int(2, 5), v = k * a + b - c;
+        return Q('Tính: ' + k + DOT + rt(a * a) + ' + ' + rt(b * b) + ' − ' + rt(c * c), v, 'Tính từng căn bậc hai số học trước.',
+          k + DOT + a + ' + ' + b + ' − ' + c + ' = ' + N(v) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        if (R.chance(0.5)) {
+          const a = R.pick([2, 3, 4, 5, 6, 7, 8, 9, 0.3, 0.5, 0.7, 1.2]), x = fix(a * a);
+          return Q('Tìm x, biết ' + rt('x') + ' = ' + N(a) + '.', x, rt('x') + ' = a (a ≥ 0) thì x = a<sup>2</sup>.', 'x = ' + N(a) + '<sup>2</sup> = ' + N(x) + '.');
+        }
+        const m = R.int(2, 15);
+        return Q('Tìm x, biết x<sup>2</sup> = ' + N(m * m) + '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.', [m, -m], 'Có hai số đối nhau có bình phương bằng ' + N(m * m) + '.', 'x = ' + rt(N(m * m)) + ' = ' + m + ' hoặc x = −' + rt(N(m * m)) + ' = −' + m + '.', { type: 'set', placeholder: 'Ví dụ: −3; 3' });
+      },
+      function (R) {
+        let S; do { S = R.int(10, 200); } while (isSq(S));
+        const v = fix(Math.round(Math.sqrt(S) * 10) / 10);
+        return Q('Một hình vuông có diện tích ' + S + ' m². Độ dài cạnh hình vuông là bao nhiêu mét? (Làm tròn kết quả đến hàng phần mười.)', v, 'Cạnh hình vuông bằng căn bậc hai số học của diện tích.',
+          'Cạnh = ' + rt(S) + ' = ' + N(Math.floor(Math.sqrt(S) * 1000) / 1000) + '… ≈ ' + N(v) + ' (m).', { unit: 'm' });
+      }
+    ]
+  });
+
+  /* ----- 7.8 Tập hợp các số thực. Giá trị tuyệt đối ----- */
+  skill7('so-thuc', 'Số thực. Giá trị tuyệt đối của một số thực', [
+    'Số hữu tỉ và số vô tỉ gọi chung là số thực; tập hợp các số thực kí hiệu là ℝ. Mỗi số thực được biểu diễn bởi một điểm trên trục số và ngược lại.',
+    'Giá trị tuyệt đối của số thực x, kí hiệu |x|, là khoảng cách từ điểm x đến điểm 0 trên trục số: |x| = x nếu x ≥ 0; |x| = −x nếu x ' + LT + ' 0.',
+    '|x| ≥ 0 với mọi x; hai số đối nhau có giá trị tuyệt đối bằng nhau. Với a ' + GT + ' 0: |x| = a khi x = a hoặc x = −a.',
+    'So sánh hai số thực như so sánh hai số thập phân. Với a, b không âm: a ' + LT + ' b khi và chỉ khi ' + rt('a') + ' ' + LT + ' ' + rt('b') + '.'
+  ], {
+    1: [
+      function (R) {
+        const x = fix(R.sign() * R.int(1, 99) / R.pick([1, 10]));
+        return Q('Giá trị tuyệt đối của ' + N(x) + ' là', Math.abs(x), '|x| là khoảng cách từ x đến 0, luôn không âm.', ABS(N(x)) + ' = ' + N(Math.abs(x)) + '.');
+      },
+      function (R) {
+        let k; do { k = R.int(2, 30); } while (isSq(k));
+        return mc(R, '−' + rt(k), [rt(k), rt(N(-k)), fR(1, rt(k))], 'Số đối của ' + rt(k) + ' là', 'Số đối của a là −a.', 'Số đối của ' + rt(k) + ' là −' + rt(k) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        let a; do { a = R.int(2, 99); } while (isSq(a));
+        const s = Math.sqrt(a), b = fix(Math.round(s * 10) / 10 + R.pick([-0.1, 0, 0.1])), negs = R.chance(0.4), c = Math.sign(s - b) * (negs ? -1 : 1);
+        const X = (negs ? '−' : '') + rt(a), Y = N(negs ? -b : b);
+        return cmpQ(c, 'Chọn dấu thích hợp: ' + X + ' ? ' + Y, 'Tính gần đúng ' + rt(a) + ' rồi so sánh' + (negs ? '; với hai số âm, số nào có giá trị tuyệt đối lớn hơn thì nhỏ hơn.' : '.'),
+          rt(a) + ' = ' + N(Math.floor(s * 1000) / 1000) + '…, nên ' + X + ' ' + CMP[c < 0 ? 0 : 1] + ' ' + Y + '.');
+      },
+      function (R) {
+        const a = fix(R.int(1, 60) / R.pick([1, 10]));
+        return Q('Tìm x, biết |x| = ' + N(a) + '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.', [a, -a], 'Có hai số có giá trị tuyệt đối bằng ' + N(a) + '.', 'x = ' + N(a) + ' hoặc x = −' + N(a) + '.', { type: 'set', placeholder: 'Ví dụ: −2,5; 2,5' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = fix(R.int(-30, 30) / R.pick([1, 10])), b = fix(R.int(1, 40) / R.pick([1, 10])), u = fix(a + b), v = fix(a - b);
+        const xa = a < 0 ? 'x + ' + N(-a) : a === 0 ? 'x' : 'x − ' + N(a);
+        return Q('Tìm x, biết |' + xa + '| = ' + N(b) + '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.', [u, v], xa + ' = ' + N(b) + ' hoặc ' + xa + ' = −' + N(b) + '.',
+          xa + ' = ' + N(b) + ' ⇒ x = ' + N(u) + '; ' + xa + ' = −' + N(b) + ' ⇒ x = ' + N(v) + '.', { type: 'set', placeholder: 'Ví dụ: −1; 5' });
+      },
+      function (R) {
+        let a, b, c, v; do { a = fix(R.sign() * R.int(1, 99) / 10); b = fix(R.sign() * R.int(1, 99) / 10); c = fix(R.sign() * R.int(1, 99) / 10); v = fix(Math.abs(a) + Math.abs(b) - Math.abs(c)); } while (v === 0);
+        return Q('Tính giá trị của biểu thức ' + ABS(N(a)) + ' + ' + ABS(N(b)) + ' − ' + ABS(N(c)) + '.', v, 'Tính từng giá trị tuyệt đối trước.',
+          N(Math.abs(a)) + ' + ' + N(Math.abs(b)) + ' − ' + N(Math.abs(c)) + ' = ' + N(v) + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.9 Tỉ lệ thức ----- */
+  skill7('ti-le-thuc', 'Tỉ lệ thức', [
+    'Tỉ lệ thức là đẳng thức của hai tỉ số ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' (hay a : b = c : d); a và d là ngoại tỉ, b và c là trung tỉ.',
+    'Tính chất: nếu ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' thì a · d = b · c (tích hai ngoại tỉ bằng tích hai trung tỉ).',
+    'Ngược lại, nếu a · d = b · c (a, b, c, d khác 0) thì ta có các tỉ lệ thức ' + fR('a', 'b') + ' = ' + fR('c', 'd') + '; ' + fR('a', 'c') + ' = ' + fR('b', 'd') + '; ' + fR('d', 'b') + ' = ' + fR('c', 'a') + '; ' + fR('d', 'c') + ' = ' + fR('b', 'a') + '.'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(1, 12), b = R.int(2, 12), k = R.int(2, 6), yes = R.chance(0.5), c = a * k, d = b * k + (yes ? 0 : R.pick([-1, 1]));
+        return yesno(yes, 'Hai tỉ số ' + a + DIV + b + ' và ' + c + DIV + d + ' có lập thành một tỉ lệ thức không?', 'So sánh tích ' + a + DOT + d + ' với tích ' + b + DOT + c + '.',
+          a + DOT + d + ' = ' + a * d + (yes ? ' = ' : ' ≠ ') + b + DOT + c + ' = ' + b * c + ', nên hai tỉ số ' + (yes ? '' : 'không ') + 'lập thành tỉ lệ thức.');
+      },
+      function (R) {
+        let a, b, c; do { a = R.int(2, 15); b = R.int(1, 20); c = R.int(2, 15); } while ((a * b) % c !== 0 || b === c);
+        const x = a * b / c;
+        return Q('Tìm x trong tỉ lệ thức ' + fR('x', a) + ' = ' + fR(b, c) + '.', x, 'Tích chéo: x · ' + c + ' = ' + a + DOT + b + '.', 'x = ' + fR(a + DOT + b, c) + ' = ' + N(x) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(2, 9), c = R.int(2, 9), k = R.pick([0.5, 1.5, 2.5, 3, 4, 1.2, 0.4]), x = fix(a * k), b = fix(c * k);
+        return Q('Tìm x, biết x' + DIV + a + ' = ' + N(b) + DIV + c + '.', x, 'Tích hai ngoại tỉ bằng tích hai trung tỉ: x · ' + c + ' = ' + a + DOT + N(b) + '.', 'x = ' + fR(a + DOT + N(b), c) + ' = ' + N(x) + '.');
+      },
+      function (R) {
+        const ok = function (p, q, r, s) { return p * s === q * r; };
+        let a, b, c, d, wrongs; do {
+          a = R.int(2, 9); d = R.int(2, 12); b = R.int(2, 9); c = a * d / b;
+          wrongs = [[a, c, d, b], [a, b, d, c], [b, a, c, d], [d, a, c, b]].filter(function (o) { return !ok(o[0], o[1], o[2], o[3]); }).map(function (o) { return fR(o[0], o[1]) + ' = ' + fR(o[2], o[3]); });
+        } while (!Number.isInteger(c) || c === d || a === b || a === c || b === d || uniq(wrongs).length < 3);
+        const right = fR(a, b) + ' = ' + fR(c, d);
+        return mc(R, right, wrongs, 'Từ đẳng thức ' + a + DOT + d + ' = ' + b + DOT + c + ' ta lập được tỉ lệ thức nào?', 'Trong tỉ lệ thức, tích hai ngoại tỉ bằng tích hai trung tỉ.',
+          fR(a, b) + ' = ' + fR(c, d) + ' vì ' + a + DOT + d + ' = ' + b + DOT + c + ' (' + a + ' và ' + d + ' là ngoại tỉ).');
+      }
+    ],
+    3: [
+      function (R) {
+        let d, c; do { d = R.int(2, 7); c = nz(R, -9, 9); } while (gcd(Math.abs(c), d) !== 1);
+        const k = R.int(1, 3), b = d * k, a = nz(R, -9, 9), x0 = k * c - a;
+        return Q('Tìm x, biết ' + fR(lin(1, a), b) + ' = ' + fR(c, d) + '.', x0, 'Tích chéo: ' + mulStr(d, lin(1, a)) + ' = ' + b + DOT + P(c) + '.',
+          lin(1, a) + ' = ' + fR(b + DOT + P(c), d) + ' = ' + N(k * c) + ', nên x = ' + N(k * c) + ' − ' + P(a) + ' = ' + N(x0) + '.');
+      },
+      function (R) {
+        let m, a, b; do { m = R.int(2, 12); a = R.pick(divisorsOf(m * m).filter(function (t) { return t > 1 && t < m * m; })); b = m * m / a; } while (!a || a === b);
+        return Q('Tìm x, biết ' + fR('x', a) + ' = ' + fR(b, 'x') + '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.', [m, -m], 'Tích chéo: x · x = ' + a + DOT + b + '.',
+          'x<sup>2</sup> = ' + a + DOT + b + ' = ' + m * m + ', nên x = ' + m + ' hoặc x = −' + m + '.', { type: 'set', placeholder: 'Ví dụ: −6; 6' });
+      }
+    ]
+  });
+
+  /* ----- 7.10 Tính chất của dãy tỉ số bằng nhau ----- */
+  skill7('day-ti-so', 'Tính chất của dãy tỉ số bằng nhau', [
+    'Từ ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' suy ra ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' = ' + fR('a + c', 'b + d') + ' = ' + fR('a − c', 'b − d') + ' (các mẫu khác 0).',
+    'Mở rộng: ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' = ' + fR('e', 'f') + ' = ' + fR('a + c + e', 'b + d + f') + ' = ' + fR('a − c + e', 'b − d + f') + '.',
+    'Khi nói các số x, y, z tỉ lệ với a, b, c, ta viết ' + fR('x', 'a') + ' = ' + fR('y', 'b') + ' = ' + fR('z', 'c') + ' hay x : y : z = a : b : c.'
+  ], {
+    1: [
+      function (R) {
+        let a, b; do { a = R.int(2, 9); b = R.int(2, 9); } while (a === b);
+        const k = R.int(2, 9), x = k * a, y = k * b, s = x + y;
+        return Q('Tìm hai số x, y, biết ' + fR('x', a) + ' = ' + fR('y', b) + ' và x + y = ' + s + '. Viết đáp số dạng (x; y).', [x, y], 'Áp dụng ' + fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('x + y', a + ' + ' + b) + '.',
+          fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR(s, a + b) + ' = ' + k + ', nên x = ' + k + DOT + a + ' = ' + x + '; y = ' + k + DOT + b + ' = ' + y + '.', { type: 'pair' });
+      },
+      function (R) {
+        if (R.chance(0.5)) return mc(R, fR('a', 'b') + ' = ' + fR('a + c', 'b + d'), [fR('a', 'b') + ' = ' + fR('a + c', 'b · d'), fR('a', 'b') + ' = ' + fR('a · c', 'b + d'), fR('a', 'b') + ' = ' + fR('a − c', 'b + d')],
+          'Cho ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' (các mẫu khác 0). Khẳng định nào đúng?', 'Tử cộng tử, mẫu cộng mẫu (hoặc tử trừ tử, mẫu trừ mẫu).', 'Theo tính chất dãy tỉ số bằng nhau: ' + fR('a', 'b') + ' = ' + fR('c', 'd') + ' = ' + fR('a + c', 'b + d') + '.');
+        const a = R.int(2, 5), b = a + R.int(1, 3), c = b + R.int(1, 3);
+        return mc(R, 'x : y : z = ' + a + ' : ' + b + ' : ' + c, ['x : y : z = ' + c + ' : ' + b + ' : ' + a, 'x + y + z = ' + (a + b + c), 'x · y · z = ' + a * b * c],
+          'Ba số x, y, z tỉ lệ với ' + a + '; ' + b + '; ' + c + '. Cách viết nào đúng?', 'x, y, z tỉ lệ với a, b, c nghĩa là ' + fR('x', 'a') + ' = ' + fR('y', 'b') + ' = ' + fR('z', 'c') + '.',
+          fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('z', c) + ', hay x : y : z = ' + a + ' : ' + b + ' : ' + c + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        let a, b; do { a = R.int(2, 9); b = R.int(2, 9); } while (a === b);
+        const k = nz(R, -7, 7), x = k * a, y = k * b, d = x - y;
+        return Q('Tìm hai số x, y, biết ' + fR('x', a) + ' = ' + fR('y', b) + ' và x − y = ' + N(d) + '. Viết đáp số dạng (x; y).', [x, y], 'Áp dụng ' + fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('x − y', a + ' − ' + b) + '.',
+          fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR(N(d), N(a - b)) + ' = ' + N(k) + ', nên x = ' + N(x) + '; y = ' + N(y) + '.', { type: 'pair' });
+      },
+      function (R) {
+        let a, b; do { a = R.int(2, 9); b = R.int(2, 9); } while (a === b);
+        const k = R.int(2, 8), s = k * (a + b), askA = R.chance(0.5);
+        return Q('Số viên bi của An và Bình tỉ lệ với ' + a + ' và ' + b + '. Hai bạn có tất cả ' + s + ' viên bi. Hỏi ' + (askA ? 'An' : 'Bình') + ' có bao nhiêu viên bi?', askA ? k * a : k * b,
+          'Gọi số bi của An, Bình là x, y: ' + fR('x', a) + ' = ' + fR('y', b) + ' và x + y = ' + s + '.', fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR(s, a + b) + ' = ' + k + ', nên An có ' + k * a + ' viên, Bình có ' + k * b + ' viên.', { unit: 'viên' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(2, 7), b = R.int(2, 7), c = R.int(2, 9), k = nz(R, -6, 8), plus = R.chance(0.6), s = plus ? k * (a + b + c) : k * (a + b - c);
+        if (!plus && a + b - c === 0) return Q('Tìm z, biết ' + fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('z', c) + ' và x + y + z = ' + N(k * (a + b + c)) + '.', k * c, '', 'z = ' + N(k * c) + '.');
+        return Q('Tìm z, biết ' + fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('z', c) + ' và x + y ' + (plus ? '+' : '−') + ' z = ' + N(s) + '.', k * c, 'Áp dụng tính chất dãy tỉ số bằng nhau với x + y ' + (plus ? '+' : '−') + ' z.',
+          fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('z', c) + ' = ' + fR('x + y ' + (plus ? '+' : '−') + ' z', a + ' + ' + b + (plus ? ' + ' : ' − ') + c) + ' = ' + fR(N(s), plus ? a + b + c : a + b - c) + ' = ' + N(k) + ', nên z = ' + N(k) + DOT + c + ' = ' + N(k * c) + '.');
+      },
+      function (R) {
+        let a, b; do { a = R.int(2, 7); b = R.int(2, 7); } while (gcd(a, b) !== 1);
+        const k = nz(R, -6, 8), x = k * b, y = k * a, s = x + y;
+        return Q('Tìm hai số x, y, biết ' + a + 'x = ' + b + 'y và x + y = ' + N(s) + '. Viết đáp số dạng (x; y).', [x, y], a + 'x = ' + b + 'y nên ' + fR('x', b) + ' = ' + fR('y', a) + '.',
+          fR('x', b) + ' = ' + fR('y', a) + ' = ' + fR(N(s), a + b) + ' = ' + N(k) + ', nên x = ' + N(x) + '; y = ' + N(y) + '.', { type: 'pair' });
+      }
+    ]
+  });
+
+  /* ----- 7.11 Đại lượng tỉ lệ thuận ----- */
+  const GOODS = [['kg gạo', 18000, 25000], ['quyển vở', 6000, 15000], ['m vải', 40000, 90000], ['chiếc bút', 3000, 8000], ['kg táo', 30000, 60000]];
+  skill7('ti-le-thuan', 'Đại lượng tỉ lệ thuận', [
+    'Nếu y = kx (k là hằng số khác 0) thì y tỉ lệ thuận với x theo hệ số tỉ lệ k; khi đó x tỉ lệ thuận với y theo hệ số tỉ lệ ' + fR(1, 'k') + '.',
+    'Hai đại lượng tỉ lệ thuận: tỉ số hai giá trị tương ứng luôn không đổi (' + fR('y<sub>1</sub>', 'x<sub>1</sub>') + ' = ' + fR('y<sub>2</sub>', 'x<sub>2</sub>') + ' = k); tỉ số hai giá trị bất kì của đại lượng này bằng tỉ số hai giá trị tương ứng của đại lượng kia.',
+    'Chia một số thành các phần tỉ lệ thuận với a, b, c: gọi các phần là x, y, z rồi dùng ' + fR('x', 'a') + ' = ' + fR('y', 'b') + ' = ' + fR('z', 'c') + ' = ' + fR('x + y + z', 'a + b + c') + '.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -20, 20), k = red(F(b, a));
+        return Q('Cho biết y tỉ lệ thuận với x và khi x = ' + N(a) + ' thì y = ' + N(b) + '. Hệ số tỉ lệ của y đối với x là', k, 'k = ' + fR('y', 'x') + '.', 'k = ' + fR(N(b), P(a)) + ' = ' + frac(k) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/2' });
+      },
+      function (R) {
+        const k = R.pick([2, 3, 4, 5, -2, -3, 1.5, 0.5, -0.5, 2.5]), x = nz(R, -10, 12), y = fix(k * x);
+        return Q('Cho y tỉ lệ thuận với x theo hệ số tỉ lệ ' + N(k) + '. Khi x = ' + N(x) + ' thì y bằng', y, 'y = kx.', 'y = ' + N(k) + DOT + P(x) + ' = ' + N(y) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const g = R.pick(GOODS), p = Math.round(R.int(g[1], g[2]) / 1000) * 1000, a = R.int(2, 9); let b; do { b = R.int(2, 15); } while (b === a);
+        return Q('Mua ' + a + ' ' + g[0] + ' hết ' + N(a * p) + ' đồng. Hỏi mua ' + b + ' ' + g[0] + ' cùng loại hết bao nhiêu tiền?', b * p, 'Số tiền tỉ lệ thuận với số lượng hàng.',
+          'Giá một ' + g[0] + ': ' + N(a * p) + DIV + a + ' = ' + N(p) + ' (đồng). Mua ' + b + ' ' + g[0] + ': ' + b + DOT + N(p) + ' = ' + N(b * p) + ' (đồng).', { unit: 'đồng' });
+      },
+      function (R) {
+        const q = R.pick([1, 2, 3]), p = nz(R, -9, 9), a = q * nz(R, 1, 4), c = q * nz(R, -6, 8), k = F(p, q), b = fix(p * a / q), y = fix(p * c / q);
+        if (a === c) return Q('Cho y tỉ lệ thuận với x theo hệ số tỉ lệ ' + frac(red(k)) + '. Tính y khi x = ' + N(a) + '.', b, '', 'y = ' + N(b) + '.');
+        return Q('Cho biết y tỉ lệ thuận với x, khi x = ' + N(a) + ' thì y = ' + N(b) + '. Tìm y khi x = ' + N(c) + '.', y, 'Tìm hệ số tỉ lệ k = ' + fR('y', 'x') + ' trước.',
+          'k = ' + fR(N(b), N(a)) + ' = ' + frac(red(k)) + '; y = ' + frac(red(k)) + DOT + P(c) + ' = ' + N(y) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(1, 5), b = R.int(1, 6), c = R.int(1, 7), k = R.int(2, 15), S = k * (a + b + c);
+        return Q('Ba đơn vị kinh doanh góp vốn theo tỉ lệ ' + a + ' : ' + b + ' : ' + c + '. Tổng số tiền lãi là ' + S + ' triệu đồng, được chia tỉ lệ thuận với số vốn đã góp. Hỏi đơn vị thứ hai nhận được bao nhiêu triệu đồng?', k * b,
+          'Gọi số lãi là x, y, z: ' + fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('z', c) + ' và x + y + z = ' + S + '.', fR('x', a) + ' = ' + fR('y', b) + ' = ' + fR('z', c) + ' = ' + fR(S, a + b + c) + ' = ' + k + ', nên y = ' + k + DOT + b + ' = ' + k * b + '.', { unit: 'triệu đồng' });
+      },
+      function (R) {
+        const rho = R.pick([7, 8, 9, 11]), v2 = R.int(5, 20), v1 = v2 + R.int(2, 12), d = rho * (v1 - v2);
+        return Q('Hai thanh kim loại cùng loại có thể tích ' + v1 + ' cm³ và ' + v2 + ' cm³. Thanh thứ nhất nặng hơn thanh thứ hai ' + d + ' g. Hỏi thanh thứ nhất nặng bao nhiêu gam? (Khối lượng tỉ lệ thuận với thể tích.)', rho * v1,
+          'Gọi khối lượng hai thanh là m<sub>1</sub>, m<sub>2</sub>: ' + fR('m<sub>1</sub>', v1) + ' = ' + fR('m<sub>2</sub>', v2) + ' và m<sub>1</sub> − m<sub>2</sub> = ' + d + '.',
+          fR('m<sub>1</sub>', v1) + ' = ' + fR('m<sub>2</sub>', v2) + ' = ' + fR(d, v1 - v2) + ' = ' + rho + ', nên m<sub>1</sub> = ' + rho + DOT + v1 + ' = ' + rho * v1 + ' (g).', { unit: 'g' });
+      }
+    ]
+  });
+
+  /* ----- 7.12 Đại lượng tỉ lệ nghịch ----- */
+  skill7('ti-le-nghich', 'Đại lượng tỉ lệ nghịch', [
+    'Nếu y = ' + fR('a', 'x') + ' hay x · y = a (a là hằng số khác 0) thì y tỉ lệ nghịch với x theo hệ số tỉ lệ a; khi đó x cũng tỉ lệ nghịch với y theo hệ số tỉ lệ a.',
+    'Hai đại lượng tỉ lệ nghịch: tích hai giá trị tương ứng luôn không đổi (x<sub>1</sub>y<sub>1</sub> = x<sub>2</sub>y<sub>2</sub> = a); tỉ số hai giá trị bất kì của đại lượng này bằng nghịch đảo tỉ số hai giá trị tương ứng của đại lượng kia.',
+    'Chia một số thành các phần tỉ lệ nghịch với a, b, c là chia số đó thành các phần tỉ lệ thuận với ' + fR(1, 'a') + ', ' + fR(1, 'b') + ', ' + fR(1, 'c') + '.'
+  ], {
+    1: [
+      function (R) {
+        const x = nz(R, -9, 12), y = nz(R, -12, 15);
+        return Q('Cho biết y tỉ lệ nghịch với x và khi x = ' + N(x) + ' thì y = ' + N(y) + '. Hệ số tỉ lệ là', x * y, 'a = x · y.', 'a = ' + N(x) + DOT + P(y) + ' = ' + N(x * y) + '.');
+      },
+      function (R) {
+        const a = nz(R, -60, 60), c = nz(R, -10, 10), y = red(F(a, c));
+        return Q('Cho y tỉ lệ nghịch với x theo hệ số tỉ lệ ' + N(a) + '. Khi x = ' + N(c) + ' thì y bằng', y, 'y = ' + fR('a', 'x') + '.', 'y = ' + fR(N(a), P(c)) + (y.n === a && y.d === c ? '' : ' = ' + frac(y)) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/2' });
+      }
+    ],
+    2: [
+      function (R) {
+        let n1, d1, n2; do { n1 = R.int(4, 30); d1 = R.int(3, 24); n2 = R.int(4, 40); } while (n2 === n1 || (n1 * d1) % n2 !== 0);
+        const d2 = n1 * d1 / n2;
+        return Q(n1 + ' công nhân làm xong một công việc trong ' + d1 + ' ngày. Hỏi ' + n2 + ' công nhân (năng suất như nhau) làm xong công việc đó trong bao nhiêu ngày?', d2, 'Số công nhân và số ngày làm là hai đại lượng tỉ lệ nghịch.',
+          'x<sub>1</sub>y<sub>1</sub> = x<sub>2</sub>y<sub>2</sub>: ' + n1 + DOT + d1 + ' = ' + n2 + DOT + 'y, nên y = ' + fR(n1 + DOT + d1, n2) + ' = ' + d2 + ' (ngày).', { unit: 'ngày' });
+      },
+      function (R) {
+        let v1, t1, v2; do { v1 = R.int(3, 12) * 5; t1 = R.pick([2, 3, 4, 5, 6, 1.5, 2.5]); v2 = R.int(3, 16) * 5; } while (v2 === v1 || Math.round(v1 * t1 / v2 * 10) !== v1 * t1 / v2 * 10);
+        const t2 = fix(v1 * t1 / v2);
+        return Q('Một ô tô đi từ A đến B với vận tốc ' + v1 + ' km/h hết ' + N(t1) + ' giờ. Nếu đi với vận tốc ' + v2 + ' km/h thì ô tô đi hết bao nhiêu giờ?', t2, 'Trên cùng quãng đường, vận tốc và thời gian tỉ lệ nghịch.',
+          v1 + DOT + N(t1) + ' = ' + v2 + DOT + 't, nên t = ' + fR(v1 + DOT + N(t1), v2) + ' = ' + N(t2) + ' (giờ).', { unit: 'giờ' });
+      }
+    ],
+    3: [
+      function (R) {
+        let a, b, c, L, k, n; do { const ds = R.sample([2, 3, 4, 5, 6, 8, 10, 12], 3); a = ds[0]; b = ds[1]; c = ds[2]; L = lcm(lcm(a, b), c); k = R.int(1, 3); n = [k * L / a, k * L / b, k * L / c]; } while (n[0] + n[1] + n[2] > 60);
+        const S = n[0] + n[1] + n[2];
+        return Q('Ba đội máy cày cày ba cánh đồng có diện tích như nhau. Đội thứ nhất cày xong trong ' + a + ' ngày, đội thứ hai trong ' + b + ' ngày, đội thứ ba trong ' + c + ' ngày. Ba đội có tất cả ' + S + ' máy (năng suất các máy như nhau). Hỏi đội thứ nhất có bao nhiêu máy?', n[0],
+          'Số máy tỉ lệ nghịch với số ngày: x : y : z = ' + fR(1, a) + ' : ' + fR(1, b) + ' : ' + fR(1, c) + '.',
+          'Gọi số máy của ba đội là x, y, z: ' + a + 'x = ' + b + 'y = ' + c + 'z = t. Khi đó x + y + z = t(' + fR(1, a) + ' + ' + fR(1, b) + ' + ' + fR(1, c) + ') = ' + S + ', nên t = ' + k * L + ' và x = ' + fR(k * L, a) + ' = ' + n[0] + ' (máy).', { unit: 'máy' });
+      },
+      function (R) {
+        let a, b, c, L, k, n, i; do { const ds = R.sample([2, 3, 4, 5, 6], 3); a = ds[0]; b = ds[1]; c = ds[2]; L = lcm(lcm(a, b), c); k = R.int(1, 6); n = [k * L / a, k * L / b, k * L / c]; i = R.int(0, 2); } while (n[0] + n[1] + n[2] > 300);
+        const S = n[0] + n[1] + n[2];
+        return Q('Chia số ' + S + ' thành ba phần tỉ lệ nghịch với ' + a + '; ' + b + '; ' + c + '. Phần thứ ' + ['nhất', 'hai', 'ba'][i] + ' là', n[i], 'Ba phần tỉ lệ thuận với ' + fR(1, a) + ', ' + fR(1, b) + ', ' + fR(1, c) + '.',
+          a + 'x = ' + b + 'y = ' + c + 'z = t thì x + y + z = t(' + fR(1, a) + ' + ' + fR(1, b) + ' + ' + fR(1, c) + ') = ' + S + ', nên t = ' + k * L + '. Ba phần là ' + n.join('; ') + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.13 Biểu thức đại số ----- */
+  const PHRASES = [['Tổng của x và y', 'x + y'], ['Hiệu của x và y', 'x − y'], ['Tích của x và y', 'xy'], ['Tổng của x và hai lần y', 'x + 2y'], ['Tích của tổng x và y với hiệu của x và y', '(x + y)(x − y)'],
+    ['Bình phương của tổng x và y', '(x + y)<sup>2</sup>'], ['Tổng các bình phương của x và y', 'x<sup>2</sup> + y<sup>2</sup>'], ['Hiệu của x và tích của 3 với y', 'x − 3y'], ['Nửa tổng của x và y', fR('x + y', 2)], ['Hai lần tổng của x và y', '2(x + y)']];
+  skill7('bieu-thuc-7', 'Biểu thức đại số', [
+    'Biểu thức đại số gồm các số và các chữ (biến) nối với nhau bởi dấu các phép tính cộng, trừ, nhân, chia, nâng lên lũy thừa.',
+    'Trong biểu thức đại số có thể viết 2x thay cho 2 · x, xy thay cho x · y; không viết thừa số 1 (viết x thay cho 1x).',
+    'Tính giá trị của biểu thức đại số: thay mỗi biến bằng giá trị đã cho (số âm đặt trong ngoặc) rồi thực hiện các phép tính.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = R.int(-20, 20), c = R.int(-9, 9), v = a * c + b;
+        return Q('Giá trị của biểu thức ' + lin(a, b) + ' tại x = ' + N(c) + ' là', v, 'Thay x = ' + N(c) + ' vào biểu thức.', (Math.abs(a) === 1 ? (a < 0 ? '−' : '') : N(a) + DOT) + P(c) + (b ? (b < 0 ? ' − ' : ' + ') + N(Math.abs(b)) : '') + ' = ' + N(v) + '.');
+      },
+      function (R) {
+        const i = R.int(0, PHRASES.length - 1), w = R.shuffle(PHRASES.filter(function (_, k) { return k !== i; })).slice(0, 3).map(function (p) { return p[1]; });
+        return mc(R, PHRASES[i][1], w, 'Biểu thức đại số biểu thị “' + PHRASES[i][0].toLowerCase() + '” là', 'Đọc kĩ từng phép tính được nhắc đến và thứ tự của chúng.', cap(PHRASES[i][0]) + ': ' + PHRASES[i][1] + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), c = R.int(-12, 12), x = nz(R, -4, 3), v = a * x * x + b * x + c;
+        return Q('Giá trị của biểu thức ' + quad(a, b, c) + ' tại x = ' + N(x) + ' là', v, 'Thay x = ' + N(x) + '; nhớ đặt số âm trong ngoặc khi nâng lên lũy thừa.',
+          (a < 0 ? '−' : '') + (Math.abs(a) === 1 ? '' : N(Math.abs(a)) + DOT) + P(x) + '<sup>2</sup>' + (b ? (b < 0 ? ' − ' : ' + ') + (Math.abs(b) === 1 ? '' : N(Math.abs(b)) + DOT) + P(x) : '') + (c ? (c < 0 ? ' − ' : ' + ') + N(Math.abs(c)) : '') + ' = ' + N(v) + '.');
+      },
+      function (R) {
+        const a = R.int(2, 9), area = R.chance(0.5), right = area ? 'x(x − ' + a + ')' : '2(2x − ' + a + ')';
+        return mc(R, right, area ? ['2(2x − ' + a + ')', 'x − ' + a, 'x<sup>2</sup> − ' + a] : ['2x − ' + a, '4x − ' + a, 'x(x − ' + a + ')'],
+          'Một hình chữ nhật có chiều dài x (cm), chiều rộng ngắn hơn chiều dài ' + a + ' cm. Biểu thức biểu thị ' + (area ? 'diện tích' : 'chu vi') + ' của hình chữ nhật (theo cm' + (area ? '²' : '') + ') là',
+          'Chiều rộng là x − ' + a + ' (cm).', (area ? 'Diện tích = dài · rộng = x(x − ' + a + ').' : 'Chu vi = 2 · (dài + rộng) = 2(x + x − ' + a + ') = 2(2x − ' + a + ').'));
+      }
+    ],
+    3: [
+      function (R) {
+        let a, b, c, d; do { a = nz(R, -6, 7); b = nz(R, -9, 9); c = nz(R, -6, 7); d = nz(R, -9, 9); } while (a + c === 0);
+        const r = PP([[a + c, 'x'], [-a * b + c * d, '']]);
+        const s1 = (a === 1 ? '' : a === -1 ? '−' : N(a)) + '(' + lin(1, -b) + ')', s2 = (c < 0 ? ' − ' : ' + ') + (Math.abs(c) === 1 ? '' : N(Math.abs(c))) + '(' + lin(1, d) + ')';
+        const t1 = (a === 1 ? '' : a === -1 ? '-' : a) + '(x ' + (b > 0 ? '- ' + b : '+ ' + (-b)) + ')', t2 = (c < 0 ? ' - ' : ' + ') + (Math.abs(c) === 1 ? '' : Math.abs(c)) + '(x ' + (d < 0 ? '- ' + (-d) : '+ ' + d) + ')';
+        return QX('Thu gọn biểu thức ' + s1 + s2 + '.', AP(r), 'Nhân phá ngoặc rồi cộng các hạng tử chứa x với nhau, các số với nhau.',
+          phk(rawP([[a, 'x'], [-a * b, ''], [c, 'x'], [c * d, '']])) + ' = ' + ph(r) + '.', { src: t1 + t2, placeholder: 'Ví dụ: 5x − 4' });
+      },
+      function (R) {
+        const x = nz(R, -3, 3), y = nz(R, -4, 4), a = nz(R, -3, 3), b = nz(R, -3, 3), v = x * x * y + a * x * y + b * y;
+        return Q('Giá trị của biểu thức x<sup>2</sup>y' + term(a, 'xy', false) + term(b, 'y', false) + ' tại x = ' + N(x) + ', y = ' + N(y) + ' là', v, 'Thay x = ' + N(x) + ', y = ' + N(y) + ' (số âm đặt trong ngoặc).',
+          P(x) + '<sup>2</sup>' + DOT + P(y) + (a < 0 ? ' − ' : ' + ') + (Math.abs(a) === 1 ? '' : N(Math.abs(a)) + DOT) + P(x) + DOT + P(y) + (b < 0 ? ' − ' : ' + ') + (Math.abs(b) === 1 ? '' : N(Math.abs(b)) + DOT) + P(y) + ' = ' + N(v) + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.14 Đa thức một biến. Nghiệm của đa thức ----- */
+  /* Đa thức một biến ngẫu nhiên bậc deg, hệ số nguyên; hệ số cao nhất khác 0 */
+  const rPoly = function (R, deg, lo, hi, dense) {
+    const ts = [];
+    for (let e = deg; e >= 0; e--) { const c = e === deg ? nz(R, lo, hi) : (dense || R.chance(0.65) ? R.int(lo, hi) : 0); if (c) ts.push([c, e ? 'x' + e : '']); }
+    return PP(ts);
+  };
+  skill7('da-thuc-7', 'Đa thức một biến. Nghiệm của đa thức một biến', [
+    'Đơn thức một biến là biểu thức chỉ gồm một số, hoặc một biến, hoặc tích của một số với lũy thừa của biến. Đa thức một biến là tổng của những đơn thức của cùng một biến.',
+    'Thu gọn đa thức: cộng các đơn thức có cùng số mũ của biến. Thường sắp xếp các hạng tử theo lũy thừa giảm dần (hoặc tăng dần) của biến.',
+    'Bậc của đa thức đã thu gọn (khác đa thức không) là số mũ cao nhất của biến; hệ số của hạng tử bậc cao nhất là hệ số cao nhất, hạng tử bậc 0 là hệ số tự do.',
+    'Số a là nghiệm của đa thức P(x) nếu P(a) = 0.'
+  ], {
+    1: [
+      function (R) {
+        let P1; do { P1 = rPoly(R, R.int(2, 5), -9, 9); } while (P1.length < 3);
+        const t = R.int(0, 2), S = Psort(P1), shown = phk(R.shuffle(P1)), lead = S[0].c.n, cst = (P1.filter(function (u) { return !mKey(u.m); })[0] || { c: F(0) }).c.n, deg = Pdeg(P1);
+        const ask = ['bậc', 'hệ số cao nhất', 'hệ số tự do'][t], v = [deg, lead, cst][t];
+        return Q('Cho đa thức P(x) = ' + shown + '. Tìm ' + ask + ' của P(x).', v, 'Sắp xếp P(x) theo lũy thừa giảm dần của x: ' + ph(P1) + '.',
+          'P(x) = ' + ph(P1) + ' có bậc ' + deg + ', hệ số cao nhất ' + N(lead) + ', hệ số tự do ' + N(cst) + '.');
+      },
+      function (R) {
+        const P1 = rPoly(R, R.int(2, 3), -6, 6), a = nz(R, -3, 3), v = Pval(P1, { x: a });
+        return Q('Cho P(x) = ' + ph(P1) + '. Tính P(' + N(a) + ').', v, 'Thay x = ' + N(a) + ' vào P(x).', 'P(' + N(a) + ') = ' + Psort(P1).map(function (u, k) {
+          const e = u.m.x || 0, c = Fval(u.c), body = (e ? (Math.abs(c) === 1 ? '' : N(Math.abs(c)) + DOT) + P(a) + (e > 1 ? '<sup>' + e + '</sup>' : '') : N(Math.abs(c)));
+          return (k ? (c < 0 ? ' − ' : ' + ') : (c < 0 ? '−' : '')) + body;
+        }).join('') + ' = ' + N(v) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        let raw, Pp; do { raw = []; const deg = R.int(2, 4); for (let k = 0; k < 6; k++) { const e = R.int(0, deg); raw.push([nz(R, -9, 9), e ? 'x' + e : '']); } Pp = PP(raw); } while (Pp.length < 2 || Pp.length === raw.length);
+        return QX('Thu gọn và sắp xếp đa thức sau theo lũy thừa giảm dần của biến: ' + phk(rawP(raw)) + '.', AP(Pp), 'Cộng các hạng tử có cùng số mũ của x, rồi viết hạng tử có số mũ lớn hơn đứng trước.',
+          phk(rawP(raw)) + ' = ' + ph(Pp) + '.', { src: ptk(rawP(raw)), order: 'desc', placeholder: 'Ví dụ: 3x^2 − 2x + 1' });
+      },
+      function (R) {
+        const r = nz(R, -4, 4), s = R.int(-5, 5), yes = R.chance(0.5), a = yes ? r : r + R.pick([-1, 1]);
+        const P1 = PP([[1, 'x2'], [-(r + s), 'x'], [r * s, '']]), v = Pval(P1, { x: a });
+        return yesno(v === 0, 'x = ' + N(a) + ' có phải là nghiệm của đa thức P(x) = ' + ph(P1) + ' không?', 'Tính P(' + N(a) + ') rồi so sánh với 0.', 'P(' + N(a) + ') = ' + N(v) + (v === 0 ? ' nên x = ' + N(a) + ' là nghiệm của P(x).' : ' ≠ 0 nên x = ' + N(a) + ' không phải là nghiệm của P(x).'));
+      }
+    ],
+    3: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -12, 12), x = red(F(-b, a));
+        return Q('Tìm nghiệm của đa thức P(x) = ' + lin(a, b) + '.', x, 'Giải ' + lin(a, b) + ' = 0.', lin(a, b) + ' = 0 ⇒ ' + term(a, 'x', true) + ' = ' + N(-b) + ' ⇒ x = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/2' });
+      },
+      function (R) {
+        const a = nz(R, -5, 5), m = nz(R, -9, 9), c = -a * a - m * a;
+        return Q('Tìm m để đa thức P(x) = x<sup>2</sup> + mx' + (c ? (c < 0 ? ' − ' : ' + ') + N(Math.abs(c)) : '') + ' có nghiệm x = ' + N(a) + '.', m, 'x = ' + N(a) + ' là nghiệm nên P(' + N(a) + ') = 0.',
+          'P(' + N(a) + ') = ' + P(a) + '<sup>2</sup> + m' + DOT + P(a) + (c ? (c < 0 ? ' − ' : ' + ') + N(Math.abs(c)) : '') + ' = 0 ⇒ ' + term(a, 'm', true) + ' = ' + N(-(a * a + c)) + ' ⇒ m = ' + N(m) + '.');
+      }
+    ]
+  });
+
+  /* ----- 7.15 Phép cộng và phép trừ đa thức một biến ----- */
+  const PQ = function (R, d1, d2) { let A, B; do { A = rPoly(R, d1, -9, 9); B = rPoly(R, d2, -9, 9); } while (A.length < 2 || B.length < 2); return [A, B]; };
+  skill7('cong-tru-dt7', 'Phép cộng và phép trừ đa thức một biến', [
+    'Cộng hai đa thức một biến: viết tổng, bỏ dấu ngoặc rồi cộng các hạng tử có cùng số mũ của biến.',
+    'Trừ hai đa thức: bỏ dấu ngoặc và đổi dấu tất cả các hạng tử của đa thức bị trừ, rồi thu gọn.',
+    'Có thể đặt tính theo cột dọc: sắp xếp hai đa thức theo cùng một thứ tự, các hạng tử cùng số mũ thẳng cột.',
+    'Muốn tìm đa thức R(x) sao cho P(x) + R(x) = Q(x), ta tính R(x) = Q(x) − P(x).'
+  ], {
+    1: [
+      function (R) {
+        let AB, S; do { AB = PQ(R, 2, R.int(1, 2)); S = Padd(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho P(x) = ' + ph(AB[0]) + ' và Q(x) = ' + ph(AB[1]) + '. Tính P(x) + Q(x).', AP(S), 'Cộng các hạng tử cùng số mũ của x.',
+          'P(x) + Q(x) = ' + phk(Psort(AB[0]).concat(Psort(AB[1]))) + ' = ' + ph(S) + '.', { src: '(' + ptx(AB[0]) + ') + (' + ptx(AB[1]) + ')', placeholder: 'Ví dụ: 3x^2 − 2x + 1' });
+      },
+      function (R) {
+        let AB, S; do { AB = PQ(R, 2, 2); S = Psub(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho P(x) = ' + ph(AB[0]) + ' và Q(x) = ' + ph(AB[1]) + '. Tính P(x) − Q(x).', AP(S), 'Bỏ ngoặc của Q(x) và đổi dấu tất cả các hạng tử của nó.',
+          'P(x) − Q(x) = ' + phk(Psort(AB[0]).concat(Pneg(Psort(AB[1])))) + ' = ' + ph(S) + '.', { src: '(' + ptx(AB[0]) + ') - (' + ptx(AB[1]) + ')', placeholder: 'Ví dụ: 3x^2 − 2x + 1' });
+      }
+    ],
+    2: [
+      function (R) {
+        let AB, S; do { AB = PQ(R, R.int(3, 4), R.int(2, 4)); S = Psub(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho P(x) = ' + ph(AB[0]) + ' và Q(x) = ' + ph(AB[1]) + '. Tính P(x) − Q(x).', AP(S), 'Bỏ ngoặc của Q(x) và đổi dấu tất cả các hạng tử của nó.',
+          'P(x) − Q(x) = ' + phk(Psort(AB[0]).concat(Pneg(Psort(AB[1])))) + ' = ' + ph(S) + '.', { src: '(' + ptx(AB[0]) + ') - (' + ptx(AB[1]) + ')', placeholder: 'Ví dụ: x^3 − 2x + 1' });
+      },
+      function (R) {
+        let A, B, C, S; do { A = rPoly(R, 2, -6, 6); B = rPoly(R, 2, -6, 6); C = rPoly(R, 1, -6, 6); S = Psub(Padd(A, B), C); } while (Pdeg(S) < 1 || A.length < 2 || B.length < 2);
+        return QX('Cho A(x) = ' + ph(A) + ', B(x) = ' + ph(B) + ' và C(x) = ' + ph(C) + '. Tính A(x) + B(x) − C(x).', AP(S), 'Bỏ các dấu ngoặc (đổi dấu các hạng tử của C(x)) rồi thu gọn.',
+          'A(x) + B(x) − C(x) = ' + phk(Psort(A).concat(Psort(B), Pneg(Psort(C)))) + ' = ' + ph(S) + '.', { src: '(' + ptx(A) + ') + (' + ptx(B) + ') - (' + ptx(C) + ')', placeholder: 'Ví dụ: 3x^2 − 2x + 1' });
+      }
+    ],
+    3: [
+      function (R) {
+        let AB, S; do { AB = PQ(R, R.int(2, 3), R.int(2, 3)); S = Psub(AB[1], AB[0]); } while (Pdeg(S) < 1);
+        return QX('Cho P(x) = ' + ph(AB[0]) + ' và Q(x) = ' + ph(AB[1]) + '. Tìm đa thức R(x) sao cho P(x) + R(x) = Q(x).', AP(S), 'R(x) = Q(x) − P(x).',
+          'R(x) = Q(x) − P(x) = ' + phk(Psort(AB[1]).concat(Pneg(Psort(AB[0])))) + ' = ' + ph(S) + '.', { src: '(' + ptx(AB[1]) + ') - (' + ptx(AB[0]) + ')', placeholder: 'Ví dụ: 2x^2 + x − 5' });
+      },
+      function (R) {
+        let AB, S; do { AB = PQ(R, R.int(2, 3), R.int(2, 3)); S = Psub(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho P(x) = ' + ph(AB[0]) + ' và Q(x) = ' + ph(AB[1]) + '. Tìm đa thức R(x) sao cho P(x) − R(x) = Q(x).', AP(S), 'R(x) = P(x) − Q(x).',
+          'R(x) = P(x) − Q(x) = ' + phk(Psort(AB[0]).concat(Pneg(Psort(AB[1])))) + ' = ' + ph(S) + '.', { src: '(' + ptx(AB[0]) + ') - (' + ptx(AB[1]) + ')', placeholder: 'Ví dụ: 2x^2 + x − 5' });
+      }
+    ]
+  });
+
+  /* ----- 7.16 Phép nhân đa thức một biến ----- */
+  /* Các tích từng cặp hạng tử, chưa thu gọn (để viết lời giải) */
+  const rawMul = function (A, B) { const out = []; A.forEach(function (a) { B.forEach(function (b) { out.push(Pmul([a], [b])[0] || { c: F(0), m: {} }); }); }); return out.filter(function (t) { return t.c.n; }); };
+  const mulShow = function (A, B) { return parH(A) + parH(B); };
+  const mulSrc = function (A, B) { return '(' + ptx(A) + ')(' + ptx(B) + ')'; };
+  skill7('nhan-dt7', 'Phép nhân đa thức một biến', [
+    'Nhân hai đơn thức: nhân các hệ số với nhau và nhân các lũy thừa của biến: ax<sup>m</sup> · bx<sup>n</sup> = abx<sup>m + n</sup>.',
+    'Nhân đơn thức với đa thức: nhân đơn thức với từng hạng tử của đa thức rồi cộng các tích.',
+    'Nhân đa thức với đa thức: nhân mỗi hạng tử của đa thức này với từng hạng tử của đa thức kia, cộng các tích rồi thu gọn.'
+  ], {
+    1: [
+      function (R) {
+        const A = PP([[nz(R, -9, 9), 'x' + R.int(1, 4)]]), B = PP([[nz(R, -9, 9), 'x' + R.int(1, 4)]]), S = Pmul(A, B);
+        return QX('Tính: ' + ph(A) + DOT + parH(B), AP(S), 'Nhân hai hệ số, cộng hai số mũ của x.', ph(A) + DOT + parH(B) + ' = ' + ph(S) + '.', { src: '(' + ptx(A) + ')*(' + ptx(B) + ')', placeholder: 'Ví dụ: −6x^5' });
+      },
+      function (R) {
+        let A, B; do { A = PP([[nz(R, -6, 6), 'x' + R.int(1, 2)]]); B = rPoly(R, 2, -7, 7); } while (B.length < 2);
+        const S = Pmul(A, B);
+        return QX('Tính: ' + ph(A) + '(' + ph(B) + ')', AP(S), 'Nhân ' + ph(A) + ' với từng hạng tử trong ngoặc.', ph(A) + '(' + ph(B) + ') = ' + phk(rawMul(A, Psort(B))) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: 6x^3 − 3x^2 + 12x' });
+      }
+    ],
+    2: [
+      function (R) {
+        const A = PP([[nz(R, -5, 5), 'x'], [nz(R, -9, 9), '']]), B = PP([[nz(R, -5, 5), 'x'], [nz(R, -9, 9), '']]), S = Pmul(A, B);
+        return QX('Tính: ' + mulShow(A, B), AP(S), 'Nhân mỗi hạng tử của đa thức thứ nhất với từng hạng tử của đa thức thứ hai rồi thu gọn.',
+          mulShow(A, B) + ' = ' + phk(rawMul(A, B)) + ' = ' + ph(S) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: 2x^2 + 5x − 12' });
+      },
+      function (R) {
+        let A, B; do { A = PP([[nz(R, -4, 4), 'x' + R.int(1, 3)]]); B = rPoly(R, 3, -6, 6); } while (B.length < 3);
+        const S = Pmul(A, B);
+        return QX('Tính: ' + ph(A) + '(' + ph(B) + ')', AP(S), 'Nhân ' + ph(A) + ' với từng hạng tử trong ngoặc; chú ý dấu.', ph(A) + '(' + ph(B) + ') = ' + phk(rawMul(A, Psort(B))) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: −2x^5 + 4x^3 − x^2' });
+      }
+    ],
+    3: [
+      function (R) {
+        let A, B; do { A = PP([[nz(R, -3, 3), 'x'], [nz(R, -6, 6), '']]); B = rPoly(R, 2, -5, 5, true); } while (B.length < 3);
+        const S = Pmul(A, B);
+        return QX('Tính: ' + mulShow(A, B), AP(S), 'Nhân mỗi hạng tử của ' + parH(A) + ' với từng hạng tử của ' + parH(B) + ' rồi thu gọn.',
+          mulShow(A, B) + ' = ' + phk(rawMul(A, Psort(B))) + ' = ' + ph(S) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: 2x^3 − x^2 + 5x − 6' });
+      },
+      function (R) {
+        const a = nz(R, -4, 4), b = nz(R, -4, 4), c = nz(R, -9, 9), d = nz(R, -30, 30), x = red(F(d, a * c));
+        return Q('Tìm x, biết ' + coef(a) + 'x(' + lin(b, c) + ')' + term(-a * b, X2, false) + ' = ' + N(d) + '.', x, 'Nhân phá ngoặc ở vế trái; các hạng tử chứa x<sup>2</sup> sẽ triệt tiêu.',
+          poly([[a * b, X2], [a * c, 'x'], [-a * b, X2]]) + ' = ' + N(d) + ' ⇒ ' + term(a * c, 'x', true) + ' = ' + N(d) + ' ⇒ x = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/2' });
+      }
+    ]
+  });
+
+  /* ----- 7.17 Phép chia đa thức một biến ----- */
+  skill7('chia-dt7', 'Phép chia đa thức một biến', [
+    'Chia đơn thức cho đơn thức: ax<sup>m</sup> : bx<sup>n</sup> = (a : b)x<sup>m − n</sup> (b ≠ 0, m ≥ n).',
+    'Chia đa thức cho đơn thức: chia từng hạng tử của đa thức cho đơn thức rồi cộng các kết quả.',
+    'Chia đa thức A cho đa thức B (B khác 0): đặt phép chia theo cột như chia số. Ta có A = B · Q + R, trong đó R bằng 0 hoặc có bậc nhỏ hơn bậc của B; R = 0 thì A chia hết cho B.'
+  ], {
+    1: [
+      function (R) {
+        const b = nz(R, -6, 6), k = nz(R, -6, 6), n = R.int(1, 3), m = n + R.int(0, 3), A = PP([[b * k, 'x' + m]]), B = PP([[b, 'x' + n]]), S = PP([[k, m > n ? 'x' + (m - n) : '']]);
+        return QX('Tính: ' + ph(A) + DIV + parH(B), AP(S), 'Chia hai hệ số, trừ hai số mũ của x.', ph(A) + DIV + parH(B) + ' = ' + fR(N(b * k), P(b)) + (m > n ? 'x<sup>' + m + ' − ' + n + '</sup>' : '') + ' = ' + ph(S) + '.', { src: '(' + ptx(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: −3x^2' });
+      },
+      function (R) {
+        const k = nz(R, -4, 5), Qt = rPoly(R, 2, -5, 5, true), B = PP([[k, 'x2']]), A = Pmul(Qt, B);
+        return QX('Tính: (' + ph(A) + ')' + DIV + parH(B), AP(Qt), 'Chia từng hạng tử của đa thức cho ' + ph(B) + '.', '(' + ph(A) + ')' + DIV + parH(B) + ' = ' + ph(Qt) + '.', { src: '(' + ptx(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: 2x^2 − x + 3' });
+      }
+    ],
+    2: [
+      function (R) {
+        let r, s; do { r = nz(R, -7, 7); s = nz(R, -7, 7); } while (r === s);
+        const B = PP([[1, 'x'], [-r, '']]), Qt = PP([[1, 'x'], [-s, '']]), A = Pmul(B, Qt);
+        return QX('Tính: (' + ph(A) + ')' + DIV + '(' + ph(B) + ')', AP(Qt), 'Đặt phép chia theo cột, hoặc phân tích ' + ph(A) + ' thành tích có thừa số ' + parH(B) + '.',
+          ph(A) + ' = (' + ph(B) + ')(' + ph(Qt) + '), nên thương là ' + ph(Qt) + '.', { src: '(' + ptx(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: x − 3' });
+      },
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), c = R.int(-12, 12), A = PP([[1, 'x2'], [b, 'x'], [c, '']]), q = a + b, rem = c + a * q;
+        return Q('Tìm số dư khi chia đa thức ' + ph(A) + ' cho đa thức ' + lin(1, -a) + '.', rem, 'Đặt phép chia theo cột; thương có dạng x + m.',
+          ph(A) + ' = (' + lin(1, -a) + ')(' + lin(1, q) + ')' + (rem ? (rem < 0 ? ' − ' : ' + ') + N(Math.abs(rem)) : '') + ', nên số dư là ' + N(rem) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const r = nz(R, -4, 4), B = PP([[1, 'x'], [-r, '']]), Qt = PP([[nz(R, -3, 3), 'x2'], [R.int(-5, 5), 'x'], [nz(R, -6, 6), '']]), A = Pmul(B, Qt);
+        return QX('Tính: (' + ph(A) + ')' + DIV + '(' + ph(B) + ')', AP(Qt), 'Đặt phép chia theo cột: chia hạng tử bậc cao nhất của số bị chia cho x, nhân ngược rồi trừ, cứ thế tiếp tục.',
+          ph(A) + ' = (' + ph(B) + ')(' + ph(Qt) + '), nên thương là ' + ph(Qt) + '.', { src: '(' + ptx(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: 2x^2 − x + 3' });
+      },
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), m = -(a * a + a * b);
+        return Q('Tìm m để đa thức ' + quad(1, b, 0) + ' + m chia hết cho đa thức ' + lin(1, -a) + '.', m, 'Chia ' + quad(1, b, 0) + ' + m cho ' + lin(1, -a) + ' rồi cho số dư bằng 0.',
+          quad(1, b, 0) + ' + m = (' + lin(1, -a) + ')(' + lin(1, a + b) + ') + ' + (a * (a + b) === 0 ? 'm' : '(m' + (a * (a + b) < 0 ? ' − ' : ' + ') + N(Math.abs(a * (a + b))) + ')') + '. Số dư bằng 0 khi m = ' + N(m) + '.');
+      }
+    ]
+  });
+
+  /* ================= LỚP 8 – SỐ VÀ ĐẠI SỐ ================= */
+  const mon = function (c, m) { return PP([[c, m]]); };
+  const rP = function (R, monos, lo, hi) { return PP(monos.map(function (m) { return [nz(R, lo, hi), m]; })); };
+  const lin2 = function (a, b) { return PP([[a, 'x'], [b, '']]); };
+  const linxy = function (a, b) { return PP([[a, 'x'], [b, 'y']]); };
+  const XO = function (k) { return k === 1 ? 'x' : '(' + k + 'x)'; };
+  /* Phân thức của hai đơn thức: hệ số f (đã tối giản), số mũ ex có thể âm */
+  function monoFrac(f, ex) {
+    const nm = {}, dm = {};
+    Object.keys(ex).forEach(function (v) { if (ex[v] > 0) nm[v] = ex[v]; else if (ex[v] < 0) dm[v] = -ex[v]; });
+    return { n: [{ c: F(f.n), m: nm }], d: [{ c: F(f.d), m: dm }] };
+  }
+  /* Thay số vào đa thức để viết lời giải: 3 · (−2)<sup>2</sup> · 1 − … */
+  function substP(p, env) {
+    return p.map(function (t, k) {
+      const c = Fval(t.c), vs = Object.keys(t.m).sort(), body = vs.map(function (v) { return P(env[v]) + (t.m[v] > 1 ? '<sup>' + t.m[v] + '</sup>' : ''); }).join(DOT);
+      const cs = Math.abs(c) === 1 && vs.length ? '' : N(Math.abs(c));
+      return (k ? (c < 0 ? ' − ' : ' + ') : (c < 0 ? '−' : '')) + (cs && body ? cs + DOT + body : cs + body);
+    }).join('');
+  }
+  const plusN = function (c, a) { return a ? N(c) + (a < 0 ? ' − ' : ' + ') + N(Math.abs(a)) : N(c); };
+
+  /* ----- 8.1 Đơn thức ----- */
+  skill8('don-thuc', 'Đơn thức nhiều biến', [
+    'Đơn thức là biểu thức đại số chỉ gồm một số, hoặc một biến, hoặc một tích giữa các số và các biến.',
+    'Đơn thức thu gọn gồm hệ số và phần biến, mỗi biến chỉ xuất hiện một lần. Bậc của đơn thức (có hệ số khác 0) là tổng số mũ của tất cả các biến.',
+    'Hai đơn thức đồng dạng là hai đơn thức có hệ số khác 0 và có cùng phần biến. Cộng (trừ) các đơn thức đồng dạng: cộng (trừ) các hệ số, giữ nguyên phần biến.',
+    'Nhân hai đơn thức: nhân các hệ số với nhau và nhân các lũy thừa cùng biến (cộng số mũ).'
+  ], {
+    1: [
+      function (R) {
+        const p = R.int(1, 5), q = R.int(1, 5), z = R.chance(0.3) ? R.int(1, 3) : 0, a = nz(R, -9, 9), m = 'x' + p + 'y' + q + (z ? 'z' + z : ''), M = mon(a, m);
+        if (R.chance(0.6)) return Q('Bậc của đơn thức ' + ph(M) + ' là', p + q + z, 'Bậc của đơn thức là tổng số mũ của các biến.', 'Bậc = ' + [p, q].concat(z ? [z] : []).join(' + ') + ' = ' + (p + q + z) + '.');
+        return Q('Hệ số của đơn thức ' + ph(M) + ' là', a, 'Hệ số là phần số đứng trước phần biến (không viết thì là 1 hoặc −1).', 'Đơn thức ' + ph(M) + ' có hệ số ' + N(a) + ' và phần biến ' + mHTML(mono(m)) + '.');
+      },
+      function (R) {
+        let p, q, a, b; do { p = R.int(1, 4); q = R.int(1, 4); a = nz(R, -9, 9); b = nz(R, -9, 9); } while (p === q || a === b);
+        const m = 'x' + p + 'y' + q, c = nz(R, -9, 9), right = ph(mon(b, m));
+        return mc(R, right, [ph(mon(c, 'x' + q + 'y' + p)), ph(mon(c, 'x' + p + 'y' + (q + 1))), ph(mon(c, 'x' + p)), ph(mon(c, 'x' + (p + 1) + 'y' + q))],
+          'Đơn thức nào đồng dạng với đơn thức ' + ph(mon(a, m)) + '?', 'Hai đơn thức đồng dạng có cùng phần biến: cùng các biến, mỗi biến cùng số mũ.',
+          right + ' có cùng phần biến ' + mHTML(mono(m)) + ' với ' + ph(mon(a, m)) + ' nên hai đơn thức đồng dạng.');
+      }
+    ],
+    2: [
+      function (R) {
+        const A = mon(nz(R, -6, 6), 'x' + R.int(1, 3) + 'y' + R.int(0, 2)), B = mon(nz(R, -6, 6), 'x' + R.int(0, 2) + 'y' + R.int(1, 3)), S = Pmul(A, B);
+        return QX('Thu gọn đơn thức ' + ph(A) + DOT + parH(B) + '.', AP(S), 'Nhân các hệ số với nhau, nhân các lũy thừa cùng biến (cộng số mũ).',
+          ph(A) + DOT + parH(B) + ' = ' + ph(S) + '.', { src: '(' + ptx(A) + ')*(' + ptx(B) + ')', placeholder: 'Ví dụ: −6x^3y^2' });
+      },
+      function (R) {
+        const m = R.pick(['x2y', 'xy2', 'x3y', 'xy', 'x2y2', 'xy3']);
+        let cs, s; do { cs = [nz(R, -9, 9), nz(R, -9, 9), nz(R, -9, 9)]; s = cs[0] + cs[1] + cs[2]; } while (s === 0);
+        const raw = rawP(cs.map(function (c) { return [c, m]; })), S = mon(s, m);
+        return QX('Tính: ' + phk(raw), AP(S), 'Các đơn thức đồng dạng: cộng các hệ số, giữ nguyên phần biến.',
+          phk(raw) + ' = (' + cs.map(function (c, k) { return k ? (c < 0 ? ' − ' : ' + ') + N(Math.abs(c)) : N(c); }).join('') + ')' + mHTML(mono(m)) + ' = ' + ph(S) + '.', { src: ptk(raw), placeholder: 'Ví dụ: 5x^2y' });
+      }
+    ],
+    3: [
+      function (R) {
+        const e = R.pick([2, 3]), base = mon(nz(R, -3, 3), 'x' + R.int(1, 2) + 'y' + R.int(1, 2)), B = mon(nz(R, -5, 5), 'x' + R.int(0, 2) + 'y' + R.int(1, 3)), S = Pmul(Ppow(base, e), B);
+        return QX('Thu gọn đơn thức (' + ph(base) + ')<sup>' + e + '</sup>' + DOT + parH(B) + '.', AP(S), 'Tính lũy thừa trước: nâng hệ số lên lũy thừa ' + e + ' và nhân mỗi số mũ của biến với ' + e + '.',
+          '(' + ph(base) + ')<sup>' + e + '</sup>' + DOT + parH(B) + ' = ' + ph(Ppow(base, e)) + DOT + parH(B) + ' = ' + ph(S) + '.', { src: '(' + ptx(base) + ')^' + e + '*(' + ptx(B) + ')', placeholder: 'Ví dụ: −24x^7y^5' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6), p = R.int(1, 3), q = R.int(1, 3), x = nz(R, -2, 2), y = nz(R, -3, 3), M = mon(a, 'x' + p + 'y' + q), v = Pval(M, { x: x, y: y });
+        return Q('Tính giá trị của đơn thức ' + ph(M) + ' tại x = ' + N(x) + ', y = ' + N(y) + '.', v, 'Thay x = ' + N(x) + ', y = ' + N(y) + ' (số âm đặt trong ngoặc).', substP(M, { x: x, y: y }) + ' = ' + N(v) + '.');
+      }
+    ]
+  });
+
+  /* ----- 8.2 Đa thức nhiều biến ----- */
+  const POOL2 = ['x2y', 'xy2', 'x2', 'xy', 'y2', 'x', 'y', ''];
+  const rawLike = function (R, pool, n, k, lo, hi) {
+    let raw, Pp;
+    do { raw = []; const pl = R.sample(pool, k); for (let i = 0; i < n; i++) raw.push([nz(R, lo, hi), R.pick(pl)]); Pp = PP(raw); } while (Pp.length < 2 || Pp.length === raw.length || Pdeg(Pp) < 1);
+    return { raw: raw, P: Pp };
+  };
+  skill8('da-thuc-8', 'Đa thức nhiều biến', [
+    'Đa thức là tổng của những đơn thức; mỗi đơn thức trong tổng gọi là một hạng tử. Mỗi đơn thức (kể cả một số) cũng là một đa thức.',
+    'Thu gọn đa thức: nhóm và cộng các hạng tử đồng dạng, để trong đa thức không còn hai hạng tử nào đồng dạng.',
+    'Bậc của đa thức đã thu gọn là bậc của hạng tử có bậc cao nhất trong đa thức đó. Phải thu gọn trước rồi mới tìm bậc.'
+  ], {
+    1: [
+      function (R) {
+        const Pp = rP(R, R.sample(['x3y', 'x2y2', 'xy3', 'x2y', 'xy2', 'x3', 'y3', 'x2', 'xy', 'y2', 'x', 'y', ''], R.int(3, 4)), -9, 9), d = Pdeg(Pp);
+        return Q('Bậc của đa thức ' + phk(Pp) + ' là', d, 'Bậc của mỗi hạng tử là tổng số mũ các biến; bậc của đa thức là bậc cao nhất.',
+          'Các hạng tử có bậc lần lượt là ' + Pp.map(function (t) { return mDeg(t.m); }).join('; ') + ', nên đa thức có bậc ' + d + '.');
+      },
+      function (R) {
+        const Pp = rP(R, R.sample(['x2', 'xy', 'y2', 'x', 'y', ''], 3), -5, 5), x = nz(R, -3, 3), y = nz(R, -3, 3), v = Pval(Pp, { x: x, y: y });
+        return Q('Tính giá trị của đa thức ' + phk(Pp) + ' tại x = ' + N(x) + ', y = ' + N(y) + '.', v, 'Thay x = ' + N(x) + ', y = ' + N(y) + ' (số âm đặt trong ngoặc).', substP(Pp, { x: x, y: y }) + ' = ' + N(v) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const L = rawLike(R, POOL2, 6, 4, -9, 9);
+        return QX('Thu gọn đa thức ' + phk(rawP(L.raw)) + '.', AP(L.P), 'Nhóm các hạng tử đồng dạng rồi cộng hệ số của chúng.', phk(rawP(L.raw)) + ' = ' + ph(L.P) + '.', { src: ptk(rawP(L.raw)), placeholder: 'Ví dụ: 3x^2y − xy + 5' });
+      },
+      function (R) {
+        const top = R.pick(['x3y', 'x2y2', 'x4', 'xy3']), a = nz(R, -9, 9), rest = rP(R, R.sample(['x2y', 'xy2', 'x2', 'xy', 'y2', 'x', ''], 3), -9, 9);
+        const raw = rawP([[a, top]]).concat(rest.slice(0, 2), rawP([[-a, top]]), rest.slice(2)), Pp = Pn(raw), d = Pdeg(Pp);
+        return Q('Bậc của đa thức ' + phk(raw) + ' là', d, 'Thu gọn đa thức trước khi tìm bậc.', 'Thu gọn: ' + phk(raw) + ' = ' + ph(Pp) + ', nên đa thức có bậc ' + d + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const L = rawLike(R, ['x2y', 'xy2', 'x2', 'xy', 'y2', 'x', 'y'], 5, 3, -6, 6), x = nz(R, -2, 2), y = nz(R, -3, 3), v = Pval(L.P, { x: x, y: y });
+        return Q('Thu gọn rồi tính giá trị của đa thức ' + phk(rawP(L.raw)) + ' tại x = ' + N(x) + ', y = ' + N(y) + '.', v, 'Thu gọn trước để việc thay số đơn giản hơn.',
+          'Thu gọn được ' + ph(L.P) + '. Thay số: ' + substP(Psort(L.P), { x: x, y: y }) + ' = ' + N(v) + '.');
+      },
+      function (R) {
+        const target = R.pick(['x2y', 'xy2', 'xy', 'x2']), tk = mKey(mono(target));
+        let raw, Pp, c; do {
+          raw = R.shuffle([[nz(R, -9, 9), target], [nz(R, -9, 9), target], [nz(R, -9, 9), 'y2'], [nz(R, -9, 9), target], [nz(R, -9, 9), 'x']]); Pp = PP(raw);
+          c = (Pp.filter(function (t) { return mKey(t.m) === tk; })[0] || { c: F(0) }).c.n;
+        } while (c === 0);
+        return Q('Thu gọn đa thức ' + phk(rawP(raw)) + ' rồi cho biết hệ số của hạng tử ' + mHTML(mono(target)) + '.', c, 'Cộng hệ số của các hạng tử đồng dạng với ' + mHTML(mono(target)) + '.',
+          'Thu gọn được ' + ph(Pp) + '; hệ số của ' + mHTML(mono(target)) + ' là ' + N(c) + '.');
+      }
+    ]
+  });
+
+  /* ----- 8.3 Phép cộng và phép trừ đa thức ----- */
+  const twoP = function (R, pool, k) {
+    let A, B; do { A = rP(R, R.sample(pool, k), -9, 9); B = rP(R, R.sample(pool, k), -9, 9); } while (Pn(A.concat(B)).length === A.length + B.length);
+    return [A, B];
+  };
+  skill8('cong-tru-8', 'Phép cộng và phép trừ đa thức', [
+    'Cộng hai đa thức: viết tổng, bỏ dấu ngoặc, nhóm và cộng các hạng tử đồng dạng.',
+    'Trừ hai đa thức: viết hiệu, bỏ dấu ngoặc và đổi dấu tất cả các hạng tử của đa thức bị trừ, rồi thu gọn.',
+    'Muốn tìm đa thức M sao cho M + A = B, ta tính M = B − A; sao cho A − M = B thì M = A − B.'
+  ], {
+    1: [
+      function (R) {
+        let AB, S; do { AB = twoP(R, ['x2', 'xy', 'y2', 'x', 'y', ''], 3); S = Padd(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho A = ' + phk(AB[0]) + ' và B = ' + phk(AB[1]) + '. Tính A + B.', AP(S), 'Bỏ dấu ngoặc rồi cộng các hạng tử đồng dạng.', 'A + B = ' + phk(AB[0].concat(AB[1])) + ' = ' + ph(S) + '.',
+          { src: '(' + ptk(AB[0]) + ') + (' + ptk(AB[1]) + ')', placeholder: 'Ví dụ: 3x^2 − xy + 2y' });
+      },
+      function (R) {
+        let AB, S; do { AB = twoP(R, ['x2', 'xy', 'y2', 'x', 'y', ''], 3); S = Psub(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho A = ' + phk(AB[0]) + ' và B = ' + phk(AB[1]) + '. Tính A − B.', AP(S), 'Bỏ ngoặc của B và đổi dấu tất cả các hạng tử của nó.', 'A − B = ' + phk(AB[0].concat(Pneg(AB[1]))) + ' = ' + ph(S) + '.',
+          { src: '(' + ptk(AB[0]) + ') - (' + ptk(AB[1]) + ')', placeholder: 'Ví dụ: 3x^2 − xy + 2y' });
+      }
+    ],
+    2: [
+      function (R) {
+        let AB, S; do { AB = twoP(R, ['x2y', 'xy2', 'x3', 'y3', 'x2', 'xy', 'y2'], 4); S = Psub(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho A = ' + phk(AB[0]) + ' và B = ' + phk(AB[1]) + '. Tính A − B.', AP(S), 'Bỏ ngoặc của B và đổi dấu tất cả các hạng tử của nó.', 'A − B = ' + phk(AB[0].concat(Pneg(AB[1]))) + ' = ' + ph(S) + '.',
+          { src: '(' + ptk(AB[0]) + ') - (' + ptk(AB[1]) + ')', placeholder: 'Ví dụ: 2x^2y − 3xy^2 + y^3' });
+      },
+      function (R) {
+        let A, B, C, S; do { const pl = ['x2', 'xy', 'y2', 'x', 'y']; A = rP(R, R.sample(pl, 3), -6, 6); B = rP(R, R.sample(pl, 3), -6, 6); C = rP(R, R.sample(pl, 2), -6, 6); S = Psub(Padd(A, B), C); } while (Pdeg(S) < 1);
+        return QX('Cho A = ' + phk(A) + ', B = ' + phk(B) + ' và C = ' + phk(C) + '. Tính A + B − C.', AP(S), 'Bỏ các dấu ngoặc (đổi dấu các hạng tử của C) rồi thu gọn.', 'A + B − C = ' + phk(A.concat(B, Pneg(C))) + ' = ' + ph(S) + '.',
+          { src: '(' + ptk(A) + ') + (' + ptk(B) + ') - (' + ptk(C) + ')', placeholder: 'Ví dụ: 3x^2 − xy + 2y' });
+      }
+    ],
+    3: [
+      function (R) {
+        let AB, S; do { AB = twoP(R, ['x2y', 'xy2', 'x2', 'xy', 'y2', 'x', 'y'], 3); S = Psub(AB[1], AB[0]); } while (Pdeg(S) < 1);
+        return QX('Cho A = ' + phk(AB[0]) + ' và B = ' + phk(AB[1]) + '. Tìm đa thức M sao cho M + A = B.', AP(S), 'M = B − A.', 'M = B − A = ' + phk(AB[1].concat(Pneg(AB[0]))) + ' = ' + ph(S) + '.',
+          { src: '(' + ptk(AB[1]) + ') - (' + ptk(AB[0]) + ')', placeholder: 'Ví dụ: x^2y − 4xy + y' });
+      },
+      function (R) {
+        let AB, S; do { AB = twoP(R, ['x2y', 'xy2', 'x2', 'xy', 'y2', 'x', 'y'], 3); S = Psub(AB[0], AB[1]); } while (Pdeg(S) < 1);
+        return QX('Cho A = ' + phk(AB[0]) + ' và B = ' + phk(AB[1]) + '. Tìm đa thức M sao cho A − M = B.', AP(S), 'A − M = B nên M = A − B.', 'M = A − B = ' + phk(AB[0].concat(Pneg(AB[1]))) + ' = ' + ph(S) + '.',
+          { src: '(' + ptk(AB[0]) + ') - (' + ptk(AB[1]) + ')', placeholder: 'Ví dụ: x^2y − 4xy + y' });
+      }
+    ]
+  });
+
+  /* ----- 8.4 Phép nhân đa thức ----- */
+  skill8('nhan-8', 'Phép nhân đa thức', [
+    'Nhân hai đơn thức: nhân các hệ số với nhau và nhân các phần biến với nhau (cộng số mũ của cùng một biến).',
+    'Nhân đơn thức với đa thức: A(B + C) = AB + AC. Nhân đa thức với đa thức: (A + B)(C + D) = AC + AD + BC + BD.',
+    'Sau khi nhân phải thu gọn đa thức nhận được.'
+  ], {
+    1: [
+      function (R) {
+        const A = mon(nz(R, -5, 5), R.pick(['x', 'y', 'xy', 'x2', 'x2y'])), B = rP(R, R.sample(['x2', 'xy', 'y2', 'x', 'y', ''], 3), -6, 6), S = Pmul(A, B);
+        return QX('Tính: ' + ph(A) + '(' + phk(B) + ')', AP(S), 'Nhân ' + ph(A) + ' với từng hạng tử trong ngoặc.', ph(A) + '(' + phk(B) + ') = ' + phk(rawMul(A, B)) + '.',
+          { src: '(' + ptx(A) + ')(' + ptk(B) + ')', placeholder: 'Ví dụ: 6x^3y − 3x^2y^2' });
+      },
+      function (R) {
+        const A = lin2(1, nz(R, -9, 9)), B = lin2(1, nz(R, -9, 9)), S = Pmul(A, B);
+        return QX('Tính: (' + ph(A) + ')(' + ph(B) + ')', AP(S), 'Nhân mỗi hạng tử của đa thức thứ nhất với từng hạng tử của đa thức thứ hai rồi thu gọn.',
+          '(' + ph(A) + ')(' + ph(B) + ') = ' + phk(rawMul(A, B)) + ' = ' + ph(S) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: x^2 + 5x + 6' });
+      }
+    ],
+    2: [
+      function (R) {
+        const A = linxy(nz(R, -4, 4), nz(R, -5, 5)), B = linxy(nz(R, -4, 4), nz(R, -5, 5)), S = Pmul(A, B);
+        return QX('Tính: (' + ph(A) + ')(' + ph(B) + ')', AP(S), 'Nhân mỗi hạng tử của đa thức thứ nhất với từng hạng tử của đa thức thứ hai rồi thu gọn.',
+          '(' + ph(A) + ')(' + ph(B) + ') = ' + phk(rawMul(A, B)) + ' = ' + ph(S) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: 2x^2 − xy − 6y^2' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6), b = nz(R, -6, 6), c = nz(R, -6, 6), S = Padd(Pmul(mon(1, 'x'), lin2(1, a)), Pmul(mon(-c, ''), lin2(1, b)));
+        const cs = (c > 0 ? ' − ' : ' + ') + (Math.abs(c) === 1 ? '' : N(Math.abs(c))), ct = (c > 0 ? ' - ' : ' + ') + (Math.abs(c) === 1 ? '' : Math.abs(c));
+        return QX('Rút gọn biểu thức x(' + ph(lin2(1, a)) + ')' + cs + '(' + ph(lin2(1, b)) + ').', AP(S), 'Nhân phá ngoặc rồi thu gọn.',
+          phk(Pmul(mon(1, 'x'), lin2(1, a)).concat(Pmul(mon(-c, ''), lin2(1, b)))) + ' = ' + ph(S) + '.', { src: 'x(' + ptx(lin2(1, a)) + ')' + ct + '(' + ptx(lin2(1, b)) + ')', placeholder: 'Ví dụ: x^2 + 2x − 15' });
+      }
+    ],
+    3: [
+      function (R) {
+        const A = linxy(1, nz(R, -3, 3)), B = PP([[1, 'x2'], [nz(R, -4, 4), 'xy'], [nz(R, -4, 4), 'y2']]), S = Pmul(A, B);
+        return QX('Tính: (' + ph(A) + ')(' + ph(B) + ')', AP(S), 'Nhân mỗi hạng tử của ' + parH(A) + ' với từng hạng tử của ' + parH(B) + ' rồi thu gọn.',
+          '(' + ph(A) + ')(' + ph(B) + ') = ' + phk(rawMul(A, B)) + ' = ' + ph(S) + '.', { src: mulSrc(A, B), placeholder: 'Ví dụ: x^3 − 2x^2y + y^3' });
+      },
+      function (R) {
+        const cnst = R.chance(0.5);
+        let a, b, c; do { a = nz(R, -6, 6); b = nz(R, -6, 6); c = cnst ? a + b : nz(R, -6, 6); } while (c === 0 || (!cnst && a + b - c === 0));
+        const A = Pmul(mon(1, 'x'), lin2(1, a)), B = Pmul(lin2(1, -b), lin2(1, c)), S = Psub(A, B), html = 'x(' + ph(lin2(1, a)) + ') − (' + ph(lin2(1, -b)) + ')(' + ph(lin2(1, c)) + ')';
+        const how = ph(A) + ' − (' + ph(B) + ') = ' + ph(S);
+        if (cnst) return Q('Chứng tỏ giá trị của biểu thức ' + html + ' không phụ thuộc vào x. Giá trị đó bằng bao nhiêu?', Pval(S, { x: 0 }), 'Nhân phá ngoặc rồi thu gọn; các hạng tử chứa x sẽ triệt tiêu.', how + '.');
+        return QX('Rút gọn biểu thức ' + html + '.', AP(S), 'Nhân phá ngoặc (chú ý dấu “−” trước tích thứ hai) rồi thu gọn.', how + '.', { src: 'x(' + ptx(lin2(1, a)) + ') - (' + ptx(lin2(1, -b)) + ')(' + ptx(lin2(1, c)) + ')', placeholder: 'Ví dụ: 3x + 10' });
+      }
+    ]
+  });
+
+  /* ----- 8.5 Phép chia đa thức cho đơn thức ----- */
+  skill8('chia-8', 'Phép chia đa thức cho đơn thức', [
+    'Đơn thức A chia hết cho đơn thức B (B ≠ 0) khi mỗi biến của B đều là biến của A với số mũ không lớn hơn số mũ của nó trong A.',
+    'Chia đơn thức cho đơn thức: chia hệ số cho hệ số, chia lũy thừa của từng biến trong A cho lũy thừa của cùng biến đó trong B (trừ số mũ), rồi nhân các kết quả.',
+    'Chia đa thức cho đơn thức (khi mọi hạng tử đều chia hết cho đơn thức): chia từng hạng tử của đa thức cho đơn thức rồi cộng các kết quả.'
+  ], {
+    1: [
+      function (R) {
+        const b = nz(R, -6, 6), k = nz(R, -6, 6), r = R.int(0, 2), s = R.int(1, 2), p = r + R.int(0, 3), q = s + R.int(0, 3);
+        const A = mon(b * k, 'x' + p + 'y' + q), B = mon(b, 'x' + r + 'y' + s), S = mon(k, 'x' + (p - r) + 'y' + (q - s));
+        return QX('Tính: ' + ph(A) + DIV + parH(B), AP(S), 'Chia hệ số cho hệ số, lũy thừa của từng biến cho lũy thừa cùng biến (trừ số mũ).', ph(A) + DIV + parH(B) + ' = ' + ph(S) + '.',
+          { src: '(' + ptx(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: −3x^2y' });
+      },
+      function (R) {
+        const p = R.int(1, 5), q = R.int(1, 5), r = R.int(1, 5), s = R.int(1, 5), yes = r <= p && s <= q, A = mon(nz(R, -9, 9), 'x' + p + 'y' + q), B = mon(nz(R, -9, 9), 'x' + r + 'y' + s);
+        return yesno(yes, 'Đơn thức ' + ph(A) + ' có chia hết cho đơn thức ' + ph(B) + ' không?', 'Xét số mũ của từng biến trong hai đơn thức.',
+          yes ? 'Số mũ của x và y trong ' + ph(B) + ' đều không lớn hơn trong ' + ph(A) + ' nên ' + ph(A) + ' chia hết cho ' + ph(B) + '.'
+            : (r > p ? 'Số mũ của x trong ' + ph(B) + ' (' + r + ') lớn hơn trong ' + ph(A) + ' (' + p + ')' : 'Số mũ của y trong ' + ph(B) + ' (' + s + ') lớn hơn trong ' + ph(A) + ' (' + q + ')') + ' nên không chia hết.');
+      }
+    ],
+    2: [
+      function (R) {
+        const B = mon(nz(R, -5, 5), R.pick(['x', 'y', 'xy', 'x2', 'x2y'])), Qt = rP(R, R.sample(['x2', 'xy', 'y2', 'x', 'y', ''], 3), -6, 6), A = Pmul(Qt, B);
+        return QX('Tính: (' + phk(A) + ')' + DIV + parH(B), AP(Qt), 'Chia từng hạng tử của đa thức cho ' + ph(B) + '.', '(' + phk(A) + ')' + DIV + parH(B) + ' = ' + ph(Qt) + '.',
+          { src: '(' + ptk(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: 2x^2 − 3xy + 1' });
+      },
+      function (R) {
+        const B = mon(nz(R, -4, 4), R.pick(['x2y', 'xy2', 'x2y2'])), Qt = rP(R, R.sample(['x2y', 'xy2', 'xy', 'x', 'y', 'x2'], 3), -6, 6), A = Pmul(Qt, B);
+        return QX('Tính: (' + phk(A) + ')' + DIV + parH(B), AP(Qt), 'Chia từng hạng tử của đa thức cho ' + ph(B) + '.', '(' + phk(A) + ')' + DIV + parH(B) + ' = ' + ph(Qt) + '.',
+          { src: '(' + ptk(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: 2xy − 3y + x' });
+      }
+    ],
+    3: [
+      function (R) {
+        const B = mon(nz(R, -5, 5), R.pick(['xy', 'x2y', 'xy2'])), Qt = rP(R, R.sample(['x2', 'xy', 'y2', 'x', 'y', ''], 3), -6, 6), A = Pmul(Qt, B);
+        return QX('Tìm đa thức Q, biết Q' + DOT + parH(B) + ' = ' + phk(A) + '.', AP(Qt), 'Q = (' + ph(A) + ')' + DIV + parH(B) + '.', 'Q = (' + phk(A) + ')' + DIV + parH(B) + ' = ' + ph(Qt) + '.',
+          { src: '(' + ptk(A) + ')/(' + ptx(B) + ')', placeholder: 'Ví dụ: 2x − 3y + 1' });
+      },
+      function (R) {
+        const B = mon(nz(R, -4, 4), R.pick(['x', 'xy', 'y'])), Qt = rP(R, R.sample(['x2', 'xy', 'y2', 'x', 'y', ''], 3), -5, 5), A = Pmul(Qt, B), x = nz(R, -3, 3), y = nz(R, -3, 3), v = Pval(Qt, { x: x, y: y });
+        return Q('Tính giá trị của biểu thức (' + phk(A) + ')' + DIV + parH(B) + ' tại x = ' + N(x) + ', y = ' + N(y) + '.', v, 'Thực hiện phép chia trước, rồi thay số vào thương.',
+          'Thương là ' + ph(Qt) + '. Thay số: ' + substP(Psort(Qt), { x: x, y: y }) + ' = ' + N(v) + '.');
+      }
+    ]
+  });
+
+  /* ----- 8.6 Hiệu hai bình phương. Bình phương của một tổng hay một hiệu ----- */
+  skill8('hdt-bp', 'Hiệu hai bình phương. Bình phương của một tổng, một hiệu', [
+    '(A + B)<sup>2</sup> = A<sup>2</sup> + 2AB + B<sup>2</sup>; (A − B)<sup>2</sup> = A<sup>2</sup> − 2AB + B<sup>2</sup>.',
+    'A<sup>2</sup> − B<sup>2</sup> = (A − B)(A + B).',
+    'Dùng hằng đẳng thức để tính nhanh, ví dụ 99<sup>2</sup> = (100 − 1)<sup>2</sup> = 10 000 − 200 + 1 = 9 801.'
+  ], {
+    1: [
+      function (R) {
+        const k = R.pick([1, 1, 2, 3]), a = nz(R, -9, 9), A = lin2(k, a), S = Pmul(A, A), sg = a > 0 ? '+' : '−', b = Math.abs(a);
+        return QX('Khai triển: (' + ph(A) + ')<sup>2</sup>', AP(S), '(A ' + sg + ' B)<sup>2</sup> = A<sup>2</sup> ' + sg + ' 2AB + B<sup>2</sup>.',
+          '(' + ph(A) + ')<sup>2</sup> = ' + XO(k) + '<sup>2</sup> ' + sg + ' 2' + DOT + (k === 1 ? 'x' : k + 'x') + DOT + b + ' + ' + b + '<sup>2</sup> = ' + ph(S) + '.', { src: '(' + ptx(A) + ')^2', placeholder: 'Ví dụ: x^2 + 6x + 9' });
+      },
+      function (R) {
+        let k, a; do { k = R.pick([1, 1, 2, 3]); a = R.int(1, 9); } while (gcd(k, a) !== 1);
+        const A = lin2(k, -a), B = lin2(k, a), S = Pmul(A, B);
+        return QX('Tính: (' + ph(A) + ')(' + ph(B) + ')', AP(S), '(A − B)(A + B) = A<sup>2</sup> − B<sup>2</sup>.', '(' + ph(A) + ')(' + ph(B) + ') = ' + XO(k) + '<sup>2</sup> − ' + a + '<sup>2</sup> = ' + ph(S) + '.',
+          { src: mulSrc(A, B), placeholder: 'Ví dụ: 4x^2 − 9' });
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(1, 4), b = nz(R, -5, 5), A = linxy(a, b), S = Pmul(A, A), sg = b > 0 ? '+' : '−', B = Math.abs(b) === 1 ? 'y' : Math.abs(b) + 'y';
+        return QX('Khai triển: (' + ph(A) + ')<sup>2</sup>', AP(S), '(A ' + sg + ' B)<sup>2</sup> = A<sup>2</sup> ' + sg + ' 2AB + B<sup>2</sup>.',
+          '(' + ph(A) + ')<sup>2</sup> = ' + XO(a) + '<sup>2</sup> ' + sg + ' 2' + DOT + (a === 1 ? 'x' : a + 'x') + DOT + B + ' + ' + (Math.abs(b) === 1 ? 'y' : '(' + B + ')') + '<sup>2</sup> = ' + ph(S) + '.', { src: '(' + ptx(A) + ')^2', placeholder: 'Ví dụ: 4x^2 − 12xy + 9y^2' });
+      },
+      function (R) {
+        const t = R.int(0, 2), base = R.pick([10, 20, 30, 50, 100]), d = R.int(1, 3);
+        if (t === 0) { const n = base + d; return Q('Tính nhanh: ' + n + '<sup>2</sup>', n * n, 'Viết ' + n + ' = ' + base + ' + ' + d + ' rồi dùng hằng đẳng thức bình phương của một tổng.', n + '<sup>2</sup> = (' + base + ' + ' + d + ')<sup>2</sup> = ' + N(base * base) + ' + ' + N(2 * base * d) + ' + ' + d * d + ' = ' + N(n * n) + '.'); }
+        if (t === 1) { const n = base - d; return Q('Tính nhanh: ' + n + '<sup>2</sup>', n * n, 'Viết ' + n + ' = ' + base + ' − ' + d + ' rồi dùng hằng đẳng thức bình phương của một hiệu.', n + '<sup>2</sup> = (' + base + ' − ' + d + ')<sup>2</sup> = ' + N(base * base) + ' − ' + N(2 * base * d) + ' + ' + d * d + ' = ' + N(n * n) + '.'); }
+        const n1 = base + d, n2 = base - d;
+        return Q('Tính nhanh: ' + n1 + DOT + n2, n1 * n2, 'Viết thành (' + base + ' + ' + d + ')(' + base + ' − ' + d + ').', n1 + DOT + n2 + ' = (' + base + ' + ' + d + ')(' + base + ' − ' + d + ') = ' + N(base * base) + ' − ' + d * d + ' = ' + N(n1 * n2) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        let a, b; do { a = R.int(1, 4); b = nz(R, -6, 6); } while (gcd(a, b) !== 1);
+        const xy = R.chance(0.5), A = xy ? linxy(a, b) : lin2(a, b), S = Pmul(A, A);
+        return QX('Viết đa thức ' + ph(S) + ' dưới dạng bình phương của một tổng hoặc một hiệu.', AF(1, '', [[A, 2]]), 'Tìm A, B sao cho đa thức có dạng A<sup>2</sup> ± 2AB + B<sup>2</sup>.',
+          ph(S) + ' = (' + ph(A) + ')<sup>2</sup>.', { expect: 'factor', factors: 2, src: ptx(S), placeholder: 'Ví dụ: (2x − 3)^2' });
+      },
+      function (R) {
+        const a = R.int(1, 9), plus = R.chance(0.5), A = lin2(1, a), B = lin2(1, -a), S = plus ? Padd(Pmul(A, A), Pmul(B, B)) : Psub(Pmul(A, A), Pmul(B, B));
+        return QX('Rút gọn biểu thức (' + ph(A) + ')<sup>2</sup> ' + (plus ? '+' : '−') + ' (' + ph(B) + ')<sup>2</sup>.', AP(S), 'Khai triển từng bình phương bằng hằng đẳng thức rồi thu gọn.',
+          '(' + ph(Pmul(A, A)) + ') ' + (plus ? '+' : '−') + ' (' + ph(Pmul(B, B)) + ') = ' + ph(S) + '.', { src: '(' + ptx(A) + ')^2 ' + (plus ? '+' : '-') + ' (' + ptx(B) + ')^2', placeholder: 'Ví dụ: 12x' });
+      }
+    ]
+  });
+
+  /* ----- 8.7 Lập phương của một tổng, một hiệu. Tổng và hiệu hai lập phương ----- */
+  skill8('hdt-lp', 'Lập phương của một tổng, một hiệu. Tổng và hiệu hai lập phương', [
+    '(A + B)<sup>3</sup> = A<sup>3</sup> + 3A<sup>2</sup>B + 3AB<sup>2</sup> + B<sup>3</sup>; (A − B)<sup>3</sup> = A<sup>3</sup> − 3A<sup>2</sup>B + 3AB<sup>2</sup> − B<sup>3</sup>.',
+    'A<sup>3</sup> + B<sup>3</sup> = (A + B)(A<sup>2</sup> − AB + B<sup>2</sup>); A<sup>3</sup> − B<sup>3</sup> = (A − B)(A<sup>2</sup> + AB + B<sup>2</sup>).',
+    'Đa thức bốn hạng tử có dạng A<sup>3</sup> ± 3A<sup>2</sup>B + 3AB<sup>2</sup> ± B<sup>3</sup> là lập phương của một tổng (hiệu).'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(1, 4) * R.sign(), A = lin2(1, a), S = Ppow(A, 3), sg = a > 0 ? '+' : '−', b = Math.abs(a);
+        return QX('Khai triển: (' + ph(A) + ')<sup>3</sup>', AP(S), '(A ' + sg + ' B)<sup>3</sup> = A<sup>3</sup> ' + sg + ' 3A<sup>2</sup>B + 3AB<sup>2</sup> ' + sg + ' B<sup>3</sup>.',
+          '(' + ph(A) + ')<sup>3</sup> = x<sup>3</sup> ' + sg + ' 3' + DOT + 'x<sup>2</sup>' + DOT + b + ' + 3' + DOT + 'x' + DOT + b + '<sup>2</sup> ' + sg + ' ' + b + '<sup>3</sup> = ' + ph(S) + '.', { src: '(' + ptx(A) + ')^3', placeholder: 'Ví dụ: x^3 + 6x^2 + 12x + 8' });
+      },
+      function (R) {
+        const a = R.pick([1, 2]) * R.sign(), A = linxy(1, a), S = Ppow(A, 3);
+        return QX('Khai triển: (' + ph(A) + ')<sup>3</sup>', AP(S), 'Dùng hằng đẳng thức lập phương của một ' + (a > 0 ? 'tổng' : 'hiệu') + ' với A = x, B = ' + (Math.abs(a) === 1 ? 'y' : Math.abs(a) + 'y') + '.', '(' + ph(A) + ')<sup>3</sup> = ' + ph(S) + '.',
+          { src: '(' + ptx(A) + ')^3', placeholder: 'Ví dụ: x^3 − 6x^2y + 12xy^2 − 8y^3' });
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(1, 5), plus = R.chance(0.5), A = lin2(1, plus ? a : -a), B = PP([[1, 'x2'], [plus ? -a : a, 'x'], [a * a, '']]), S = Pmul(A, B);
+        return QX('Tính: (' + ph(A) + ')(' + ph(B) + ')', AP(S), 'Nhận ra hằng đẳng thức ' + (plus ? 'tổng' : 'hiệu') + ' hai lập phương.', '(' + ph(A) + ')(' + ph(B) + ') = x<sup>3</sup> ' + (plus ? '+' : '−') + ' ' + a + '<sup>3</sup> = ' + ph(S) + '.',
+          { src: mulSrc(A, B), placeholder: 'Ví dụ: x^3 + 27' });
+      },
+      function (R) {
+        const plus = R.chance(0.5), base = R.pick([10, 20, 100]), x = plus ? base - 1 : base + 1, Pp = PP([[1, 'x3'], [plus ? 3 : -3, 'x2'], [3, 'x'], [plus ? 1 : -1, '']]), v = Math.pow(base, 3);
+        return Q('Tính giá trị của biểu thức ' + ph(Pp) + ' tại x = ' + x + '.', v, 'Viết biểu thức dưới dạng lập phương của một ' + (plus ? 'tổng' : 'hiệu') + '.',
+          ph(Pp) + ' = (x ' + (plus ? '+' : '−') + ' 1)<sup>3</sup> = (' + x + (plus ? ' + ' : ' − ') + '1)<sup>3</sup> = ' + base + '<sup>3</sup> = ' + N(v) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const a = nz(R, -4, 4), A = lin2(1, a), S = Ppow(A, 3);
+        return QX('Viết đa thức ' + ph(S) + ' dưới dạng lập phương của một tổng hoặc một hiệu.', AF(1, '', [[A, 3]]), 'So sánh với A<sup>3</sup> ± 3A<sup>2</sup>B + 3AB<sup>2</sup> ± B<sup>3</sup>.', ph(S) + ' = (' + ph(A) + ')<sup>3</sup>.',
+          { expect: 'factor', factors: 3, src: ptx(S), placeholder: 'Ví dụ: (x − 2)^3' });
+      },
+      function (R) {
+        const a = R.int(1, 5), plus = R.chance(0.5), S = PP([[1, 'x3'], [plus ? a * a * a : -a * a * a, '']]), A = lin2(1, plus ? a : -a), B = PP([[1, 'x2'], [plus ? -a : a, 'x'], [a * a, '']]);
+        return QX('Phân tích đa thức ' + ph(S) + ' thành nhân tử.', AF(1, '', [[A, 1], [B, 1]]), 'Viết ' + N(a * a * a) + ' = ' + a + '<sup>3</sup> rồi dùng hằng đẳng thức ' + (plus ? 'tổng' : 'hiệu') + ' hai lập phương.',
+          ph(S) + ' = x<sup>3</sup> ' + (plus ? '+' : '−') + ' ' + a + '<sup>3</sup> = (' + ph(A) + ')(' + ph(B) + ').', { expect: 'factor', factors: 2, src: ptx(S), placeholder: 'Ví dụ: (x − 2)(x^2 + 2x + 4)' });
+      }
+    ]
+  });
+
+  /* ----- 8.8 Phân tích đa thức thành nhân tử ----- */
+  skill8('phan-tich', 'Phân tích đa thức thành nhân tử', [
+    'Phân tích đa thức thành nhân tử là biến đổi đa thức đó thành một tích của những đa thức.',
+    'Các phương pháp thường dùng: đặt nhân tử chung; sử dụng hằng đẳng thức; nhóm hạng tử; phối hợp nhiều phương pháp.',
+    'Phân tích cho đến khi các nhân tử không phân tích được nữa (đặt cả thừa số chung là số ra ngoài).',
+    'Ứng dụng: A · B = 0 khi A = 0 hoặc B = 0, nên có thể giải phương trình bằng cách đưa về dạng tích.'
+  ], {
+    1: [
+      function (R) {
+        let g, p, q; do { g = R.int(2, 6); p = R.int(1, 5); q = nz(R, -5, 5); } while (gcd(p, Math.abs(q)) !== 1);
+        const xy = R.chance(0.5), v = xy ? 'y' : 'x', inner = xy ? linxy(p, q) : lin2(p, q), S = Pmul(mon(g, v), inner), ans = AF(g, v, [[inner, 1]]);
+        return QX('Phân tích đa thức ' + ph(S) + ' thành nhân tử.', ans, 'Tìm nhân tử chung: ƯCLN của các hệ số và biến có mặt ở mọi hạng tử.',
+          'Nhân tử chung là ' + g + v + ': ' + ph(S) + ' = ' + ans.html + '.', { expect: 'factor', factors: 2, src: ptx(S), placeholder: 'Ví dụ: 3x(2x − 3)' });
+      },
+      function (R) {
+        let k, a; do { k = R.pick([1, 1, 2, 3]); a = R.int(1, 9); } while (gcd(k, a) !== 1);
+        const xy = R.chance(0.3), A = xy ? linxy(k, -a) : lin2(k, -a), B = xy ? linxy(k, a) : lin2(k, a), S = Pmul(A, B), Bs = xy ? (a === 1 ? 'y' : '(' + a + 'y)') : String(a);
+        return QX('Phân tích đa thức ' + ph(S) + ' thành nhân tử.', AF(1, '', [[A, 1], [B, 1]]), 'Dùng hằng đẳng thức A<sup>2</sup> − B<sup>2</sup> = (A − B)(A + B).',
+          ph(S) + ' = ' + XO(k) + '<sup>2</sup> − ' + Bs + '<sup>2</sup> = (' + ph(A) + ')(' + ph(B) + ').', { expect: 'factor', factors: 2, src: ptx(S), placeholder: 'Ví dụ: (2x − 3)(2x + 3)' });
+      }
+    ],
+    2: [
+      function (R) {
+        let k, a; do { k = R.pick([1, 1, 2, 3]); a = nz(R, -7, 7); } while (gcd(k, Math.abs(a)) !== 1);
+        const A = lin2(k, a), S = Pmul(A, A);
+        return QX('Phân tích đa thức ' + ph(S) + ' thành nhân tử.', AF(1, '', [[A, 2]]), 'Đa thức có dạng A<sup>2</sup> ± 2AB + B<sup>2</sup>.', ph(S) + ' = (' + ph(A) + ')<sup>2</sup>.',
+          { expect: 'factor', factors: 2, src: ptx(S), placeholder: 'Ví dụ: (x − 4)^2' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6), b = nz(R, -6, 6), A = lin2(1, b), B = PP([[1, 'y'], [a, '']]), raw = rawP([[1, 'xy'], [a, 'x'], [b, 'y'], [a * b, '']]);
+        return QX('Phân tích đa thức ' + phk(raw) + ' thành nhân tử.', AF(1, '', [[A, 1], [B, 1]]), 'Nhóm hai hạng tử đầu và hai hạng tử cuối rồi đặt nhân tử chung.',
+          '(' + phk(raw.slice(0, 2)) + ') + (' + phk(raw.slice(2)) + ') = x(' + ph(B) + ')' + (b < 0 ? ' − ' : ' + ') + (Math.abs(b) === 1 ? '' : Math.abs(b)) + '(' + ph(B) + ') = (' + ph(A) + ')(' + ph(B) + ').',
+          { expect: 'factor', factors: 2, src: ptk(raw), placeholder: 'Ví dụ: (x + 2)(y − 3)' });
+      }
+    ],
+    3: [
+      function (R) {
+        const k = R.int(1, 6);
+        if (R.chance(0.5)) {
+          const a = R.pick([1, 2, 3, -1, -2]), S = PP([[a, 'x3'], [-a * k * k, 'x']]), ans = AF(a, 'x', [[lin2(1, -k), 1], [lin2(1, k), 1]]);
+          return QX('Phân tích đa thức ' + ph(S) + ' thành nhân tử.', ans, 'Đặt nhân tử chung ' + ph(mon(a, 'x')) + ' rồi dùng hằng đẳng thức hiệu hai bình phương.',
+            ph(S) + ' = ' + ph(mon(a, 'x')) + '(x<sup>2</sup> − ' + k * k + ') = ' + ans.html + '.', { expect: 'factor', factors: 3, src: ptx(S), placeholder: 'Ví dụ: 2x(x − 3)(x + 3)' });
+        }
+        const s = R.sign(), S = PP([[1, 'x3'], [-2 * k * s, 'x2'], [k * k, 'x']]), ans = AF(1, 'x', [[lin2(1, -s * k), 2]]);
+        return QX('Phân tích đa thức ' + ph(S) + ' thành nhân tử.', ans, 'Đặt nhân tử chung x rồi dùng hằng đẳng thức bình phương của một ' + (s > 0 ? 'hiệu' : 'tổng') + '.',
+          ph(S) + ' = x(' + ph(PP([[1, 'x2'], [-2 * k * s, 'x'], [k * k, '']])) + ') = ' + ans.html + '.', { expect: 'factor', factors: 3, src: ptx(S), placeholder: 'Ví dụ: x(x − 3)^2' });
+      },
+      function (R) {
+        const t = R.int(0, 2), tail = '. Viết các giá trị của x, cách nhau bởi dấu chấm phẩy.';
+        if (t === 0) { const a = nz(R, -9, 9), S = PP([[1, 'x2'], [-a, 'x']]); return Q('Tìm x, biết ' + ph(S) + ' = 0' + tail, [0, a], 'Đặt nhân tử chung x.', ph(S) + ' = x(' + ph(lin2(1, -a)) + ') = 0 ⇒ x = 0 hoặc x = ' + N(a) + '.', { type: 'set', placeholder: 'Ví dụ: 0; 3' }); }
+        const k = R.int(1, 9);
+        if (t === 1) return Q('Tìm x, biết x<sup>2</sup> − ' + k * k + ' = 0' + tail, [k, -k], 'Dùng hằng đẳng thức hiệu hai bình phương.', '(x − ' + k + ')(x + ' + k + ') = 0 ⇒ x = ' + k + ' hoặc x = −' + k + '.', { type: 'set', placeholder: 'Ví dụ: −3; 3' });
+        const m = Math.min(k, 6);
+        return Q('Tìm x, biết x<sup>3</sup> − ' + m * m + 'x = 0' + tail, [0, m, -m], 'Đặt nhân tử chung x rồi dùng hằng đẳng thức hiệu hai bình phương.', 'x(x − ' + m + ')(x + ' + m + ') = 0 ⇒ x = 0 hoặc x = ' + m + ' hoặc x = −' + m + '.', { type: 'set', placeholder: 'Ví dụ: −2; 0; 2' });
+      }
+    ]
+  });
+
+  /* ----- 8.9 Phân thức đại số. Tính chất cơ bản, rút gọn ----- */
+  skill8('phan-thuc', 'Phân thức đại số. Tính chất cơ bản, rút gọn phân thức', [
+    'Phân thức đại số có dạng ' + fR('A', 'B') + ', trong đó A, B là các đa thức và B khác đa thức 0. Điều kiện xác định của phân thức là điều kiện của biến để mẫu B khác 0.',
+    'Hai phân thức ' + fR('A', 'B') + ' và ' + fR('C', 'D') + ' bằng nhau nếu A · D = B · C.',
+    'Tính chất cơ bản: nhân (hoặc chia) cả tử và mẫu với cùng một đa thức khác đa thức 0 (một nhân tử chung) thì được một phân thức bằng phân thức đã cho.',
+    'Rút gọn phân thức: phân tích tử và mẫu thành nhân tử (nếu cần) để tìm nhân tử chung, rồi chia cả tử và mẫu cho nhân tử chung đó.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9), den = lin2(1, -b);
+        return mc(R, 'x ≠ ' + N(b), ['x ≠ ' + N(-b), 'x ≠ 0', 'x = ' + N(b)], 'Điều kiện xác định của phân thức ' + fR(N(a), ph(den)) + ' là', 'Mẫu thức phải khác 0.', ph(den) + ' ≠ 0 khi x ≠ ' + N(b) + '.');
+      },
+      function (R) {
+        const a = R.int(-9, 9), b = nz(R, -9, 9); let c; do { c = R.int(-6, 6); } while (c === b || c === -a);
+        const v = red(F(c + a, c - b));
+        return Q('Tính giá trị của phân thức ' + fR(ph(lin2(1, a)), ph(lin2(1, -b))) + ' tại x = ' + N(c) + '.', v, 'Thay x = ' + N(c) + ' vào cả tử và mẫu.',
+          fR(plusN(c, a), plusN(c, -b)) + ' = ' + fR(N(c + a), N(c - b)) + (v.d !== c - b || v.n !== c + a ? ' = ' + frac(v) : '') + '.', { type: 'frac', placeholder: 'Ví dụ: −3/4' });
+      }
+    ],
+    2: [
+      function (R) {
+        let a, b, p, q, r, s; do { a = nz(R, -12, 12); b = R.int(2, 12); p = R.int(0, 4); q = R.int(0, 4); r = R.int(0, 4); s = R.int(0, 4); } while (gcd(Math.abs(a), b) === 1 || p + q === 0 || r + s === 0 || (p === r && q === s));
+        const Nm = mon(a, 'x' + p + 'y' + q), Dm = mon(b, 'x' + r + 'y' + s), res = monoFrac(red(F(a, b)), { x: p - r, y: q - s }), ans = AR(res.n, res.d);
+        return QX('Rút gọn phân thức ' + fR(ph(Nm), ph(Dm)) + '.', ans, 'Chia cả tử và mẫu cho nhân tử chung (ƯCLN của các hệ số và lũy thừa chung của các biến).',
+          fR(ph(Nm), ph(Dm)) + ' = ' + ans.html + '.', { expect: 'frac', src: '(' + ptx(Nm) + ')/(' + ptx(Dm) + ')', placeholder: 'Ví dụ: 2x/(3y^2)' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6), m = nz(R, -6, 6), yes = R.chance(0.5), N1 = mon(1, 'x'), D1 = lin2(1, a), M = lin2(1, m), N2 = Pmul(N1, M), D2 = Pmul(yes ? D1 : lin2(1, -a), M);
+        return yesno(yes, 'Hai phân thức ' + fR('x', ph(D1)) + ' và ' + fR(ph(N2), ph(D2)) + ' có bằng nhau không?', 'Rút gọn phân thức thứ hai, hoặc so sánh hai tích chéo.',
+          fR(ph(N2), ph(D2)) + ' = ' + fR('x(' + ph(M) + ')', '(' + ph(yes ? D1 : lin2(1, -a)) + ')(' + ph(M) + ')') + ' = ' + fR('x', ph(yes ? D1 : lin2(1, -a))) + (yes ? ', bằng phân thức thứ nhất.' : ', khác ' + fR('x', ph(D1)) + '. Hai phân thức không bằng nhau.'));
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.int(0, 2), a = nz(R, -6, 6), xa = lin2(1, a), xma = lin2(1, -a);
+        let Nn, Dd, Nr, Dr, fN, fD;
+        if (t === 0) { Nn = Pmul(xma, xa); Dd = Pmul(xa, xa); Nr = xma; Dr = xa; fN = '(' + ph(xma) + ')(' + ph(xa) + ')'; fD = '(' + ph(xa) + ')<sup>2</sup>'; }
+        else if (t === 1) { const k = R.int(2, 5); Nn = PP([[k, 'x2'], [-k * a, 'x']]); Dd = Pmul(xma, xa); Nr = mon(k, 'x'); Dr = xa; fN = k + 'x(' + ph(xma) + ')'; fD = '(' + ph(xma) + ')(' + ph(xa) + ')'; }
+        else { let b; do { b = nz(R, -6, 6); } while (b === a || b === -a); Nn = Pmul(xa, lin2(1, b)); Dd = Pmul(lin2(1, b), lin2(1, -b)); Nr = xa; Dr = lin2(1, -b); fN = '(' + ph(xa) + ')(' + ph(lin2(1, b)) + ')'; fD = '(' + ph(lin2(1, b)) + ')(' + ph(lin2(1, -b)) + ')'; }
+        return QX('Rút gọn phân thức ' + fR(ph(Nn), ph(Dd)) + '.', AR(Nr, Dr), 'Phân tích tử và mẫu thành nhân tử rồi chia cả tử và mẫu cho nhân tử chung.',
+          fR(ph(Nn), ph(Dd)) + ' = ' + fR(fN, fD) + ' = ' + AR(Nr, Dr).html + '.', { expect: 'frac', src: '(' + ptx(Nn) + ')/(' + ptx(Dd) + ')', placeholder: 'Ví dụ: (x − 2)/(x + 2)' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6); let c; do { c = nz(R, -6, 6); } while (c === -a || c === a);
+        const Nn = PP([[1, 'x2'], [-a * a, '']]), Dd = PP([[1, 'x2'], [a, 'x']]), v = red(F(c - a, c));
+        return Q('Rút gọn rồi tính giá trị của phân thức ' + fR(ph(Nn), ph(Dd)) + ' tại x = ' + N(c) + '.', v, 'Phân tích: ' + ph(Nn) + ' = (' + ph(lin2(1, -a)) + ')(' + ph(lin2(1, a)) + '); ' + ph(Dd) + ' = x(' + ph(lin2(1, a)) + ').',
+          fR(ph(Nn), ph(Dd)) + ' = ' + fR(ph(lin2(1, -a)), 'x') + '. Tại x = ' + N(c) + ': ' + fR(plusN(c, -a), N(c)) + ' = ' + frac(v) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/4' });
+      }
+    ]
+  });
+
+  /* ----- 8.10 Phép cộng và phép trừ phân thức đại số ----- */
+  const fracTxt = function (n, d) { return (n.length > 1 ? '(' + ptx(n) + ')' : ptx(n)) + '/(' + ptx(d) + ')'; };
+  skill8('cong-tru-pt', 'Phép cộng và phép trừ phân thức đại số', [
+    'Cộng (trừ) hai phân thức cùng mẫu: cộng (trừ) các tử thức và giữ nguyên mẫu thức.',
+    'Cộng (trừ) hai phân thức khác mẫu: quy đồng mẫu thức (mẫu thức chung thường là tích các nhân tử với số mũ cao nhất), rồi cộng (trừ) các phân thức cùng mẫu vừa nhận được.',
+    'Kết quả nên được rút gọn (phân tích tử và mẫu thành nhân tử để tìm nhân tử chung).'
+  ], {
+    1: [
+      function (R) {
+        const b = nz(R, -9, 9); let a, c; do { a = nz(R, -9, 9); c = nz(R, -9, 9); } while (a + c === 0);
+        const D = lin2(1, b);
+        return QX('Tính: ' + fR(N(a), ph(D)) + ' + ' + fR(N(c), ph(D)), AR(mon(a + c, ''), D), 'Hai phân thức cùng mẫu: cộng các tử, giữ nguyên mẫu.',
+          fR(N(a) + ' + ' + P(c), ph(D)) + ' = ' + fR(N(a + c), ph(D)) + '.', { expect: 'frac', src: a + '/(' + ptx(D) + ') + ' + c + '/(' + ptx(D) + ')', placeholder: 'Ví dụ: 5/(x + 2)' });
+      },
+      function (R) {
+        const a = nz(R, -9, 9), D = lin2(1, -a), Nr = lin2(1, a);
+        return QX('Tính: ' + fR(X2, ph(D)) + ' − ' + fR(N(a * a), ph(D)), AP(Nr), 'Hai phân thức cùng mẫu: trừ các tử rồi rút gọn.',
+          fR(X2 + ' − ' + N(a * a), ph(D)) + ' = ' + fR('(' + ph(D) + ')(' + ph(Nr) + ')', ph(D)) + ' = ' + ph(Nr) + '.', { expect: 'frac', src: 'x^2/(' + ptx(D) + ') - ' + a * a + '/(' + ptx(D) + ')', placeholder: 'Ví dụ: x + 3' });
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -9, 9), sub = R.chance(0.4), xa = lin2(1, a), Nn = sub ? mon(a, '') : PP([[2, 'x'], [a, '']]), Dd = PP([[1, 'x2'], [a, 'x']]);
+        return QX('Tính: ' + fR(1, 'x') + (sub ? ' − ' : ' + ') + fR(1, ph(xa)), AR(Nn, Dd), 'Mẫu thức chung là x(' + ph(xa) + ').',
+          fR(ph(xa) + (sub ? ' − ' : ' + ') + 'x', 'x(' + ph(xa) + ')') + ' = ' + fR(ph(Nn), 'x(' + ph(xa) + ')') + ' = ' + AR(Nn, Dd).html + '.', { expect: 'frac', src: '1/x ' + (sub ? '-' : '+') + ' 1/(' + ptx(xa) + ')', placeholder: 'Ví dụ: (2x + 3)/(x^2 + 3x)' });
+      },
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(1, 6), Nn = mon(2 * a * b, ''), Dd = PP([[1, 'x2'], [-b * b, '']]), xb = lin2(1, -b), xp = lin2(1, b);
+        return QX('Tính: ' + fR(N(a), ph(xb)) + ' − ' + fR(N(a), ph(xp)), AR(Nn, Dd), 'Mẫu thức chung là (' + ph(xb) + ')(' + ph(xp) + ') = ' + ph(Dd) + '.',
+          fR(N(a) + '(' + ph(xp) + ') − ' + P(a) + '(' + ph(xb) + ')', ph(Dd)) + ' = ' + AR(Nn, Dd).html + '.', { expect: 'frac', src: a + '/(' + ptx(xb) + ') - ' + a + '/(' + ptx(xp) + ')', placeholder: 'Ví dụ: 12/(x^2 − 9)' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(1, 6), xa = lin2(1, a), D = PP([[1, 'x2'], [-a * a, '']]), Nn = lin2(3, -a);
+        return QX('Tính: ' + fR('2x', ph(D)) + ' + ' + fR(1, ph(xa)), AR(Nn, D), 'Phân tích ' + ph(D) + ' = (' + ph(lin2(1, -a)) + ')(' + ph(xa) + ') rồi quy đồng.',
+          fR('2x + (' + ph(lin2(1, -a)) + ')', ph(D)) + ' = ' + AR(Nn, D).html + '.', { expect: 'frac', src: '2x/(' + ptx(D) + ') + 1/(' + ptx(xa) + ')', placeholder: 'Ví dụ: (3x − 2)/(x^2 − 4)' });
+      },
+      function (R) {
+        const a = R.int(1, 5), xm = lin2(1, -a), xp = lin2(1, a), D = PP([[1, 'x2'], [-a * a, '']]), Nr = lin2(1, 3 * a);
+        return QX('Tính: ' + fR('x', ph(xm)) + ' + ' + fR(a, ph(xp)) + ' − ' + fR(2 * a * a, ph(D)), AR(Nr, xp), 'Mẫu thức chung là ' + ph(D) + ' = (' + ph(xm) + ')(' + ph(xp) + '); quy đồng, cộng rồi rút gọn.',
+          fR('x(' + ph(xp) + ') + ' + a + '(' + ph(xm) + ') − ' + 2 * a * a, ph(D)) + ' = ' + fR(ph(PP([[1, 'x2'], [2 * a, 'x'], [-3 * a * a, '']])), ph(D)) + ' = ' + fR('(' + ph(Nr) + ')(' + ph(xm) + ')', '(' + ph(xm) + ')(' + ph(xp) + ')') + ' = ' + AR(Nr, xp).html + '.',
+          { expect: 'frac', src: 'x/(' + ptx(xm) + ') + ' + a + '/(' + ptx(xp) + ') - ' + 2 * a * a + '/(' + ptx(D) + ')', placeholder: 'Ví dụ: (x + 6)/(x + 2)' });
+      }
+    ]
+  });
+
+  /* ----- 8.11 Phép nhân và phép chia phân thức đại số ----- */
+  skill8('nhan-chia-pt', 'Phép nhân và phép chia phân thức đại số', [
+    'Nhân hai phân thức: ' + fR('A', 'B') + DOT + fR('C', 'D') + ' = ' + fR('A · C', 'B · D') + '.',
+    'Chia: ' + fR('A', 'B') + DIV + fR('C', 'D') + ' = ' + fR('A', 'B') + DOT + fR('D', 'C') + ' (với ' + fR('C', 'D') + ' khác 0). Phân thức nghịch đảo của ' + fR('A', 'B') + ' (A khác 0) là ' + fR('B', 'A') + '.',
+    'Nên phân tích tử và mẫu thành nhân tử và rút gọn trước khi nhân.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = R.int(2, 9), c = nz(R, -9, 9), d = R.int(2, 9), p = R.int(1, 3), q = R.int(1, 3), r = R.int(1, 3), s = R.int(1, 3);
+        const N1 = mon(a, 'x' + p), D1 = mon(b, 'y' + q), N2 = mon(c, 'y' + r), D2 = mon(d, 'x' + s), res = monoFrac(red(F(a * c, b * d)), { x: p - s, y: r - q }), ans = AR(res.n, res.d);
+        return QX('Tính: ' + fR(ph(N1), ph(D1)) + DOT + fR(ph(N2), ph(D2)), ans, 'Nhân tử với tử, mẫu với mẫu rồi rút gọn.',
+          fR(ph(N1) + DOT + parH(N2), ph(D1) + DOT + ph(D2)) + ' = ' + fR(ph(Pmul(N1, N2)), ph(Pmul(D1, D2))) + ' = ' + ans.html + '.', { expect: 'frac', src: '(' + ptx(N1) + ')/(' + ptx(D1) + ')*(' + ptx(N2) + ')/(' + ptx(D2) + ')', placeholder: 'Ví dụ: 3x/(2y)' });
+      },
+      function (R) {
+        const a = nz(R, -9, 9); let b; do { b = nz(R, -9, 9); } while (b === a || b === -a);
+        const A = ph(lin2(1, a)), B = ph(lin2(1, -b));
+        return mc(R, fR(B, A), [fR(A, B), '−' + fR(A, B), '−' + fR(B, A)], 'Phân thức nghịch đảo của phân thức ' + fR(A, B) + ' là', 'Đổi chỗ tử và mẫu.', 'Phân thức nghịch đảo của ' + fR(A, B) + ' là ' + fR(B, A) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -9, 9), N1 = Pmul(lin2(1, -a), lin2(1, a)), D2 = lin2(1, a), res = Pmul(mon(1, 'x'), lin2(1, -a));
+        return QX('Tính: ' + fR(ph(N1), 'x') + DOT + fR(X2, ph(D2)), AP(res), 'Phân tích ' + ph(N1) + ' thành nhân tử rồi rút gọn trước khi nhân.',
+          fR('(' + ph(lin2(1, -a)) + ')(' + ph(lin2(1, a)) + ')' + DOT + X2, 'x(' + ph(D2) + ')') + ' = x(' + ph(lin2(1, -a)) + ') = ' + ph(res) + '.', { expect: 'frac', src: '(' + ptx(N1) + ')/x*x^2/(' + ptx(D2) + ')', placeholder: 'Ví dụ: x^2 − 3x' });
+      },
+      function (R) {
+        const a = nz(R, -9, 9), b = R.int(1, 6), c = nz(R, -9, 9), d = R.int(1, 6), p = R.int(1, 3), q = R.int(1, 3), r = R.int(1, 3), s = R.int(1, 3);
+        const N1 = mon(a, 'x' + p), D1 = mon(b, 'y' + q), N2 = mon(c, 'x' + r), D2 = mon(d, 'y' + s), res = monoFrac(red(F(a * d, b * c)), { x: p - r, y: s - q }), ans = AR(res.n, res.d);
+        return QX('Tính: ' + fR(ph(N1), ph(D1)) + DIV + fR(ph(N2), ph(D2)), ans, 'Chia cho một phân thức là nhân với phân thức nghịch đảo của nó.',
+          fR(ph(N1), ph(D1)) + DOT + fR(ph(D2), ph(N2)) + ' = ' + ans.html + '.', { expect: 'frac', src: '(' + ptx(N1) + ')/(' + ptx(D1) + ')/((' + ptx(N2) + ')/(' + ptx(D2) + '))', placeholder: 'Ví dụ: 2y/(3x)' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = nz(R, -6, 6); let b; do { b = nz(R, -6, 6); } while (b === a);
+        const N1 = Pmul(lin2(1, -a), lin2(1, a)), D1 = PP([[1, 'x2'], [b, 'x']]), N2 = lin2(1, -a), ans = AR(lin2(1, a), lin2(1, b));
+        return QX('Tính: ' + fR(ph(N1), ph(D1)) + DIV + fR(ph(N2), 'x'), ans, 'Đổi phép chia thành phép nhân với phân thức nghịch đảo, phân tích thành nhân tử rồi rút gọn.',
+          fR(ph(N1), ph(D1)) + DOT + fR('x', ph(N2)) + ' = ' + fR('(' + ph(N2) + ')(' + ph(lin2(1, a)) + ')' + DOT + 'x', 'x(' + ph(lin2(1, b)) + ')(' + ph(N2) + ')') + ' = ' + ans.html + '.',
+          { expect: 'frac', src: '(' + ptx(N1) + ')/(' + ptx(D1) + ')/((' + ptx(N2) + ')/x)', placeholder: 'Ví dụ: (x + 2)/(x − 3)' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6), N1 = Pmul(lin2(1, -a), lin2(1, -a)), D1 = PP([[1, 'x2'], [a, 'x']]), D2 = lin2(1, -a), ans = AR(lin2(1, -a), lin2(1, a));
+        return QX('Tính: ' + fR(ph(N1), ph(D1)) + DOT + fR('x', ph(D2)), ans, 'Phân tích tử và mẫu thành nhân tử rồi rút gọn.',
+          fR('(' + ph(D2) + ')<sup>2</sup>' + DOT + 'x', 'x(' + ph(lin2(1, a)) + ')(' + ph(D2) + ')') + ' = ' + ans.html + '.', { expect: 'frac', src: '(' + ptx(N1) + ')/(' + ptx(D1) + ')*x/(' + ptx(D2) + ')', placeholder: 'Ví dụ: (x − 2)/(x + 2)' });
+      }
+    ]
+  });
+
+  /* ----- 8.12 Phương trình bậc nhất một ẩn ----- */
+  skill8('pt-bac-nhat', 'Phương trình bậc nhất một ẩn', [
+    'Phương trình bậc nhất một ẩn có dạng ax + b = 0 (a ≠ 0); phương trình có nghiệm duy nhất x = ' + fR('−b', 'a') + '.',
+    'Hai quy tắc biến đổi: chuyển một hạng tử từ vế này sang vế kia thì phải đổi dấu hạng tử đó; nhân (hoặc chia) cả hai vế với cùng một số khác 0.',
+    'Phương trình đưa được về dạng ax + b = 0: bỏ ngoặc, quy đồng và khử mẫu (nếu có), chuyển các hạng tử chứa ẩn sang một vế, các hằng số sang vế kia rồi thu gọn.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -20, 20), x = red(F(-b, a));
+        return Q('Giải phương trình ' + lin(a, b) + ' = 0.', x, 'Chuyển ' + N(Math.abs(b)) + ' sang vế phải (đổi dấu), rồi chia hai vế cho ' + N(a) + '.', lin(a, b) + ' = 0 ⇒ ' + term(a, 'x', true) + ' = ' + N(-b) + ' ⇒ x = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/3' });
+      },
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9), c = nz(R, -9, 9);
+        return mc(R, lin(a, b) + ' = 0', ['0x' + (b < 0 ? ' − ' : ' + ') + N(Math.abs(b)) + ' = 0', X2 + ' − ' + N(c * c) + ' = 0', fR(1, 'x') + (c < 0 ? ' − ' : ' + ') + N(Math.abs(c)) + ' = 0'],
+          'Phương trình nào sau đây là phương trình bậc nhất một ẩn?', 'Dạng ax + b = 0 với a ≠ 0.', lin(a, b) + ' = 0 có dạng ax + b = 0 với a = ' + N(a) + ' ≠ 0.');
+      }
+    ],
+    2: [
+      function (R) {
+        let a, c; do { a = nz(R, -9, 9); c = nz(R, -9, 9); } while (a === c);
+        const b = R.int(-20, 20), d = R.int(-20, 20), x = red(F(d - b, a - c));
+        return Q('Giải phương trình ' + lin(a, b) + ' = ' + lin(c, d) + '.', x, 'Chuyển các hạng tử chứa x sang vế trái, các số sang vế phải.',
+          term(a, 'x', true) + term(-c, 'x', false) + ' = ' + N(d) + term(-b, '', false) + ' ⇒ ' + term(a - c, 'x', true) + ' = ' + N(d - b) + ' ⇒ x = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/3' });
+      },
+      function (R) {
+        let a, c; do { a = nz(R, -6, 6); c = nz(R, -6, 6); } while (a === c);
+        const b = R.int(-9, 9), d = R.int(-9, 9), x = red(F(a * b + c * d, a - c));
+        return Q('Giải phương trình ' + coef(a) + '(' + lin(1, -b) + ') = ' + coef(c) + '(' + lin(1, d) + ').', x, 'Bỏ ngoặc ở hai vế rồi chuyển vế.',
+          lin(a, -a * b) + ' = ' + lin(c, c * d) + ' ⇒ ' + term(a - c, 'x', true) + ' = ' + N(a * b + c * d) + ' ⇒ x = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/3' });
+      }
+    ],
+    3: [
+      function (R) {
+        let b, d; do { b = R.int(2, 6); d = R.int(2, 6); } while (b === d);
+        const a = nz(R, -9, 9), c = nz(R, -9, 9), e = R.int(-3, 3), L = lcm(b, d), m1 = L / b, m2 = L / d, x = red(F(L * e - m1 * a - m2 * c, m1 - m2));
+        return Q('Giải phương trình ' + fR(lin(1, a), b) + ' − ' + fR(lin(1, -c), d) + ' = ' + N(e) + '.', x, 'Quy đồng mẫu hai vế (mẫu chung ' + L + ') rồi khử mẫu.',
+          'Nhân hai vế với ' + L + ': ' + mulStr(m1, lin(1, a)) + ' − ' + (m2 === 1 ? '(' + lin(1, -c) + ')' : N(m2) + '(' + lin(1, -c) + ')') + ' = ' + N(L * e) + ' ⇒ ' + term(m1 - m2, 'x', true) + ' = ' + N(L * e - m1 * a - m2 * c) + ' ⇒ x = ' + frac(x) + '.',
+          { type: 'frac', placeholder: 'Ví dụ: −5/3' });
+      },
+      function (R) {
+        const c = nz(R, -5, 5), t = nz(R, -6, 6), a = R.int(-6, 6), b = c * t, m = a - t;
+        const ma = a === 0 ? 'mx' : '(m ' + (a < 0 ? '+ ' + (-a) : '− ' + a) + ')x';
+        return Q('Tìm m để phương trình ' + ma + (b < 0 ? ' − ' : ' + ') + N(Math.abs(b)) + ' = 0 có nghiệm x = ' + N(c) + '.', m, 'Thay x = ' + N(c) + ' vào phương trình rồi giải tìm m.',
+          'Thay x = ' + N(c) + ': ' + (a === 0 ? 'm' : '(m ' + (a < 0 ? '+ ' + (-a) : '− ' + a) + ')') + DOT + P(c) + (b < 0 ? ' − ' : ' + ') + N(Math.abs(b)) + ' = 0 ⇒ ' + (a === 0 ? 'm' : 'm ' + (a < 0 ? '+ ' + (-a) : '− ' + a)) + ' = ' + N(-t) + ' ⇒ m = ' + N(m) + '.');
+      }
+    ]
+  });
+
+  /* ----- 8.13 Giải bài toán bằng cách lập phương trình ----- */
+  skill8('bai-toan-pt', 'Giải bài toán bằng cách lập phương trình', [
+    'Bước 1. Lập phương trình: chọn ẩn số và đặt điều kiện thích hợp cho ẩn; biểu diễn các đại lượng chưa biết theo ẩn và các đại lượng đã biết; lập phương trình biểu thị mối quan hệ giữa các đại lượng.',
+    'Bước 2. Giải phương trình.',
+    'Bước 3. Kiểm tra xem nghiệm nào thỏa mãn điều kiện của ẩn rồi trả lời.'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(2, 9), x = R.int(-20, 40), b = R.int(-30, 30), c = a * x + b;
+        return Q('Tìm một số, biết rằng nếu nhân số đó với ' + a + ' rồi ' + (b < 0 ? 'trừ đi ' + N(-b) : 'cộng thêm ' + N(b)) + ' thì được ' + N(c) + '.', x, 'Gọi số cần tìm là x: ' + lin(a, b) + ' = ' + N(c) + '.',
+          lin(a, b) + ' = ' + N(c) + ' ⇒ ' + a + 'x = ' + N(c - b) + ' ⇒ x = ' + N(x) + '.');
+      },
+      function (R) {
+        const k = R.int(2, 5), con = R.int(6, 14), S = con * (k + 1);
+        return mc(R, 'x + ' + k + 'x = ' + S, ['x + ' + k + ' = ' + S, k + 'x − x = ' + S, 'x + (x + ' + k + ') = ' + S], 'Tuổi mẹ hiện nay gấp ' + k + ' lần tuổi con và tổng số tuổi của hai mẹ con là ' + S + '. Gọi tuổi con hiện nay là x. Phương trình nào mô tả bài toán?',
+          'Biểu diễn tuổi mẹ theo x.', 'Tuổi mẹ là ' + k + 'x, tổng hai tuổi: x + ' + k + 'x = ' + S + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const k = R.int(2, 6), small = R.int(5, 40), S = small * (k + 1), askBig = R.chance(0.5);
+        return Q('Hai số có tổng bằng ' + S + ', số lớn gấp ' + k + ' lần số bé. Tìm số ' + (askBig ? 'lớn' : 'bé') + '.', askBig ? k * small : small, 'Gọi số bé là x thì số lớn là ' + k + 'x.',
+          'x + ' + k + 'x = ' + S + ' ⇒ ' + (k + 1) + 'x = ' + S + ' ⇒ x = ' + small + '. Số bé là ' + small + ', số lớn là ' + k * small + '.');
+      },
+      function (R) {
+        const w = R.int(3, 30), d = R.int(1, 15), l = w + d, P2 = 2 * (l + w);
+        return Q('Một mảnh vườn hình chữ nhật có chu vi ' + P2 + ' m, chiều dài hơn chiều rộng ' + d + ' m. Tính diện tích mảnh vườn.', l * w, 'Gọi chiều rộng là x (m) thì chiều dài là x + ' + d + ' (m).',
+          '2(x + x + ' + d + ') = ' + P2 + ' ⇒ x = ' + w + '. Chiều dài ' + l + ' m, diện tích ' + l + DOT + w + ' = ' + l * w + ' (m²).', { unit: 'm²' });
+      }
+    ],
+    3: [
+      function (R) {
+        let v1, v2, s, tm; do { v1 = R.pick([40, 45, 50, 60]); v2 = R.pick([30, 36, 40, 45]); s = R.int(2, 12) * 10; tm = 60 * s * (v1 - v2) / (v1 * v2); } while (v2 >= v1 || !Number.isInteger(tm) || tm < 10 || tm > 120);
+        return Q('Một ô tô đi từ A đến B với vận tốc ' + v1 + ' km/h. Lúc về, ô tô đi với vận tốc ' + v2 + ' km/h nên thời gian về nhiều hơn thời gian đi ' + tm + ' phút. Tính quãng đường AB.', s,
+          'Gọi quãng đường AB là x (km): ' + fR('x', v2) + ' − ' + fR('x', v1) + ' = ' + fR(tm, 60) + ' (giờ).', fR('x', v2) + ' − ' + fR('x', v1) + ' = ' + frac(red(F(tm, 60))) + ' ⇒ x = ' + s + ' (km).', { unit: 'km' });
+      },
+      function (R) {
+        let v1, v2, t, s; do { v1 = R.pick([10, 12, 15, 16, 18]); v2 = R.pick([30, 36, 40, 45]); t = R.pick([0.5, 1, 1.5, 2]); s = t * v1 * v2 / (v2 - v1); } while (!Number.isInteger(s) || s > 150);
+        return Q('Lúc 7 giờ, một người đi xe đạp từ A đến B với vận tốc ' + v1 + ' km/h. Sau đó ' + N(t) + ' giờ, một người đi xe máy cũng từ A đến B với vận tốc ' + v2 + ' km/h, và hai người đến B cùng lúc. Tính quãng đường AB.', s,
+          'Gọi quãng đường AB là x (km): thời gian xe đạp đi nhiều hơn xe máy ' + N(t) + ' giờ.', fR('x', v1) + ' − ' + fR('x', v2) + ' = ' + N(t) + ' ⇒ x = ' + s + ' (km).', { unit: 'km' });
+      }
+    ]
+  });
+
+  /* ----- 8.14 Hàm số, mặt phẳng tọa độ, đồ thị ----- */
+  skill8('ham-so', 'Hàm số. Mặt phẳng tọa độ. Đồ thị của hàm số', [
+    'Nếu đại lượng y phụ thuộc vào đại lượng thay đổi x sao cho với mỗi giá trị của x ta luôn xác định được chỉ một giá trị tương ứng của y thì y là hàm số của x; viết y = f(x).',
+    'Mặt phẳng tọa độ Oxy gồm trục hoành Ox và trục tung Oy vuông góc tại gốc O. Mỗi điểm M được xác định bởi một cặp số (x<sub>0</sub>; y<sub>0</sub>) gọi là tọa độ của M, viết M(x<sub>0</sub>; y<sub>0</sub>).',
+    'Đồ thị của hàm số y = f(x) là tập hợp tất cả các điểm (x; f(x)) trên mặt phẳng tọa độ. Điểm M(x<sub>0</sub>; y<sub>0</sub>) thuộc đồ thị khi y<sub>0</sub> = f(x<sub>0</sub>).'
+  ], {
+    1: [
+      function (R) {
+        const sq = R.chance(0.4), a = nz(R, -5, 5), b = R.int(-9, 9), c = R.int(-4, 4), f = sq ? a * c * c + b : a * c + b, fx = sq ? quad(a, 0, b) : lin(a, b);
+        const ss = (a < 0 ? '−' : '') + (Math.abs(a) === 1 ? '' : N(Math.abs(a)) + DOT) + P(c) + (sq ? '<sup>2</sup>' : '') + (b ? (b < 0 ? ' − ' : ' + ') + N(Math.abs(b)) : '');
+        return Q('Cho hàm số y = f(x) = ' + fx + '. Tính f(' + N(c) + ').', f, 'Thay x = ' + N(c) + ' vào công thức.', 'f(' + N(c) + ') = ' + ss + ' = ' + N(f) + '.');
+      },
+      function (R) {
+        const x = nz(R, -9, 9), y = nz(R, -9, 9), qd = x > 0 ? (y > 0 ? 0 : 3) : (y > 0 ? 1 : 2);
+        return { type: 'choice', choices: ['Góc phần tư thứ I', 'Góc phần tư thứ II', 'Góc phần tư thứ III', 'Góc phần tư thứ IV'], answer: qd, html: 'Điểm M' + pairStr(x, y) + ' nằm ở góc phần tư nào của mặt phẳng tọa độ Oxy?',
+          hint: 'Xét dấu của hoành độ và tung độ.', explain: 'Hoành độ ' + (x > 0 ? 'dương' : 'âm') + ', tung độ ' + (y > 0 ? 'dương' : 'âm') + ' nên M nằm ở góc phần tư thứ ' + ['I', 'II', 'III', 'IV'][qd] + '.' };
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), p = R.int(-5, 5), yes = R.chance(0.5), y = a * p + b, q = y + (yes ? 0 : R.pick([-2, -1, 1, 2]));
+        return yesno(yes, 'Điểm M' + pairStr(p, q) + ' có thuộc đồ thị của hàm số y = ' + lin(a, b) + ' không?', 'Thay x = ' + N(p) + ' vào công thức rồi so sánh với tung độ của M.',
+          'Với x = ' + N(p) + ': y = ' + N(y) + (yes ? ', bằng tung độ của M nên M thuộc đồ thị.' : ' ≠ ' + N(q) + ' nên M không thuộc đồ thị.'));
+      },
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), c = R.int(-5, 5), y = a * c + b;
+        return Q('Tìm tọa độ của điểm thuộc đồ thị hàm số y = ' + lin(a, b) + ' có hoành độ bằng ' + N(c) + '. Viết dạng (x; y).', [c, y], 'Thay x = ' + N(c) + ' để tìm tung độ.', 'y = ' + N(y) + ', nên điểm cần tìm là ' + pairStr(c, y) + '.', { type: 'pair' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = nz(R, -9, 9), b = R.int(-9, 9), c = R.int(-12, 12), x = red(F(c - b, a));
+        return Q('Cho hàm số f(x) = ' + lin(a, b) + '. Tìm x để f(x) = ' + N(c) + '.', x, 'Giải phương trình ' + lin(a, b) + ' = ' + N(c) + '.', term(a, 'x', true) + ' = ' + N(c - b) + ' ⇒ x = ' + frac(x) + '.', { type: 'frac', placeholder: 'Ví dụ: −5/3' });
+      },
+      function (R) {
+        const p = nz(R, -6, 6), q = nz(R, -12, 12), a = red(F(q, p));
+        return Q('Đồ thị của hàm số y = ax đi qua điểm M' + pairStr(p, q) + '. Tìm a.', a, 'Thay tọa độ của M vào công thức y = ax.', N(q) + ' = a' + DOT + P(p) + ' ⇒ a = ' + fR(N(q), P(p)) + ' = ' + frac(a) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/2' });
+      }
+    ]
+  });
+
+  /* ----- 8.15 Hàm số bậc nhất y = ax + b ----- */
+  skill8('ham-so-bac-nhat', 'Hàm số bậc nhất y = ax + b và đồ thị', [
+    'Hàm số bậc nhất là hàm số cho bởi công thức y = ax + b, trong đó a, b là các số cho trước và a ≠ 0.',
+    'Đồ thị của hàm số y = ax + b (a ≠ 0) là một đường thẳng, cắt trục tung tại điểm (0; b) và cắt trục hoành tại điểm (' + fR('−b', 'a') + '; 0).',
+    'Muốn vẽ đồ thị, xác định hai điểm phân biệt thuộc đồ thị (thường là giao điểm với hai trục tọa độ) rồi vẽ đường thẳng đi qua hai điểm đó.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9), right = 'y = ' + (R.chance(0.5) ? lin(a, b) : N(b) + term(a, 'x', false));
+        return mc(R, right, ['y = ' + quad(1, 0, b), 'y = ' + fR(N(Math.abs(a)), 'x') + term(b, '', false), 'y = 0x' + term(b, '', false)], 'Hàm số nào sau đây là hàm số bậc nhất?', 'Hàm số bậc nhất có dạng y = ax + b với a ≠ 0.',
+          right + ' có dạng y = ax + b với a = ' + N(a) + ' ≠ 0.');
+      },
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9), askA = R.chance(0.5), f = R.chance(0.5) ? N(b) + term(a, 'x', false) : lin(a, b);
+        return Q('Hàm số bậc nhất y = ' + f + ' có hệ số ' + (askA ? 'a' : 'b') + ' bằng', askA ? a : b, 'Viết hàm số về dạng y = ax + b.', 'y = ' + lin(a, b) + ' nên a = ' + N(a) + ', b = ' + N(b) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9);
+        return Q('Đồ thị của hàm số y = ' + lin(a, b) + ' cắt trục tung tại điểm nào? Viết dạng (x; y).', [0, b], 'Điểm trên trục tung có hoành độ bằng 0.', 'x = 0 thì y = ' + N(b) + ', nên giao điểm với trục tung là ' + pairStr(0, b) + '.', { type: 'pair' });
+      },
+      function (R) {
+        let a, x0; if (R.chance(0.3)) { a = 2 * nz(R, -3, 3); x0 = (2 * R.int(-4, 3) + 1) / 2; } else { a = nz(R, -6, 6); x0 = nz(R, -6, 6); }
+        const b = -a * x0;
+        return Q('Đồ thị của hàm số y = ' + lin(a, b) + ' cắt trục hoành tại điểm nào? Viết dạng (x; y).', [x0, 0], 'Điểm trên trục hoành có tung độ bằng 0: giải ' + lin(a, b) + ' = 0.', lin(a, b) + ' = 0 ⇒ x = ' + N(x0) + ', nên giao điểm với trục hoành là ' + pairStr(x0, 0) + '.', { type: 'pair' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = nz(R, -6, 6), p = R.int(-5, 5), q = R.int(-12, 12), b = q - a * p;
+        return Q('Xác định b, biết đồ thị của hàm số y = ' + term(a, 'x', true) + ' + b đi qua điểm M' + pairStr(p, q) + '.', b, 'Thay tọa độ của M vào công thức.', N(q) + ' = ' + N(a) + DOT + P(p) + ' + b ⇒ b = ' + N(b) + '.');
+      },
+      function (R) {
+        let x1, x2; do { x1 = R.int(-5, 5); x2 = R.int(-5, 5); } while (x1 === x2);
+        const y1 = R.int(-9, 9); let y2; do { y2 = R.int(-9, 9); } while (y2 === y1);
+        const a = red(F(y2 - y1, x2 - x1));
+        return Q('Đồ thị của hàm số y = ax + b đi qua hai điểm A' + pairStr(x1, y1) + ' và B' + pairStr(x2, y2) + '. Tìm a.', a, 'Thay tọa độ của A và B rồi trừ từng vế hai đẳng thức.',
+          N(y2) + ' − ' + P(y1) + ' = a(' + N(x2) + ' − ' + P(x1) + ') ⇒ a = ' + fR(N(y2 - y1), N(x2 - x1)) + (a.n === y2 - y1 && a.d === x2 - x1 ? '' : ' = ' + frac(a)) + '.', { type: 'frac', placeholder: 'Ví dụ: −3/2' });
+      }
+    ]
+  });
+
+  /* ----- 8.16 Hệ số góc của đường thẳng ----- */
+  skill8('he-so-goc', 'Hệ số góc của đường thẳng. Hai đường thẳng song song, cắt nhau', [
+    'Với đường thẳng y = ax + b (a ≠ 0), a gọi là hệ số góc. a ' + GT + ' 0 thì góc tạo bởi đường thẳng và trục Ox là góc nhọn; a ' + LT + ' 0 thì là góc tù.',
+    'Hai đường thẳng y = ax + b và y = a′x + b′ (a, a′ ≠ 0): song song khi a = a′ và b ≠ b′; trùng nhau khi a = a′ và b = b′; cắt nhau khi a ≠ a′.',
+    'Tìm giao điểm của hai đường thẳng cắt nhau: giải phương trình ax + b = a′x + b′ để tìm hoành độ, rồi thay vào một trong hai công thức để tìm tung độ.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9), f = R.chance(0.5) ? N(b) + term(a, 'x', false) : lin(a, b);
+        return Q('Hệ số góc của đường thẳng y = ' + f + ' là', a, 'Hệ số góc là hệ số của x.', 'y = ' + lin(a, b) + ' có hệ số góc a = ' + N(a) + '.');
+      },
+      function (R) {
+        const a = nz(R, -6, 6), b = R.int(-9, 9); let c, a2; do { c = R.int(-9, 9); } while (c === b); do { a2 = nz(R, -6, 6); } while (a2 === a || a2 === -a);
+        return mc(R, 'y = ' + lin(a, c), ['y = ' + lin(-a, b), 'y = ' + lin(a2, b), 'y = ' + lin(a, b)], 'Đường thẳng nào song song với đường thẳng y = ' + lin(a, b) + '?', 'Hai đường thẳng song song có cùng hệ số góc và khác tung độ gốc.',
+          'y = ' + lin(a, c) + ' có cùng hệ số góc ' + N(a) + ' và tung độ gốc ' + N(c) + ' ≠ ' + N(b) + '. (Đường thẳng y = ' + lin(a, b) + ' trùng chứ không song song.)');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -6, 6), b = R.int(-9, 9), k = nz(R, -5, 5); let c; do { c = R.int(-9, 9); } while (c === b);
+        return Q('Tìm m để đường thẳng y = (m ' + (k < 0 ? '− ' + (-k) : '+ ' + k) + ')x' + term(c, '', false) + ' song song với đường thẳng y = ' + lin(a, b) + '.', a - k, 'Hai đường thẳng song song khi hệ số góc bằng nhau và tung độ gốc khác nhau.',
+          'Tung độ gốc ' + N(c) + ' ≠ ' + N(b) + '. Cần m ' + (k < 0 ? '− ' + (-k) : '+ ' + k) + ' = ' + N(a) + ' ⇒ m = ' + N(a - k) + '.');
+      },
+      function (R) {
+        const t = R.int(0, 2), a = nz(R, -6, 6), b = nz(R, -9, 9);
+        let a2 = a, b2 = b;
+        if (t === 0) { do { a2 = nz(R, -6, 6); } while (a2 === a); b2 = R.int(-9, 9); } else if (t === 1) { do { b2 = R.int(-9, 9); } while (b2 === b); }
+        const l2 = t === 2 ? N(b) + term(a, 'x', false) : lin(a2, b2);
+        return { type: 'choice', fixed: true, choices: ['Cắt nhau', 'Song song', 'Trùng nhau'], answer: t, html: 'Hai đường thẳng y = ' + lin(a, b) + ' và y = ' + l2 + ' có vị trí tương đối như thế nào?',
+          hint: 'So sánh hai hệ số góc, rồi so sánh hai tung độ gốc.', explain: ['Hai hệ số góc khác nhau (' + N(a) + ' ≠ ' + N(a2) + ') nên hai đường thẳng cắt nhau.', 'Cùng hệ số góc ' + N(a) + ', tung độ gốc khác nhau (' + N(b) + ' ≠ ' + N(b2) + ') nên hai đường thẳng song song.', 'Cùng hệ số góc ' + N(a) + ' và cùng tung độ gốc ' + N(b) + ' nên hai đường thẳng trùng nhau.'][t] };
+      }
+    ],
+    3: [
+      function (R) {
+        let a1, a2; do { a1 = nz(R, -5, 5); a2 = nz(R, -5, 5); } while (a1 === a2);
+        const x0 = R.int(-5, 5), y0 = R.int(-8, 8), b1 = y0 - a1 * x0, b2 = y0 - a2 * x0;
+        return Q('Tìm tọa độ giao điểm của hai đường thẳng y = ' + lin(a1, b1) + ' và y = ' + lin(a2, b2) + '. Viết dạng (x; y).', [x0, y0], 'Hoành độ giao điểm là nghiệm của phương trình ' + lin(a1, b1) + ' = ' + lin(a2, b2) + '.',
+          lin(a1, b1) + ' = ' + lin(a2, b2) + ' ⇒ ' + term(a1 - a2, 'x', true) + ' = ' + N(b2 - b1) + ' ⇒ x = ' + N(x0) + '; y = ' + N(y0) + '. Giao điểm là ' + pairStr(x0, y0) + '.', { type: 'pair' });
+      },
+      function (R) {
+        const k = nz(R, -5, 5), c = R.int(-9, 9), p = R.int(-5, 5); let q, b; do { q = R.int(-9, 9); b = q - k * p; } while (b === c);
+        return Q('Đường thẳng y = ax + b song song với đường thẳng y = ' + lin(k, c) + ' và đi qua điểm M' + pairStr(p, q) + '. Tìm b.', b, 'Song song nên a = ' + N(k) + '; thay tọa độ của M để tìm b.',
+          'a = ' + N(k) + '; ' + N(q) + ' = ' + N(k) + DOT + P(p) + ' + b ⇒ b = ' + N(b) + ' (khác ' + N(c) + ', thỏa mãn).');
+      }
+    ]
+  });
+
   const CUR = {
     kntt: { grade: 6, name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
       [1, 'Chương I. Tập hợp các số tự nhiên', [['Bài 1. Tập hợp', 'tap-hop'], ['Bài 2. Cách ghi số tự nhiên', 'so-tu-nhien'], ['Bài 3. Thứ tự trong tập hợp các số tự nhiên', 'so-tu-nhien'], ['Bài 4. Phép cộng và phép trừ số tự nhiên', 'tinh-N'], ['Bài 5. Phép nhân và phép chia số tự nhiên', 'tinh-N'], ['Bài 6. Lũy thừa với số mũ tự nhiên', 'luy-thua'], ['Bài 7. Thứ tự thực hiện các phép tính', 'thu-tu-phep-tinh']]],
@@ -3066,13 +5036,49 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       [2, 'Chương 6. Hàm số y = ax² (a ≠ 0) và phương trình bậc hai một ẩn', [['Bài 1. Hàm số và đồ thị của hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
     ] },
     cd9: { grade: 9, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
-      [1, 'Chương 1. Phương trình và hệ phương trình bậc nhất', [['Bài 1. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 2. Phương trình bậc nhất hai ẩn. Hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt bai-toan-he-pt']]],
-      [1, 'Chương 2. Bất đẳng thức. Bất phương trình bậc nhất một ẩn', [['Bài 1. Bất đẳng thức', 'bat-dang-thuc'], ['Bài 2. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
-      [1, 'Chương 3. Căn thức', [['Bài 1. Căn bậc hai và căn bậc ba của số thực', 'can-bac-hai can-bac-ba'], ['Bài 2. Một số phép tính về căn bậc hai của số thực', 'khai-phuong'], ['Bài 3. Căn thức bậc hai và căn thức bậc ba của biểu thức đại số', 'can-bac-hai can-bac-ba'], ['Bài 4. Một số phép biến đổi căn thức bậc hai của biểu thức đại số', 'bien-doi-can']]],
-      [2, 'Chương 7. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 1. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
+      [1, 'Chương I. Phương trình và hệ phương trình bậc nhất', [['Bài 1. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 2. Phương trình bậc nhất hai ẩn. Hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt bai-toan-he-pt']]],
+      [1, 'Chương II. Bất đẳng thức. Bất phương trình bậc nhất một ẩn', [['Bài 1. Bất đẳng thức', 'bat-dang-thuc'], ['Bài 2. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
+      [1, 'Chương III. Căn thức', [['Bài 1. Căn bậc hai và căn bậc ba của số thực', 'can-bac-hai can-bac-ba'], ['Bài 2. Một số phép tính về căn bậc hai của số thực', 'khai-phuong'], ['Bài 3. Căn thức bậc hai và căn thức bậc ba của biểu thức đại số', 'can-bac-hai can-bac-ba'], ['Bài 4. Một số phép biến đổi căn thức bậc hai của biểu thức đại số', 'bien-doi-can']]],
+      [2, 'Chương VII. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 1. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
+    ] },
+    /* Lớp 7: phần Số và Đại số */
+    kntt7: { grade: 7, part: 'Số và Đại số', name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+      [1, 'Chương I. Số hữu tỉ', [['Bài 1. Tập hợp các số hữu tỉ', 'so-huu-ti'], ['Bài 2. Cộng, trừ, nhân, chia số hữu tỉ', 'tinh-Q'], ['Bài 3. Lũy thừa với số mũ tự nhiên của một số hữu tỉ', 'luy-thua-Q'], ['Bài 4. Thứ tự thực hiện các phép tính. Quy tắc chuyển vế', 'chuyen-ve']]],
+      [1, 'Chương II. Số thực', [['Bài 5. Làm quen với số thập phân vô hạn tuần hoàn', 'tp-vo-han lam-tron-7'], ['Bài 6. Số vô tỉ. Căn bậc hai số học', 'can-sh'], ['Bài 7. Tập hợp các số thực', 'so-thuc']]],
+      [2, 'Chương VI. Tỉ lệ thức và đại lượng tỉ lệ', [['Bài 20. Tỉ lệ thức', 'ti-le-thuc'], ['Bài 21. Tính chất của dãy tỉ số bằng nhau', 'day-ti-so'], ['Bài 22. Đại lượng tỉ lệ thuận', 'ti-le-thuan'], ['Bài 23. Đại lượng tỉ lệ nghịch', 'ti-le-nghich']]],
+      [2, 'Chương VII. Biểu thức đại số và đa thức một biến', [['Bài 24. Biểu thức đại số', 'bieu-thuc-7'], ['Bài 25. Đa thức một biến', 'da-thuc-7'], ['Bài 26. Phép cộng và phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 27. Phép nhân đa thức một biến', 'nhan-dt7'], ['Bài 28. Phép chia đa thức một biến', 'chia-dt7']]]
+    ] },
+    ctst7: { grade: 7, part: 'Số và Đại số', name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+      [1, 'Chương 1. Số hữu tỉ', [['Bài 1. Tập hợp các số hữu tỉ', 'so-huu-ti'], ['Bài 2. Các phép tính với số hữu tỉ', 'tinh-Q'], ['Bài 3. Lũy thừa của một số hữu tỉ', 'luy-thua-Q'], ['Bài 4. Quy tắc dấu ngoặc và quy tắc chuyển vế', 'chuyen-ve']]],
+      [1, 'Chương 2. Số thực', [['Bài 1. Số vô tỉ. Căn bậc hai số học', 'tp-vo-han can-sh'], ['Bài 2. Số thực. Giá trị tuyệt đối của một số thực', 'so-thuc'], ['Bài 3. Làm tròn số và ước lượng kết quả', 'lam-tron-7']]],
+      [2, 'Chương 6. Các đại lượng tỉ lệ', [['Bài 1. Tỉ lệ thức – Dãy tỉ số bằng nhau', 'ti-le-thuc day-ti-so'], ['Bài 2. Đại lượng tỉ lệ thuận', 'ti-le-thuan'], ['Bài 3. Đại lượng tỉ lệ nghịch', 'ti-le-nghich']]],
+      [2, 'Chương 7. Biểu thức đại số', [['Bài 1. Biểu thức số, biểu thức đại số', 'bieu-thuc-7'], ['Bài 2. Đa thức một biến', 'da-thuc-7'], ['Bài 3. Phép cộng và phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 4. Phép nhân và phép chia đa thức một biến', 'nhan-dt7 chia-dt7']]]
+    ] },
+    cd7: { grade: 7, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+      [1, 'Chương I. Số hữu tỉ', [['Bài 1. Tập hợp ℚ các số hữu tỉ', 'so-huu-ti'], ['Bài 2. Cộng, trừ, nhân, chia số hữu tỉ', 'tinh-Q'], ['Bài 3. Phép tính lũy thừa với số mũ tự nhiên của một số hữu tỉ', 'luy-thua-Q'], ['Bài 4. Thứ tự thực hiện các phép tính. Quy tắc dấu ngoặc', 'chuyen-ve'], ['Bài 5. Biểu diễn thập phân của một số hữu tỉ', 'tp-vo-han']]],
+      [1, 'Chương II. Số thực', [['Bài 1. Số vô tỉ. Căn bậc hai số học', 'can-sh'], ['Bài 2. Tập hợp ℝ các số thực', 'so-thuc'], ['Bài 3. Giá trị tuyệt đối của một số thực', 'so-thuc'], ['Bài 4. Làm tròn và ước lượng', 'lam-tron-7'], ['Bài 5. Tỉ lệ thức', 'ti-le-thuc'], ['Bài 6. Dãy tỉ số bằng nhau', 'day-ti-so'], ['Bài 7. Đại lượng tỉ lệ thuận', 'ti-le-thuan'], ['Bài 8. Đại lượng tỉ lệ nghịch', 'ti-le-nghich']]],
+      [2, 'Chương VI. Biểu thức đại số', [['Bài 1. Biểu thức số. Biểu thức đại số', 'bieu-thuc-7'], ['Bài 2. Đa thức một biến. Nghiệm của đa thức một biến', 'da-thuc-7'], ['Bài 3. Phép cộng, phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 4. Phép nhân đa thức một biến', 'nhan-dt7'], ['Bài 5. Phép chia đa thức một biến', 'chia-dt7']]]
+    ] },
+    /* Lớp 8: phần Số và Đại số */
+    kntt8: { grade: 8, part: 'Số và Đại số', name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+      [1, 'Chương I. Đa thức', [['Bài 1. Đơn thức', 'don-thuc'], ['Bài 2. Đa thức', 'da-thuc-8'], ['Bài 3. Phép cộng và phép trừ đa thức', 'cong-tru-8'], ['Bài 4. Phép nhân đa thức', 'nhan-8'], ['Bài 5. Phép chia đa thức cho đơn thức', 'chia-8']]],
+      [1, 'Chương II. Hằng đẳng thức đáng nhớ và ứng dụng', [['Bài 6. Hiệu hai bình phương. Bình phương của một tổng hay một hiệu', 'hdt-bp'], ['Bài 7. Lập phương của một tổng. Lập phương của một hiệu', 'hdt-lp'], ['Bài 8. Tổng và hiệu hai lập phương', 'hdt-lp'], ['Bài 9. Phân tích đa thức thành nhân tử', 'phan-tich']]],
+      [2, 'Chương VI. Phân thức đại số', [['Bài 21. Phân thức đại số', 'phan-thuc'], ['Bài 22. Tính chất cơ bản của phân thức đại số', 'phan-thuc'], ['Bài 23. Phép cộng và phép trừ phân thức đại số', 'cong-tru-pt'], ['Bài 24. Phép nhân và phép chia phân thức đại số', 'nhan-chia-pt']]],
+      [2, 'Chương VII. Phương trình bậc nhất và hàm số bậc nhất', [['Bài 25. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 26. Giải bài toán bằng cách lập phương trình', 'bai-toan-pt'], ['Bài 27. Khái niệm hàm số và đồ thị của hàm số', 'ham-so'], ['Bài 28. Hàm số bậc nhất và đồ thị của hàm số bậc nhất', 'ham-so-bac-nhat'], ['Bài 29. Hệ số góc của đường thẳng', 'he-so-goc']]]
+    ] },
+    ctst8: { grade: 8, part: 'Số và Đại số', name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+      [1, 'Chương 1. Biểu thức đại số', [['Bài 1. Đơn thức và đa thức nhiều biến', 'don-thuc da-thuc-8'], ['Bài 2. Các phép toán với đa thức nhiều biến', 'cong-tru-8 nhan-8 chia-8'], ['Bài 3. Hằng đẳng thức đáng nhớ', 'hdt-bp hdt-lp'], ['Bài 4. Phân tích đa thức thành nhân tử', 'phan-tich'], ['Bài 5. Phân thức đại số', 'phan-thuc'], ['Bài 6. Cộng, trừ phân thức', 'cong-tru-pt'], ['Bài 7. Nhân, chia phân thức', 'nhan-chia-pt']]],
+      [2, 'Chương 5. Hàm số và đồ thị', [['Bài 1. Khái niệm hàm số', 'ham-so'], ['Bài 2. Tọa độ của một điểm và đồ thị của hàm số', 'ham-so'], ['Bài 3. Hàm số bậc nhất y = ax + b (a ≠ 0)', 'ham-so-bac-nhat'], ['Bài 4. Hệ số góc của đường thẳng', 'he-so-goc']]],
+      [2, 'Chương 6. Phương trình', [['Bài 1. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 2. Giải bài toán bằng cách lập phương trình bậc nhất một ẩn', 'bai-toan-pt']]]
+    ] },
+    cd8: { grade: 8, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+      [1, 'Chương I. Đa thức nhiều biến', [['Bài 1. Đơn thức nhiều biến. Đa thức nhiều biến', 'don-thuc da-thuc-8'], ['Bài 2. Các phép tính với đa thức nhiều biến', 'cong-tru-8 nhan-8 chia-8'], ['Bài 3. Hằng đẳng thức đáng nhớ', 'hdt-bp hdt-lp'], ['Bài 4. Vận dụng hằng đẳng thức vào phân tích đa thức thành nhân tử', 'phan-tich']]],
+      [1, 'Chương II. Phân thức đại số', [['Bài 1. Phân thức đại số', 'phan-thuc'], ['Bài 2. Phép cộng, phép trừ phân thức đại số', 'cong-tru-pt'], ['Bài 3. Phép nhân, phép chia phân thức đại số', 'nhan-chia-pt']]],
+      [1, 'Chương III. Hàm số và đồ thị', [['Bài 1. Hàm số', 'ham-so'], ['Bài 2. Mặt phẳng tọa độ. Đồ thị của hàm số', 'ham-so'], ['Bài 3. Hàm số bậc nhất y = ax + b (a ≠ 0)', 'ham-so-bac-nhat'], ['Bài 4. Đồ thị của hàm số bậc nhất y = ax + b (a ≠ 0)', 'ham-so-bac-nhat he-so-goc']]],
+      [2, 'Chương VII. Phương trình bậc nhất một ẩn', [['Bài 1. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 2. Ứng dụng của phương trình bậc nhất một ẩn', 'bai-toan-pt']]]
     ] }
   };
-  const GRADES = [6, 9];
+  const GRADES = [6, 7, 8, 9];
   const seriesOf = function (g) { return Object.keys(CUR).filter(function (k) { return CUR[k].grade === g; }); };
 
   const LCACHE = {};
@@ -3192,6 +5198,11 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     empty: 'Con chưa nhập câu trả lời.',
     invalid: 'Chưa đọc được câu trả lời. Hãy viết số như 12; −5; 2,5, phân số như 3/4, hoặc cặp số như (2; −3).',
     swap: 'Đúng các giá trị nhưng viết nhầm thứ tự: cặp số ghi là (x; y).',
+    'invalid-expr': 'Chưa đọc được biểu thức. Viết lũy thừa như x^2 (hoặc x2), phép nhân viết liền như 3xy hoặc dùng dấu *, phân thức viết (tử)/(mẫu) như (x + 1)/(x − 2).',
+    'not-collected': 'Đúng giá trị nhưng chưa thu gọn: hãy bỏ dấu ngoặc và cộng các hạng tử đồng dạng.',
+    'not-factored': 'Đúng giá trị nhưng chưa phân tích hết thành nhân tử.',
+    'one-frac': 'Đúng giá trị nhưng cần viết kết quả thành một phân thức dạng (tử)/(mẫu).',
+    'not-sorted': 'Đúng giá trị nhưng chưa sắp xếp theo lũy thừa giảm dần của biến.',
     sign: 'Gần đúng rồi, nhưng kết quả bị nhầm dấu.',
     'not-simplest': 'Đúng giá trị nhưng chưa rút gọn về dạng tối giản.',
     form: 'Đúng giá trị nhưng chưa viết đúng dạng đề yêu cầu.',
@@ -3249,6 +5260,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       if (eq(v[0], q.answer[1]) && eq(v[1], q.answer[0])) return { ok: false, code: 'swap' };
       return { ok: false, code: 'wrong' };
     }
+    if (q.type === 'expr') return gradeExpr(q, input);
     if (q.type === 'text') {
       const a = norm(input).toUpperCase().replace(/\s/g, '');
       return a === q.answer ? { ok: true, code: 'ok' } : { ok: false, code: 'wrong' };
@@ -3269,6 +5281,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       case 'set': return setStr(q.answer.slice().sort(function (a, b) { return a - b; }));
       case 'text': return esc(q.answer);
       case 'pair': return '(x; y) = (' + N(q.answer[0]) + '; ' + N(q.answer[1]) + ')';
+      case 'expr': return q.answerHtml;
       case 'mixed': return q.answerText;
       case 'choice': return q.choices[q.answer];
     }
@@ -3281,6 +5294,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       case 'set': return q.answer.map(function (x) { return String(fix(x)).replace('.', ','); }).join('; ');
       case 'text': return q.answer;
       case 'pair': return q.answer.map(function (x) { return String(fix(x)).replace('.', ','); }).join('; ');
+      case 'expr': return q.answer;
       case 'mixed': { const w = Math.floor(q.value.n / q.value.d); return w + ' ' + (q.value.n - w * q.value.d) + '/' + q.value.d; }
       case 'choice': return q.answer;
     }
@@ -3391,7 +5405,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     lessons: lessons, lessonById: lessonById, skillsOf: skillsOf, examDefault: examDefault, neighbours: neighbours,
     parseNumber: parseNumber, parseFrac: parseFrac, parseSet: parseSet, parsePair: parsePair, grade: grade, answerText: answerText, answerInput: answerInput,
     makeQuestion: makeQuestion, buildSet: buildSet, planLesson: planLesson, planDaily: planDaily, planExam: planExam, orderExam: orderExam, planImprove: planImprove, planSkill: planSkill,
-    stats: stats, streak: streak
+    stats: stats, streak: streak, previewExpr: previewExpr, exprValue: exprValue, ptx: ptx
   };
   root.VoToan = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -3417,13 +5431,13 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   const MODE_IC = { daily: 'pencil', lesson: 'paper', mid: 'clock', final: 'flag', improve: 'star', skill: 'target', redo: 'pencil' };
   const MODE_TONE = { daily: 'lav', lesson: 'pink', mid: 'yel', final: 'blue', improve: 'lav', skill: 'pink', redo: 'yel' };
   const TIER = { vung: 'Vững', canon: 'Cần ôn', yeu: 'Chưa vững', it: 'Ít dữ liệu' };
-  const ERR = { sign: 'Nhầm dấu', 'not-simplest': 'Chưa rút gọn phân số', form: 'Viết chưa đúng dạng đề yêu cầu', missing: 'Liệt kê thiếu phần tử', extra: 'Liệt kê thừa phần tử', invalid: 'Viết đáp án chưa đúng cách', empty: 'Bỏ trống câu hỏi', swap: 'Viết nhầm thứ tự x, y' };
-  const PH = { num: 'Ví dụ: −12 hoặc 2,5', frac: 'Ví dụ: −3/4', set: 'Ví dụ: 1; 2; 3', text: 'Ví dụ: XIV', mixed: 'Ví dụ: 2 1/3', pair: 'Ví dụ: (2; −3)' };
+  const ERR = { sign: 'Nhầm dấu', 'not-simplest': 'Chưa rút gọn phân số', form: 'Viết chưa đúng dạng đề yêu cầu', missing: 'Liệt kê thiếu phần tử', extra: 'Liệt kê thừa phần tử', invalid: 'Viết đáp án chưa đúng cách', empty: 'Bỏ trống câu hỏi', swap: 'Viết nhầm thứ tự x, y', 'not-collected': 'Chưa thu gọn đa thức', 'not-factored': 'Chưa phân tích hết thành nhân tử', 'one-frac': 'Chưa viết thành một phân thức', 'not-sorted': 'Chưa sắp xếp đa thức' };
+  const PH = { num: 'Ví dụ: −12 hoặc 2,5', frac: 'Ví dụ: −3/4', set: 'Ví dụ: 1; 2; 3', text: 'Ví dụ: XIV', mixed: 'Ví dụ: 2 1/3', pair: 'Ví dụ: (2; −3)', expr: 'Ví dụ: 3x^2 − 2x + 1' };
   const PRAISE = ['Chính xác!', 'Giỏi lắm!', 'Đúng rồi!', 'Tuyệt vời!'];
   const SUBJ = [['toan', 'Toán', 'pi', 'lav', true], ['van', 'Ngữ văn', 'pencil', 'pink'], ['anh', 'Tiếng Anh', 'lang', 'blue'], ['khtn', 'Khoa học tự nhiên', 'flask', 'green'],
     ['lsdl', 'Lịch sử và Địa lí', 'globe', 'yel'], ['tin', 'Tin học', 'laptop', 'blue'], ['cn', 'Công nghệ', 'gear', 'yel'], ['gdcd', 'Giáo dục công dân', 'heart', 'pink']];
   const SERIES = { kntt: { pub: 'NXB Giáo dục Việt Nam', color: '#ef6f8c' }, ctst: { pub: 'NXB Giáo dục Việt Nam', color: '#ee9d22' }, cd: { pub: 'NXB Đại học Sư phạm', color: '#3e8fdc' } };
-  SERIES.kntt9 = SERIES.kntt; SERIES.ctst9 = SERIES.ctst; SERIES.cd9 = SERIES.cd;
+  [7, 8, 9].forEach(function (g) { SERIES['kntt' + g] = SERIES.kntt; SERIES['ctst' + g] = SERIES.ctst; SERIES['cd' + g] = SERIES.cd; });
   const STRANDS6 = [
     ['Số tự nhiên', ['tap-hop', 'so-tu-nhien', 'tinh-N', 'luy-thua', 'thu-tu-phep-tinh', 'chia-het', 'uoc-boi', 'so-nguyen-to', 'ucln', 'bcnn']],
     ['Số nguyên', ['so-nguyen', 'cong-tru-Z', 'dau-ngoac', 'nhan-chia-Z']],
@@ -3437,7 +5451,19 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     ['Căn thức', ['can-bac-hai', 'khai-phuong', 'bien-doi-can', 'can-bac-ba']],
     ['Phương trình bậc hai', ['ham-so-ax2', 'pt-bac-hai', 'viete', 'bai-toan-pt-bac-hai']]
   ];
-  const strands = function () { return data && data.grade === 9 ? STRANDS9 : STRANDS6; };
+  const STRANDS7 = [
+    ['Số hữu tỉ', ['so-huu-ti', 'tinh-Q', 'luy-thua-Q', 'chuyen-ve']],
+    ['Số thực', ['tp-vo-han', 'lam-tron-7', 'can-sh', 'so-thuc']],
+    ['Đại lượng tỉ lệ', ['ti-le-thuc', 'day-ti-so', 'ti-le-thuan', 'ti-le-nghich']],
+    ['Biểu thức đại số', ['bieu-thuc-7', 'da-thuc-7', 'cong-tru-dt7', 'nhan-dt7', 'chia-dt7']]
+  ];
+  const STRANDS8 = [
+    ['Đa thức', ['don-thuc', 'da-thuc-8', 'cong-tru-8', 'nhan-8', 'chia-8']],
+    ['Hằng đẳng thức', ['hdt-bp', 'hdt-lp', 'phan-tich']],
+    ['Phân thức đại số', ['phan-thuc', 'cong-tru-pt', 'nhan-chia-pt']],
+    ['Phương trình, hàm số', ['pt-bac-nhat', 'bai-toan-pt', 'ham-so', 'ham-so-bac-nhat', 'he-so-goc']]
+  ];
+  const strands = function () { return ({ 7: STRANDS7, 8: STRANDS8, 9: STRANDS9 })[data && data.grade] || STRANDS6; };
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const DAYNAME = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -3784,7 +5810,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       field('Nickname', '<input type="text" name="nick" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Ví dụ: Bin">') +
       '<p class="note">Nickname dùng để đăng nhập và để chào bé, từ 2 đến 20 ký tự.</p>' +
       '<div class="grid2">' + field('Mật khẩu (ít nhất 4 ký tự)', pwInput('pw')) + field('Nhập lại mật khẩu', pwInput('pw2')) + '</div>' +
-      '<fieldset><legend>Lớp</legend><div class="grades">' + grades.join('') + '</div><p class="note">Hiện có Lớp 6 và Lớp 9 (Toán lớp 9: phần Số và Đại số). Các lớp khác sắp có.</p></fieldset>' +
+      '<fieldset><legend>Lớp</legend><div class="grades">' + grades.join('') + '</div><p class="note">Hiện có Lớp 6, 7, 8 và 9 (Toán lớp 7, 8, 9: phần Số và Đại số). Các lớp khác sắp có.</p></fieldset>' +
       field('Email phụ huynh', '<input type="email" name="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="phuhuynh@email.com">') +
       '<p class="note">Dùng để xác minh khi bé quên mật khẩu và để phụ huynh nhận báo cáo, gửi từ Góc phụ huynh. Website không tự gửi email.</p>' +
       '<p class="err" role="alert"></p><button class="btn wide" type="submit">Đăng ký</button></form>' +
@@ -3798,7 +5824,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (store.accounts[k]) return formErr(f, 'Nickname này đã có trên máy. Con chọn nickname khác, hoặc quay lại Đăng nhập.');
     if (pw.length < 4) return formErr(f, 'Mật khẩu cần ít nhất 4 ký tự.');
     if (pw !== pw2) return formErr(f, 'Hai lần nhập mật khẩu chưa khớp.');
-    if (E.GRADES.indexOf(grade) < 0) return formErr(f, 'Hiện mới có Lớp 6 và Lớp 9.');
+    if (E.GRADES.indexOf(grade) < 0) return formErr(f, 'Hiện mới có Lớp 6, 7, 8 và 9.');
     if (!EMAIL.test(email)) return formErr(f, 'Email phụ huynh chưa đúng dạng, ví dụ: ten@email.com.');
     const acc = { v: 1, key: k, salt: newSalt(), child: { name: nick, avatar: 'meo' }, email: email, grade: grade, series: null, lessonId: null, page: '',
       settings: defSettings(), attempts: [], created: new Date().toISOString(), lastBackup: null, alerts: [], focus: { day: '', n: 0 }, seenAt: null, outbox: [], notify: { done: true, focus: true } };
@@ -3839,7 +5865,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const h = new Date().getHours();
     return { text: h < 5 ? 'Chào buổi tối' : h < 11 ? 'Chào buổi sáng' : h < 13 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối', night: h >= 18 || h < 5 };
   }
-  function mathSub() { const cur = curLesson(); return (data.grade === 9 ? 'Số và Đại số · ' : '') + (!data.series ? 'Chọn bộ sách để bắt đầu' : !cur ? 'Chọn bài đang học' : cur.title); }
+  function mathSub() { const cur = curLesson(); return (data.grade > 6 ? 'Số và Đại số · ' : '') + (!data.series ? 'Chọn bộ sách để bắt đầu' : !cur ? 'Chọn bài đang học' : cur.title); }
   function vHome() {
     const g = greeting(), A = data.attempts, nToday = sum(A.filter(function (a) { return new Date(a.at).toDateString() === today(); }).map(function (a) { return a.total; })), done = doneToday('daily');
     const hero = '<section class="hero"><div class="hart">' + heroArt(data.child.avatar) + '</div><div class="htxt"><p class="eyebrow">Lớp ' + data.grade + '</p><h2>' + g.text + ', ' + esc(data.child.name) + '! ' + icon(g.night ? 'moon' : 'sun', 'sunic') + '</h2>' +
@@ -3857,7 +5883,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     return hero + subjects + tiles;
   }
   function vSeries() {
-    return '<p class="lead">Sách Toán ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (data.grade === 9 ? ' Vở Toán lớp 9 hiện có phần Số và Đại số.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade).map(function (k) {
+    return '<p class="lead">Sách Toán ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (data.grade > 6 ? ' Vở Toán lớp ' + data.grade + ' hiện có phần Số và Đại số.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade).map(function (k) {
       const on = data.series === k;
       return '<button class="sercard' + (on ? ' on' : '') + '" data-act="set-series" data-k="' + k + '" aria-pressed="' + on + '">' + bookArt(SERIES[k].color, data.grade) + '<b>' + esc(E.CUR[k].name) + '</b><small>' + SERIES[k].pub + '</small></button>';
     }).join('') + '</div>';
@@ -4117,7 +6143,14 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       }).join('') + '</div>';
     }
     return '<label class="ans"><span class="sr">Câu trả lời câu ' + (idx + 1) + '</span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-q="' + idx + '" value="' + esc(value || '') + '" placeholder="' + esc(q.placeholder || PH[q.type] || '') + '"' + (disabled ? ' disabled' : '') + '>' +
-      (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') + '</label>';
+      (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') + '</label>' +
+      (q.type === 'expr' ? '<p class="xprev" data-prev="' + idx + '" aria-live="polite">' + prevHTML(value) + '</p><p class="note xhelp">Gõ x^2 hoặc x2 để viết x²; phép nhân viết liền (3xy) hoặc dùng dấu *; phân thức viết (tử)/(mẫu).</p>' : '');
+  }
+  /* Cho con thấy máy đọc biểu thức vừa gõ như thế nào */
+  function prevHTML(v) {
+    if (!v || !String(v).trim()) return '';
+    const h = E.previewExpr(v);
+    return h ? '<span class="k">Máy đọc là:</span> <span class="m">' + h + '</span>' : '<span class="k">Chưa đọc được biểu thức này.</span>';
   }
   function choose(b) {
     const qi = +b.getAttribute('data-q'), i = +b.getAttribute('data-i');
@@ -4166,7 +6199,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (q.type !== 'choice') { const inp = app.querySelector('.qform input'); s.ans[s.i] = inp ? inp.value : ''; }
     const g = E.grade(q, s.ans[s.i]);
     s.note = '';
-    if (g.code === 'empty' || g.code === 'invalid') { s.note = E.MSG[g.code]; render(); return; }
+    if (g.code === 'empty' || g.code === 'invalid') { s.note = E.MSG[g.code === 'invalid' && q.type === 'expr' ? 'invalid-expr' : g.code]; render(); return; }
     s.tries[s.i]++;
     if (s.tries[s.i] === 1) { s.first[s.i] = g.ok; s.err[s.i] = g.ok ? '' : g.code; s.given[s.i] = givenText(q, s.ans[s.i]); }
     s.lastCode = g.code; s.okNow = g.ok;
@@ -4816,6 +6849,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   });
   app.addEventListener('input', function (e) {
     const t = e.target;
+    const pv = t.hasAttribute('data-q') && app.querySelector('[data-prev="' + t.getAttribute('data-q') + '"]');
+    if (pv) pv.innerHTML = prevHTML(t.value);
     if (t.id === 'lsearch') filterLessons(t.value);
     else if (ui.screen === 'test' && t.hasAttribute('data-q') && ui.s) { ui.s.ans[+t.getAttribute('data-q')] = t.value; updProg(); }
     else if (ui.screen === 'practice' && t.closest('.qform') && ui.s) ui.s.ans[ui.s.i] = t.value;
