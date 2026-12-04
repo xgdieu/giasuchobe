@@ -365,6 +365,9 @@ a.btn { text-decoration: none; }
 .fr > span:first-child { padding-bottom: 1px; border-bottom: 1.6px solid currentColor; }
 .fr > span:last-child { padding-top: 1px; }
 .ol { text-decoration: overline; text-decoration-thickness: 1.6px; }
+/* Hệ hai phương trình (lớp 9): ngoặc nhọn bên trái */
+.sys { display: inline-flex; flex-direction: column; vertical-align: middle; margin: 2px .3em; padding: 1px 0 1px .55em; border-left: 2px solid currentColor; border-radius: .75em 0 0 .75em; line-height: 1.45; text-align: left; }
+.sys > span { display: block; white-space: nowrap; }
 .qform { margin: 0; }
 .ans { display: flex; align-items: center; gap: 10px; max-width: 440px; }
 .ans input { min-width: 0; min-height: 54px; padding: 8px 16px; font-size: 21px; }
@@ -712,7 +715,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
 
   const SK = {};
   const ORDER = [];
-  function skill(id, name, notes, gens) { SK[id] = { id: id, name: name, notes: notes, gens: gens }; ORDER.push(id); }
+  function skill(id, name, notes, gens) { SK[id] = { id: id, name: name, notes: notes, gens: gens, grade: 6 }; ORDER.push(id); }
 
   /* ----- 1. Tập hợp ----- */
   skill('tap-hop', 'Tập hợp', [
@@ -2348,8 +2351,678 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   });
 
   /* ================= Chương trình 3 bộ sách ================= */
+  /* ================= LỚP 9 – SỐ VÀ ĐẠI SỐ ================= */
+  const rt = function (x) { return '√<span class="ol">' + x + '</span>'; };
+  const cb = function (x) { return '∛<span class="ol">' + x + '</span>'; };
+  const X2 = 'x<sup>2</sup>';
+  const x1 = 'x<sub>1</sub>', x2 = 'x<sub>2</sub>';
+  /* Một hạng tử c·v theo cách viết sách giáo khoa: bỏ hệ số 1, dấu trừ dài, dấu cách hai bên dấu cộng/trừ. */
+  function term(c, v, first) {
+    if (c === 0) return '';
+    const a = Math.abs(c), body = v ? (a === 1 ? v : N(a) + v) : N(a);
+    return first ? (c < 0 ? '−' : '') + body : (c < 0 ? ' − ' : ' + ') + body;
+  }
+  function poly(ts) { let s = ''; ts.forEach(function (t) { s += term(t[0], t[1], s === ''); }); return s || '0'; }
+  const lin = function (a, b) { return poly([[a, 'x'], [b, '']]); };
+  const quad = function (a, b, c) { return poly([[a, X2], [b, 'x'], [c, '']]); };
+  const eqn = function (a, b, c) { return poly([[a, 'x'], [b, 'y']]) + ' = ' + N(c); };
+  const pairStr = function (x, y) { return '(' + N(x) + '; ' + N(y) + ')'; };
+  const sys = function (e1, e2) { return '<span class="sys"><span>' + e1 + '</span><span>' + e2 + '</span></span>'; };
+  const sq = function (x) { return x * x; };
+  const nz = function (R, lo, hi) { let v; do { v = R.int(lo, hi); } while (v === 0); return v; };
+  const isSq = function (n) { const r = Math.round(Math.sqrt(n)); return r * r === n; };
+  const coef = function (k) { return k === 1 ? '' : k === -1 ? '−' : N(k); };
+  /* a·x + b·y khi thay số, bỏ hệ số 1: 3 · (−1) − (−2) */
+  const subst = function (a, b, x, y) {
+    const one = function (k, v) { return Math.abs(k) === 1 ? P(v) : N(Math.abs(k)) + DOT + P(v); };
+    return (a < 0 ? '−' : '') + one(a, x) + (b < 0 ? ' − ' : ' + ') + one(b, y);
+  };
+  /* k(biểu thức): bỏ hệ số 1 và dấu ngoặc thừa */
+  const mulStr = function (k, ex) { return k === 1 ? ex : N(k) + '(' + ex + ')'; };
+  /* Phân số chưa rút gọn n/d như khi thay số vào công thức; mẫu âm đặt trong ngoặc */
+  const fracRaw = function (n, d) { return d === 1 ? N(n) : fR(N(n), d < 0 ? '(' + N(d) + ')' : N(d)); };
+  /* Hệ hai phương trình có nghiệm nguyên duy nhất; easy: một hệ số bằng ±1 để giải bằng phương pháp thế. */
+  function randSystem(R, easy) {
+    let a1, b1, a2, b2, x, y;
+    do {
+      x = R.int(-6, 6); y = R.int(-6, 6);
+      if (easy) {
+        a1 = R.pick([1, -1]); b1 = nz(R, -4, 4); a2 = nz(R, -5, 5); b2 = nz(R, -5, 5);
+        if (R.chance(0.5)) { const t = a1; a1 = b1; b1 = t; }
+      } else {
+        a1 = R.pick([2, 3, 4, 5]) * R.sign(); b1 = R.pick([2, 3, 4, 5]) * R.sign(); a2 = R.pick([2, 3, 4, 5]) * R.sign(); b2 = R.pick([2, 3, 4, 5]) * R.sign();
+      }
+    } while (a1 * b2 - a2 * b1 === 0 || (x === 0 && y === 0));
+    return { a1: a1, b1: b1, c1: a1 * x + b1 * y, a2: a2, b2: b2, c2: a2 * x + b2 * y, x: x, y: y };
+  }
+  const sysHTML = function (S) { return sys(eqn(S.a1, S.b1, S.c1), eqn(S.a2, S.b2, S.c2)); };
+  const sysCheck = function (S) { return subst(S.a1, S.b1, S.x, S.y) + ' = ' + N(S.c1) + '; ' + subst(S.a2, S.b2, S.x, S.y) + ' = ' + N(S.c2); };
+  function skill9(id, name, notes, gens) { skill(id, name, notes, gens); SK[id].grade = 9; }
+
+  /* ----- 9.1 Phương trình quy về phương trình bậc nhất một ẩn ----- */
+  skill9('pt-quy-bac-nhat', 'Phương trình quy về phương trình bậc nhất một ẩn', [
+    'Phương trình tích (ax + b)(cx + d) = 0: giải hai phương trình ax + b = 0 và cx + d = 0 rồi lấy tất cả các nghiệm của chúng.',
+    'Muốn đưa về phương trình tích: chuyển mọi hạng tử sang một vế rồi phân tích vế đó thành nhân tử (đặt nhân tử chung, dùng hằng đẳng thức).',
+    'Phương trình chứa ẩn ở mẫu: tìm điều kiện xác định (mọi mẫu khác 0), quy đồng mẫu hai vế rồi khử mẫu, giải phương trình vừa nhận được, cuối cùng chỉ nhận các giá trị thỏa mãn điều kiện xác định.'
+  ], {
+    1: [
+      function (R) {
+        let p, q; do { p = nz(R, -9, 9); q = nz(R, -9, 9); } while (p === -q);
+        return Q('Giải phương trình (' + lin(1, -p) + ')(' + lin(1, q) + ') = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [p, -q], 'Tích bằng 0 khi một trong hai thừa số bằng 0.',
+          lin(1, -p) + ' = 0 hoặc ' + lin(1, q) + ' = 0, suy ra x = ' + N(p) + ' hoặc x = ' + N(-q) + '.', { type: 'set', placeholder: 'Ví dụ: −2; 3' });
+      },
+      function (R) {
+        let a, b; do { a = nz(R, -9, 9); b = nz(R, -9, 9); } while (a === -b || a === b);
+        const m = R.int(1, 9), n = R.int(1, 9), ne = function (v) { return 'x ≠ ' + N(v); };
+        return mc(R, ne(a) + ' và ' + ne(-b), [ne(-a) + ' và ' + ne(b), ne(a), ne(-b), ne(a) + ' và ' + ne(b)],
+          'Điều kiện xác định của phương trình ' + fR(m, lin(1, -a)) + ' = ' + fR(n, lin(1, b)) + ' là', 'Mọi mẫu thức phải khác 0.',
+          lin(1, -a) + ' ≠ 0 và ' + lin(1, b) + ' ≠ 0, tức là ' + ne(a) + ' và ' + ne(-b) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.pick([2, 3, 4, 5]), r1 = nz(R, -6, 6), k = R.pick([-7, -5, -3, -1, 1, 3, 5, 7]);
+        return Q('Giải phương trình (' + lin(a, -a * r1) + ')(' + lin(2, -k) + ') = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [r1, fix(k / 2)],
+          'Giải từng phương trình ' + lin(a, -a * r1) + ' = 0 và ' + lin(2, -k) + ' = 0.',
+          lin(a, -a * r1) + ' = 0 ⇒ x = ' + N(r1) + '; ' + lin(2, -k) + ' = 0 ⇒ x = ' + N(k / 2) + '.', { type: 'set', placeholder: 'Ví dụ: 3; −2,5' });
+      },
+      function (R) {
+        if (R.chance(0.5)) {
+          const m = R.int(2, 12);
+          return Q('Giải phương trình ' + X2 + ' − ' + N(m * m) + ' = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [m, -m], 'Dùng hằng đẳng thức hiệu hai bình phương.',
+            X2 + ' − ' + N(m * m) + ' = (x − ' + m + ')(x + ' + m + ') = 0 ⇒ x = ' + m + ' hoặc x = −' + m + '.', { type: 'set', placeholder: 'Ví dụ: −2; 2' });
+        }
+        const a = R.pick([1, 2, 3, 4, 5]), r = nz(R, -9, 9);
+        return Q('Giải phương trình ' + quad(a, -a * r, 0) + ' = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [0, r], 'Đặt nhân tử chung để đưa về phương trình tích.',
+          'x(' + lin(a, -a * r) + ') = 0 ⇒ x = 0 hoặc x = ' + N(r) + '.', { type: 'set', placeholder: 'Ví dụ: 0; 3' });
+      }
+    ],
+    3: [
+      function (R) {
+        let x0, d1, d2; do { x0 = R.int(-6, 9); d1 = nz(R, -6, 6); d2 = nz(R, -6, 6); } while (d1 === d2 || Math.sign(d1) !== Math.sign(d2));
+        const m = x0 - d1, n = x0 - d2, g = gcd(d1, d2), a = Math.abs(d1) / g, b = Math.abs(d2) / g;
+        return Q('Giải phương trình ' + fR(a, lin(1, -m)) + ' = ' + fR(b, lin(1, -n)) + '.', x0,
+          'Điều kiện xác định: x ≠ ' + N(m) + ' và x ≠ ' + N(n) + '. Nhân chéo: ' + mulStr(a, lin(1, -n)) + ' = ' + mulStr(b, lin(1, -m)) + '.',
+          'ĐKXĐ: x ≠ ' + N(m) + ', x ≠ ' + N(n) + '. ' + mulStr(a, lin(1, -n)) + ' = ' + mulStr(b, lin(1, -m)) + ' ⇒ ' + lin(a - b, 0) + ' = ' + N(a * n - b * m) + ' ⇒ x = ' + N(x0) + ' (thỏa mãn điều kiện).');
+      },
+      function (R) {
+        const k = R.pick([2, 3, 4, 5]); let x0, q; do { x0 = R.int(-6, 9); q = R.int(-6, 6); } while (q === x0);
+        const p = (k - 1) * x0 - k * q;
+        return Q('Giải phương trình ' + fR(lin(1, p), lin(1, -q)) + ' = ' + k + '.', x0, 'Điều kiện xác định: x ≠ ' + N(q) + '. Nhân hai vế với ' + lin(1, -q) + '.',
+          'ĐKXĐ: x ≠ ' + N(q) + '. ' + lin(1, p) + ' = ' + k + '(' + lin(1, -q) + ') ⇒ ' + lin(k - 1, 0) + ' = ' + N(p + k * q) + ' ⇒ x = ' + N(x0) + ' (thỏa mãn điều kiện).');
+      }
+    ]
+  });
+
+  /* ----- 9.2 Phương trình và hệ hai phương trình bậc nhất hai ẩn ----- */
+  skill9('he-pt', 'Phương trình và hệ hai phương trình bậc nhất hai ẩn', [
+    'Phương trình bậc nhất hai ẩn x, y có dạng ax + by = c (a và b không đồng thời bằng 0). Cặp số (x<sub>0</sub>; y<sub>0</sub>) là một nghiệm nếu ax<sub>0</sub> + by<sub>0</sub> = c.',
+    'Hệ hai phương trình bậc nhất hai ẩn gồm hai phương trình như vậy; nghiệm của hệ là cặp số thỏa mãn cả hai phương trình.',
+    'Phương pháp thế: từ một phương trình, biểu diễn một ẩn theo ẩn kia rồi thế vào phương trình còn lại.',
+    'Phương pháp cộng đại số: nhân hai vế của mỗi phương trình với số thích hợp để hệ số của một ẩn đối nhau (hoặc bằng nhau), rồi cộng (hoặc trừ) từng vế hai phương trình.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -6, 6), b = nz(R, -6, 6), x0 = R.int(-5, 5), y0 = R.int(-5, 5), c = a * x0 + b * y0, yes = R.chance(0.5);
+        const cc = yes ? c : c + R.sign() * R.int(1, 3);
+        return yesno(yes, 'Cặp số ' + pairStr(x0, y0) + ' có phải là nghiệm của phương trình ' + eqn(a, b, cc) + ' không?', 'Thay x = ' + N(x0) + ', y = ' + N(y0) + ' vào vế trái rồi so với vế phải.',
+          'Vế trái: ' + subst(a, b, x0, y0) + ' = ' + N(c) + (yes ? ', bằng vế phải nên cặp số là nghiệm.' : ', khác ' + N(cc) + ' nên cặp số không phải là nghiệm.'));
+      },
+      function (R) {
+        const S = randSystem(R, true);
+        const cands = [[S.y, S.x], [-S.x, S.y], [S.x, -S.y], [S.x + 1, S.y], [S.x, S.y - 1], [S.x - 1, S.y], [S.x, S.y + 1]];
+        return mc(R, pairStr(S.x, S.y), cands.map(function (w) { return pairStr(w[0], w[1]); }), 'Cặp số nào là nghiệm của hệ phương trình ' + sysHTML(S) + '?',
+          'Thay từng cặp số vào cả hai phương trình.', 'Với ' + pairStr(S.x, S.y) + ': ' + sysCheck(S) + '. Cả hai phương trình đều thỏa mãn.');
+      }
+    ],
+    2: [
+      function (R) {
+        const S = randSystem(R, true), byX = Math.abs(S.a1) === 1;
+        return Q('Giải hệ phương trình ' + sysHTML(S) + '. Viết nghiệm dạng (x; y).', [S.x, S.y],
+          'Từ phương trình thứ nhất, biểu diễn ' + (byX ? 'x theo y' : 'y theo x') + ' rồi thế vào phương trình thứ hai.',
+          'Hệ có nghiệm duy nhất (x; y) = ' + pairStr(S.x, S.y) + '. Thử lại: ' + sysCheck(S) + '.', { type: 'pair' });
+      },
+      function (R) {
+        const a = nz(R, -6, 6), b = R.pick([1, -1, 2, -2, 3, -3]), x0 = R.int(-6, 6), y0 = R.int(-6, 6), c = a * x0 + b * y0;
+        return Q('Tìm y<sub>0</sub> để cặp số (' + N(x0) + '; y<sub>0</sub>) là nghiệm của phương trình ' + eqn(a, b, c) + '.', y0, 'Thay x = ' + N(x0) + ' vào phương trình rồi tìm y.',
+          poly([[a * x0, ''], [b, 'y']]) + ' = ' + N(c) + ' ⇒ ' + term(b, 'y', true) + ' = ' + N(c - a * x0) + ' ⇒ y<sub>0</sub> = ' + N(y0) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const S = randSystem(R, false);
+        return Q('Giải hệ phương trình ' + sysHTML(S) + '. Viết nghiệm dạng (x; y).', [S.x, S.y],
+          'Nhân hai vế mỗi phương trình với số thích hợp để hệ số của x (hoặc y) đối nhau, rồi cộng từng vế.',
+          'Hệ có nghiệm duy nhất (x; y) = ' + pairStr(S.x, S.y) + '. Thử lại: ' + sysCheck(S) + '.', { type: 'pair' });
+      },
+      function (R) {
+        const x0 = nz(R, -5, 5), y0 = R.int(-5, 5), m = nz(R, -6, 6), b = nz(R, -5, 5), c = m * x0 + b * y0;
+        return Q('Tìm m, biết cặp số ' + pairStr(x0, y0) + ' là nghiệm của phương trình mx' + term(b, 'y', false) + ' = ' + N(c) + '.', m, 'Thay x = ' + N(x0) + ', y = ' + N(y0) + ' vào phương trình rồi giải tìm m.',
+          poly([[x0, 'm'], [b * y0, '']]) + ' = ' + N(c) + ' ⇒ ' + term(x0, 'm', true) + ' = ' + N(c - b * y0) + ' ⇒ m = ' + N(m) + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.3 Giải bài toán bằng cách lập hệ phương trình ----- */
+  skill9('bai-toan-he-pt', 'Giải bài toán bằng cách lập hệ phương trình', [
+    'Bước 1. Lập hệ phương trình: chọn hai ẩn và đặt điều kiện thích hợp cho ẩn; biểu diễn các đại lượng chưa biết theo các ẩn; lập hai phương trình biểu thị mối quan hệ giữa các đại lượng.',
+    'Bước 2. Giải hệ phương trình vừa lập.',
+    'Bước 3. Kiểm tra nghiệm có thỏa mãn điều kiện của ẩn không, rồi trả lời.'
+  ], {
+    1: [
+      function (R) {
+        const s = R.int(20, 90), d = R.int(2, 18);
+        return mc(R, sys('x + y = ' + s, 'x − y = ' + d), [sys('x + y = ' + d, 'x − y = ' + s), sys('x + y = ' + s, 'y − x = ' + d), sys('x' + DOT + 'y = ' + s, 'x − y = ' + d)],
+          'Tổng của hai số là ' + s + ', số thứ nhất lớn hơn số thứ hai ' + d + ' đơn vị. Gọi số thứ nhất là x, số thứ hai là y. Hệ phương trình nào mô tả bài toán?',
+          'Viết điều kiện về tổng và điều kiện về hiệu thành hai phương trình.', 'Tổng hai số: x + y = ' + s + '; số thứ nhất lớn hơn số thứ hai ' + d + ': x − y = ' + d + '.');
+      },
+      function (R) {
+        const ga = R.int(5, 30), cho = R.int(3, 20), n = ga + cho, m = 2 * ga + 4 * cho;
+        return mc(R, sys('x + y = ' + n, '2x + 4y = ' + m), [sys('x + y = ' + n, '4x + 2y = ' + m), sys('x + y = ' + n, '2x + 2y = ' + m), sys('x + y = ' + m, '2x + 4y = ' + n)],
+          'Vừa gà vừa chó có ' + n + ' con, đếm được ' + m + ' chân. Gọi x là số gà, y là số chó. Hệ phương trình nào mô tả bài toán?', 'Mỗi con gà có 2 chân, mỗi con chó có 4 chân.',
+          'Số con: x + y = ' + n + '; số chân: 2x + 4y = ' + m + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const ga = R.int(5, 30), cho = R.int(3, 20), n = ga + cho, m = 2 * ga + 4 * cho, askDog = R.chance(0.5);
+        return Q('Vừa gà vừa chó có ' + n + ' con, đếm được ' + m + ' chân. Hỏi có bao nhiêu con ' + (askDog ? 'chó' : 'gà') + '?', askDog ? cho : ga,
+          'Gọi số gà là x, số chó là y: x + y = ' + n + ' và 2x + 4y = ' + m + '.', 'Giải hệ được x = ' + ga + ' (gà) và y = ' + cho + ' (chó).', { unit: 'con' });
+      },
+      function (R) {
+        let big, small; do { big = R.int(15, 99); small = R.int(5, 90); } while (small >= big);
+        const s = big + small, d = big - small, askBig = R.chance(0.5);
+        return Q('Hai số có tổng bằng ' + s + ' và hiệu bằng ' + d + '. Tìm số ' + (askBig ? 'lớn' : 'bé') + '.', askBig ? big : small,
+          'Gọi số lớn là x, số bé là y: x + y = ' + s + ' và x − y = ' + d + '. Cộng từng vế hai phương trình.', '2x = ' + (s + d) + ' ⇒ x = ' + big + '; y = ' + s + ' − ' + big + ' = ' + small + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        let p1, p2, a1, b1, a2, b2;
+        do { p1 = R.int(4, 15) * 1000; p2 = R.int(2, 8) * 1000; a1 = R.int(2, 6); b1 = R.int(1, 5); a2 = R.int(1, 5); b2 = R.int(2, 6); } while (a1 * b2 - a2 * b1 === 0 || p1 === p2);
+        const t1 = a1 * p1 + b1 * p2, t2 = a2 * p1 + b2 * p2, askVo = R.chance(0.5);
+        return Q('Mua ' + a1 + ' quyển vở và ' + b1 + ' chiếc bút hết ' + N(t1) + ' đồng; mua ' + a2 + ' quyển vở và ' + b2 + ' chiếc bút hết ' + N(t2) + ' đồng. Hỏi giá một ' + (askVo ? 'quyển vở' : 'chiếc bút') + ' là bao nhiêu?', askVo ? p1 : p2,
+          'Gọi giá một quyển vở là x đồng, một chiếc bút là y đồng: ' + poly([[a1, 'x'], [b1, 'y']]) + ' = ' + N(t1) + ' và ' + poly([[a2, 'x'], [b2, 'y']]) + ' = ' + N(t2) + '.',
+          'Giải hệ được x = ' + N(p1) + ' và y = ' + N(p2) + ' (đồng).', { unit: 'đồng' });
+      },
+      function (R) {
+        let a, b; do { a = R.int(2, 9); b = R.int(1, 8); } while (a <= b);
+        const s = a + b, d = 9 * (a - b), n = 10 * a + b;
+        return Q('Một số có hai chữ số, tổng hai chữ số bằng ' + s + '. Nếu đổi chỗ hai chữ số thì được số mới nhỏ hơn số ban đầu ' + d + ' đơn vị. Tìm số ban đầu.', n,
+          'Gọi chữ số hàng chục là x, hàng đơn vị là y: x + y = ' + s + ' và (10x + y) − (10y + x) = ' + d + '.', '9(x − y) = ' + d + ' ⇒ x − y = ' + (a - b) + '; giải hệ được x = ' + a + ', y = ' + b + '. Số ban đầu là ' + n + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.4 Bất đẳng thức ----- */
+  skill9('bat-dang-thuc', 'Bất đẳng thức và tính chất', [
+    'Hệ thức dạng a ' + GT + ' b (hoặc a ' + LT + ' b, a ≥ b, a ≤ b) gọi là bất đẳng thức.',
+    'Cộng cùng một số vào hai vế, ta được bất đẳng thức cùng chiều: nếu a ' + GT + ' b thì a + c ' + GT + ' b + c.',
+    'Nhân hai vế với cùng một số dương thì giữ nguyên chiều; nhân với cùng một số âm thì phải đổi chiều bất đẳng thức.',
+    'Tính chất bắc cầu: nếu a ' + GT + ' b và b ' + GT + ' c thì a ' + GT + ' c.'
+  ], {
+    1: [
+      function (R) {
+        const k = nz(R, -12, 12), gt = R.chance(0.5), e = function (v) { return v + (k < 0 ? ' − ' + N(-k) : ' + ' + N(k)); };
+        return cmpQ(gt ? 1 : -1, 'Cho a ' + (gt ? GT : LT) + ' b. So sánh ' + e('a') + ' và ' + e('b') + '.', 'Cộng (hoặc trừ) cùng một số ở hai vế thì giữ nguyên chiều.',
+          'Từ a ' + (gt ? GT : LT) + ' b, cộng ' + N(k) + ' vào hai vế: ' + e('a') + ' ' + (gt ? GT : LT) + ' ' + e('b') + '.');
+      },
+      function (R) {
+        const k = R.pick([-9, -7, -5, -4, -3, -2, 2, 3, 4, 5, 7, 9]), gt = R.chance(0.5), res = (gt === k > 0) ? 1 : -1;
+        return cmpQ(res, 'Cho a ' + (gt ? GT : LT) + ' b. So sánh ' + coef(k) + 'a và ' + coef(k) + 'b.', 'Nhân hai vế với số dương thì giữ nguyên chiều, với số âm thì đổi chiều.',
+          'Nhân hai vế của a ' + (gt ? GT : LT) + ' b với ' + N(k) + (k > 0 ? ' (số dương), giữ nguyên chiều: ' : ' (số âm), đổi chiều: ') + coef(k) + 'a ' + (res > 0 ? GT : LT) + ' ' + coef(k) + 'b.');
+      }
+    ],
+    2: [
+      function (R) {
+        const k = R.pick([-7, -5, -4, -3, -2, 2, 3, 4, 5, 7]), m = nz(R, -9, 9), gt = R.chance(0.5), res = (gt ? 1 : -1) * Math.sign(k);
+        const ex = function (v) { return term(k, v, true) + term(m, '', false); };
+        return cmpQ(res, 'Cho a ' + (gt ? GT : LT) + ' b. So sánh ' + ex('a') + ' và ' + ex('b') + '.', 'Nhân hai vế với ' + N(k) + ' (nhớ đổi chiều nếu nhân với số âm), rồi cộng ' + N(m) + ' vào hai vế.',
+          coef(k) + 'a ' + (res > 0 ? GT : LT) + ' ' + coef(k) + 'b, nên ' + ex('a') + ' ' + (res > 0 ? GT : LT) + ' ' + ex('b') + '.');
+      },
+      function (R) {
+        const k = R.pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]), gt = R.chance(0.5), claimGt = R.chance(0.5), trueGt = gt === (k > 0), yes = claimGt === trueGt;
+        return yesno(yes, 'Khẳng định sau có đúng không: “Nếu a ' + (gt ? GT : LT) + ' b thì ' + coef(k) + 'a ' + (claimGt ? GT : LT) + ' ' + coef(k) + 'b”?', 'Nhân hai vế với số âm thì phải đổi chiều.',
+          (yes ? 'Đúng' : 'Sai') + ' vì nhân hai vế của a ' + (gt ? GT : LT) + ' b với ' + N(k) + (k > 0 ? ' (số dương) thì giữ nguyên chiều: ' : ' (số âm) thì đổi chiều: ') + coef(k) + 'a ' + (trueGt ? GT : LT) + ' ' + coef(k) + 'b.');
+      }
+    ],
+    3: [
+      function (R) {
+        const n = R.int(15, 999);
+        return cmpQ(-1, 'So sánh ' + N(n - 1) + DOT + N(n + 1) + ' và ' + sup(N(n), 2) + '.', 'Viết ' + N(n - 1) + ' = ' + N(n) + ' − 1 và ' + N(n + 1) + ' = ' + N(n) + ' + 1.',
+          '(' + N(n) + ' − 1)(' + N(n) + ' + 1) = ' + sup(N(n), 2) + ' − 1 ' + LT + ' ' + sup(N(n), 2) + '.');
+      },
+      function (R) {
+        let a, b; do { a = R.int(11, 99); b = R.int(11, 99); } while (a === b);
+        return cmpQ(1, 'So sánh ' + sup(a, 2) + ' + ' + sup(b, 2) + ' và 2' + DOT + a + DOT + b + '.', 'Xét hiệu của hai biểu thức, đưa về một bình phương.',
+          sup(a, 2) + ' + ' + sup(b, 2) + ' − 2' + DOT + a + DOT + b + ' = ' + sup('(' + a + ' − ' + b + ')', 2) + ' = ' + N(sq(a - b)) + ' ' + GT + ' 0, nên ' + sup(a, 2) + ' + ' + sup(b, 2) + ' ' + GT + ' 2' + DOT + a + DOT + b + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.5 Bất phương trình bậc nhất một ẩn ----- */
+  skill9('bpt-bac-nhat', 'Bất phương trình bậc nhất một ẩn', [
+    'Bất phương trình bậc nhất một ẩn x có dạng ax + b ' + GT + ' 0 (hoặc ax + b ' + LT + ' 0, ax + b ≥ 0, ax + b ≤ 0) với a ≠ 0.',
+    'Khi chuyển một hạng tử từ vế này sang vế kia thì phải đổi dấu hạng tử đó.',
+    'Khi nhân (hoặc chia) hai vế với cùng một số dương thì giữ nguyên chiều; với cùng một số âm thì phải đổi chiều bất phương trình.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -6, 6), b = R.int(-10, 10), x0 = R.int(-6, 6), gt = R.chance(0.5), lhs = a * x0 + b;
+        const c = lhs + (R.chance(0.5) ? R.int(1, 5) : -R.int(0, 5)), rel = gt ? GT : LT, yes = gt ? lhs > c : lhs < c;
+        return yesno(yes, 'x = ' + N(x0) + ' có là nghiệm của bất phương trình ' + lin(a, b) + ' ' + rel + ' ' + N(c) + ' không?', 'Thay x = ' + N(x0) + ' vào vế trái rồi so sánh với vế phải.',
+          'Với x = ' + N(x0) + ', vế trái bằng ' + N(lhs) + '; khẳng định ' + N(lhs) + ' ' + rel + ' ' + N(c) + ' là ' + (yes ? 'đúng nên x = ' + N(x0) + ' là nghiệm.' : 'sai nên x = ' + N(x0) + ' không phải là nghiệm.'));
+      },
+      function (R) {
+        const a = nz(R, -6, 6), b = nz(R, -9, 9);
+        return mc(R, lin(a, b) + ' ' + GT + ' 0', [X2 + term(b, '', false) + ' ' + GT + ' 0', '0x' + term(b, '', false) + ' ' + LT + ' 0', fR(1, 'x') + ' − 2 ' + GT + ' 0'],
+          'Bất phương trình nào là bất phương trình bậc nhất một ẩn?', 'Dạng ax + b ' + GT + ' 0 (hoặc ' + LT + ', ≥, ≤) với a ≠ 0.', lin(a, b) + ' ' + GT + ' 0 có dạng ax + b ' + GT + ' 0 với a = ' + N(a) + ' ≠ 0.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -6, 6), k = nz(R, -9, 9), b = R.int(-10, 10), lt = R.chance(0.5), c = a * k + b, solLt = lt === (a > 0);
+        const S = function (r, v) { return 'x ' + r + ' ' + N(v); }, rs = solLt ? LT : GT, ro = solLt ? GT : LT;
+        return mc(R, S(rs, k), [S(ro, k), S(rs, -k), S(ro, -k)], 'Nghiệm của bất phương trình ' + lin(a, b) + ' ' + (lt ? LT : GT) + ' ' + N(c) + ' là',
+          'Chuyển hằng số sang vế phải rồi chia hai vế cho ' + N(a) + (a < 0 ? ' (số âm, nhớ đổi chiều).' : '.'),
+          lin(a, 0) + ' ' + (lt ? LT : GT) + ' ' + N(c - b) + ' ⇒ ' + S(rs, k) + (a < 0 ? ' (chia cho số âm nên đổi chiều).' : '.'));
+      },
+      function (R) {
+        const a = nz(R, -7, 7), b = R.int(-12, 12), c = R.int(-20, 20), q = red(F(c - b, a)), big = a > 0;
+        const ans = big ? Math.floor(Fval(q) + 1e-9) : Math.ceil(Fval(q) - 1e-9);
+        return Q('Tìm số nguyên x ' + (big ? 'lớn nhất' : 'nhỏ nhất') + ' thỏa mãn bất phương trình ' + lin(a, b) + ' ≤ ' + N(c) + '.', ans,
+          'Giải bất phương trình' + (a < 0 ? ' (chia cho số âm thì đổi chiều)' : '') + ' rồi chọn số nguyên thích hợp.',
+          lin(a, 0) + ' ≤ ' + N(c - b) + ' ⇒ x ' + (big ? '≤' : '≥') + ' ' + frac(q) + '. Số nguyên ' + (big ? 'lớn nhất' : 'nhỏ nhất') + ' là ' + N(ans) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        let a1, b1; do { a1 = R.int(2, 6); b1 = R.int(-3, 6); } while (a1 === b1);
+        const p = R.int(-5, 5), q = R.int(-9, 9), A = a1 - b1, B = a1 * p + q, r = red(F(B, A)), small = A > 0;
+        const ans = small ? Math.floor(Fval(r) + 1e-9) + 1 : Math.ceil(Fval(r) - 1e-9) - 1;
+        return Q('Tìm số nguyên x ' + (small ? 'nhỏ nhất' : 'lớn nhất') + ' thỏa mãn ' + (p === 0 ? term(a1, 'x', true) : mulStr(a1, lin(1, -p))) + ' ' + GT + ' ' + poly([[b1, 'x'], [q, '']]) + '.', ans,
+          'Phá ngoặc, chuyển các hạng tử chứa x sang một vế, rồi chia cho hệ số của x' + (small ? '.' : ' (số âm, nhớ đổi chiều).'),
+          lin(A, 0) + ' ' + GT + ' ' + N(B) + ' ⇒ x ' + (small ? GT : LT) + ' ' + frac(r) + '. Số nguyên ' + (small ? 'nhỏ nhất' : 'lớn nhất') + ' là ' + N(ans) + '.');
+      },
+      function (R) {
+        const W = R.pick([500, 600, 700, 800, 1000, 1200]), d = R.int(50, 80), m = R.pick([20, 25, 30, 40, 45, 50, 60]), n = Math.floor((W - d) / m);
+        return Q('Một thang máy chở tối đa ' + N(W) + ' kg. Người điều khiển nặng ' + d + ' kg, mỗi thùng hàng nặng ' + m + ' kg. Thang máy chở được nhiều nhất bao nhiêu thùng hàng cùng người điều khiển?', n,
+          'Gọi số thùng hàng là x: ' + d + ' + ' + m + 'x ≤ ' + N(W) + '.', m + 'x ≤ ' + N(W - d) + ' ⇒ x ≤ ' + frac(red(F(W - d, m))) + '. Số tự nhiên x lớn nhất là ' + n + '.', { unit: 'thùng' });
+      }
+    ]
+  });
+
+  /* ----- 9.6 Căn bậc hai và căn thức bậc hai ----- */
+  skill9('can-bac-hai', 'Căn bậc hai và căn thức bậc hai', [
+    'Căn bậc hai của số a không âm là số x sao cho x<sup>2</sup> = a. Số dương a có đúng hai căn bậc hai là hai số đối nhau ' + rt('a') + ' và −' + rt('a') + '; số 0 có một căn bậc hai là 0; số âm không có căn bậc hai.',
+    rt('a') + ' (với a ≥ 0) là căn bậc hai số học của a: ' + rt('a') + ' ≥ 0 và (' + rt('a') + ')<sup>2</sup> = a.',
+    'Với mọi biểu thức A: ' + rt('A<sup>2</sup>') + ' = |A|.',
+    'Căn thức bậc hai ' + rt('A') + ' xác định khi A ≥ 0.'
+  ], {
+    1: [
+      function (R) {
+        const k = R.int(1, 20);
+        return Q('Tính: ' + rt(N(k * k)), k, 'Tìm số không âm có bình phương bằng ' + N(k * k) + '.', rt(N(k * k)) + ' = ' + k + ' vì ' + k + ' ≥ 0 và ' + sup(k, 2) + ' = ' + N(k * k) + '.');
+      },
+      function (R) {
+        const k = R.int(2, 15), a = k * k;
+        return mc(R, k + ' và −' + k, [String(k), '−' + k, N(a) + ' và −' + N(a)], 'Các căn bậc hai của ' + N(a) + ' là', 'Số dương có hai căn bậc hai là hai số đối nhau.',
+          sup(k, 2) + ' = ' + sup('(−' + k + ')', 2) + ' = ' + N(a) + ', nên ' + N(a) + ' có hai căn bậc hai là ' + k + ' và −' + k + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const k = R.int(2, 15);
+        return Q('Tính: ' + rt(sup('(−' + k + ')', 2)), k, 'Dùng ' + rt('A<sup>2</sup>') + ' = |A|.', rt(sup('(−' + k + ')', 2)) + ' = |−' + k + '| = ' + k + '.');
+      },
+      function (R) {
+        const a = R.pick([-5, -4, -3, -2, 2, 3, 4, 5]), k = nz(R, -6, 6), b = -a * k, rel = a > 0 ? '≥' : '≤', opp = a > 0 ? '≤' : '≥';
+        return mc(R, 'x ' + rel + ' ' + N(k), ['x ' + opp + ' ' + N(k), 'x ' + rel + ' ' + N(-k), 'x ' + (a > 0 ? GT : LT) + ' ' + N(k)], 'Căn thức ' + rt(lin(a, b)) + ' xác định khi',
+          'Biểu thức dưới dấu căn phải không âm.', lin(a, b) + ' ≥ 0 ⇔ x ' + rel + ' ' + N(k) + (a < 0 ? ' (chia hai vế cho số âm nên đổi chiều).' : '.'));
+      }
+    ],
+    3: [
+      function (R) {
+        const k = R.int(1, 12), a = R.int(-9, 9);
+        return Q('Tìm x, biết ' + rt(lin(1, -a)) + ' = ' + k + '.', k * k + a, 'Bình phương hai vế.', lin(1, -a) + ' = ' + sup(k, 2) + ' = ' + (k * k) + ' ⇒ x = ' + N(k * k + a) + '.');
+      },
+      function (R) {
+        const c = R.int(-6, 6), x0 = R.int(-9, 9), v = Math.abs(x0 - c);
+        return Q('Tính giá trị của biểu thức ' + rt(quad(1, -2 * c, c * c)) + ' tại x = ' + N(x0) + '.', v, 'Viết biểu thức dưới dấu căn thành một bình phương, rồi dùng ' + rt('A<sup>2</sup>') + ' = |A|.',
+          rt(quad(1, -2 * c, c * c)) + ' = ' + rt(sup('(' + lin(1, -c) + ')', 2)) + ' = |' + lin(1, -c) + '|. Tại x = ' + N(x0) + ': |' + N(x0 - c) + '| = ' + N(v) + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.7 Khai căn bậc hai với phép nhân và phép chia ----- */
+  skill9('khai-phuong', 'Khai căn bậc hai với phép nhân và phép chia', [
+    'Với A ≥ 0 và B ≥ 0: ' + rt('A' + DOT + 'B') + ' = ' + rt('A') + DOT + rt('B') + '.',
+    'Với A ≥ 0 và B ' + GT + ' 0: ' + rt(fR('A', 'B')) + ' = ' + fR(rt('A'), rt('B')) + '.',
+    'Muốn nhân (chia) các căn bậc hai của các số không âm, có thể nhân (chia) các số dưới dấu căn rồi khai căn bậc hai kết quả.'
+  ], {
+    1: [
+      function (R) {
+        const s = R.pick([2, 3, 5, 6, 7, 10]), m = R.int(1, 5), n = R.int(1, 5), a = s * m * m, b = s * n * n;
+        return Q('Tính: ' + rt(a) + DOT + rt(b), s * m * n, 'Nhân các số dưới dấu căn rồi khai căn.', rt(a) + DOT + rt(b) + ' = ' + rt(N(a * b)) + ' = ' + N(s * m * n) + '.');
+      },
+      function (R) {
+        const s = R.pick([2, 3, 5, 6, 7]), n = R.int(1, 3), t = R.int(2, 3), m = n * t, a = s * m * m, b = s * n * n;
+        return Q('Tính: ' + rt(a) + DIV + rt(b), t, 'Chia các số dưới dấu căn rồi khai căn.', rt(a) + DIV + rt(b) + ' = ' + rt(a + DIV + b) + ' = ' + rt(t * t) + ' = ' + t + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const p = R.int(2, 9), q = R.int(2, 9);
+        return Q('Tính: ' + rt((p * p) + DOT + (q * q)), p * q, 'Khai căn từng thừa số.', rt((p * p) + DOT + (q * q)) + ' = ' + rt(p * p) + DOT + rt(q * q) + ' = ' + p + DOT + q + ' = ' + (p * q) + '.');
+      },
+      function (R) {
+        let p, q; do { p = R.int(1, 12); q = R.int(2, 12); } while (gcd(p, q) !== 1);
+        return Q('Khai căn: ' + rt(fR(p * p, q * q)) + '. Viết kết quả dưới dạng phân số tối giản.', F(p, q), 'Khai căn tử và mẫu.',
+          rt(fR(p * p, q * q)) + ' = ' + fR(rt(p * p), rt(q * q)) + ' = ' + fR(p, q) + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: 3/4' });
+      }
+    ],
+    3: [
+      function (R) {
+        let a, b; do { a = R.int(2, 15); b = R.int(2, 15); } while (a === b || isSq(a) || isSq(b));
+        return Q('Tính: (' + rt(a) + ' + ' + rt(b) + ')(' + rt(a) + ' − ' + rt(b) + ')', a - b, 'Dùng hằng đẳng thức (A + B)(A − B) = A<sup>2</sup> − B<sup>2</sup>.',
+          '(' + rt(a) + ')<sup>2</sup> − (' + rt(b) + ')<sup>2</sup> = ' + a + ' − ' + b + ' = ' + N(a - b) + '.');
+      },
+      function (R) {
+        const D = [[0.04, 0.2], [0.09, 0.3], [0.16, 0.4], [0.25, 0.5], [0.36, 0.6], [0.49, 0.7], [0.64, 0.8], [0.81, 0.9], [1.21, 1.1], [1.44, 1.2], [1.69, 1.3], [1.96, 1.4], [2.25, 1.5]];
+        const u = R.pick(D), w = R.pick(D), k = R.int(2, 9), v = fix(k * u[1] - w[1]);
+        return Q('Tính: ' + k + DOT + rt(N(u[0])) + ' − ' + rt(N(w[0])), v, 'Khai căn từng số thập phân trước.',
+          k + DOT + N(u[1]) + ' − ' + N(w[1]) + ' = ' + N(v) + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.8 Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai ----- */
+  const RAD = [2, 3, 5, 6, 7];
+  skill9('bien-doi-can', 'Biến đổi đơn giản và rút gọn biểu thức chứa căn', [
+    'Đưa thừa số ra ngoài dấu căn: với B ≥ 0, ' + rt('A<sup>2</sup>B') + ' = |A|' + rt('B') + '.',
+    'Đưa thừa số vào trong dấu căn: với A ≥ 0, B ≥ 0 thì A' + rt('B') + ' = ' + rt('A<sup>2</sup>B') + '; với A ' + LT + ' 0, B ≥ 0 thì A' + rt('B') + ' = −' + rt('A<sup>2</sup>B') + '.',
+    'Trục căn thức ở mẫu: với B ' + GT + ' 0, ' + fR('A', rt('B')) + ' = ' + fR('A' + rt('B'), 'B') + '.',
+    'Rút gọn: đưa các căn về cùng một căn thức rồi cộng, trừ các hệ số đứng trước.'
+  ], {
+    1: [
+      function (R) {
+        const s = R.pick(RAD), k = R.int(2, 9), a = k * k * s;
+        return Q('Đưa thừa số ra ngoài dấu căn: ' + rt(N(a)) + ' = a' + rt(s) + '. Tìm a.', k, 'Phân tích ' + N(a) + ' = ' + sup(k, 2) + DOT + s + '.', rt(N(a)) + ' = ' + rt(sup(k, 2) + DOT + s) + ' = ' + k + rt(s) + '.');
+      },
+      function (R) {
+        let s, k; do { s = R.pick(RAD); k = R.int(2, 9); } while (k === s);
+        const a = k * k * s, ok = k + rt(s);
+        return mc(R, ok, distinctWrongs(ok, [s + rt(k), (k * k) + rt(s), (2 * k) + rt(s), rt(k * s)], function () { return R.int(2, 12) + rt(R.pick(RAD)); }, 3), rt(N(a)) + ' bằng',
+          'Tách ' + N(a) + ' thành tích của một số chính phương và một số.', rt(N(a)) + ' = ' + rt(sup(k, 2) + DOT + s) + ' = ' + k + rt(s) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        let s, a, b, c, m, n, k;
+        do { s = R.pick([2, 3, 5]); m = R.int(2, 4); n = R.int(2, 5); a = nz(R, -4, 4); b = R.int(1, 3); c = R.int(1, 2); k = a + b * m - c * n; } while (k === 0 || m === n);
+        const ex = term(a, rt(s), true) + term(b, rt(N(m * m * s)), false) + term(-c, rt(N(n * n * s)), false);
+        return Q('Rút gọn biểu thức ' + ex + ' ta được k' + rt(s) + '. Tìm k.', k, 'Đưa thừa số ra ngoài dấu căn để được các căn ' + rt(s) + '.',
+          ex + ' = ' + term(a, rt(s), true) + term(b * m, rt(s), false) + term(-c * n, rt(s), false) + ' = ' + term(k, rt(s), true) + '.');
+      },
+      function (R) {
+        const s = R.pick(RAD), k = R.int(2, 9);
+        return Q('Đưa thừa số vào trong dấu căn: ' + k + rt(s) + ' = ' + rt('m') + '. Tìm m.', k * k * s, 'Với số dương A: A' + rt('B') + ' = ' + rt('A<sup>2</sup>B') + '.',
+          k + rt(s) + ' = ' + rt(sup(k, 2) + DOT + s) + ' = ' + rt(k * k * s) + ', nên m = ' + (k * k * s) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const s = R.pick(RAD), t = nz(R, -6, 6), a = t * s;
+        return Q('Trục căn thức ở mẫu: ' + fR(N(a), rt(s)) + ' = k' + rt(s) + '. Tìm k.', t, 'Nhân cả tử và mẫu với ' + rt(s) + '.',
+          fR(N(a), rt(s)) + ' = ' + fR(N(a) + rt(s), s) + ' = ' + term(t, rt(s), true) + '.');
+      },
+      function (R) {
+        let p, q; do { p = R.int(2, 15); q = R.int(2, 15); } while (p === q || isSq(p) || isSq(q) || isSq(p * q));
+        return Q('Tính: (' + rt(p) + ' + ' + rt(q) + ')<sup>2</sup> − 2' + rt(p * q), p + q, 'Khai triển (A + B)<sup>2</sup> = A<sup>2</sup> + 2AB + B<sup>2</sup>.',
+          '(' + rt(p) + ' + ' + rt(q) + ')<sup>2</sup> = ' + p + ' + 2' + rt(p * q) + ' + ' + q + ', nên kết quả bằng ' + p + ' + ' + q + ' = ' + (p + q) + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.9 Căn bậc ba ----- */
+  skill9('can-bac-ba', 'Căn bậc ba và căn thức bậc ba', [
+    'Căn bậc ba của số a là số x sao cho x<sup>3</sup> = a, kí hiệu ' + cb('a') + '. Mọi số thực đều có đúng một căn bậc ba.',
+    '(' + cb('a') + ')<sup>3</sup> = ' + cb('a<sup>3</sup>') + ' = a.',
+    'Căn thức bậc ba ' + cb('A') + ' xác định khi biểu thức A xác định.'
+  ], {
+    1: [
+      function (R) {
+        const k = nz(R, -9, 9);
+        return Q('Tính: ' + cb(N(k * k * k)), k, 'Tìm số có lập phương bằng ' + N(k * k * k) + '.', cb(N(k * k * k)) + ' = ' + N(k) + ' vì ' + sup(P(k), 3) + ' = ' + N(k * k * k) + '.');
+      },
+      function (R) {
+        const k = nz(R, -9, 9), a = k * k * k, ok = N(k);
+        return mc(R, ok, distinctWrongs(ok, [N(-k), N(3 * k), N(k * k)], function () { return N(nz(R, -27, 27)); }, 3), 'Căn bậc ba của ' + N(a) + ' là',
+          'Tìm số có lập phương bằng ' + N(a) + '.', sup(P(k), 3) + ' = ' + N(a) + ' nên ' + cb(N(a)) + ' = ' + N(k) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -9, 9), b = nz(R, -9, 9);
+        return Q('Tính: ' + cb(N(a * a * a)) + ' + ' + cb(N(b * b * b)), a + b, 'Tính từng căn bậc ba.', N(a) + ' + ' + P(b) + ' = ' + N(a + b) + '.');
+      },
+      function (R) {
+        const k = nz(R, -6, 6);
+        return Q('Tìm x, biết ' + cb('x') + ' = ' + N(k) + '.', k * k * k, 'Lập phương hai vế.', 'x = ' + sup(P(k), 3) + ' = ' + N(k * k * k) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(2, 20), k = nz(R, -6, 6);
+        return Q('Tính: (' + cb(a) + ')<sup>3</sup> − ' + cb(N(k * k * k)), a - k, 'Dùng (' + cb('a') + ')<sup>3</sup> = ' + cb('a<sup>3</sup>') + ' = a.', a + ' − ' + P(k) + ' = ' + N(a - k) + '.');
+      },
+      function (R) {
+        const k = R.pick([-5, -3, -1, 1, 3, 5]), x = (k * k * k + 1) / 2;
+        return Q('Tìm x, biết ' + cb(lin(2, -1)) + ' = ' + N(k) + '.', x, 'Lập phương hai vế.', '2x − 1 = ' + sup(P(k), 3) + ' = ' + N(k * k * k) + ' ⇒ x = ' + N(x) + '.');
+      }
+    ]
+  });
+
+  /* ----- 9.10 Hàm số y = ax² ----- */
+  skill9('ham-so-ax2', 'Hàm số y = ax² (a ≠ 0)', [
+    'Hàm số y = a' + X2 + ' (a ≠ 0) xác định với mọi số thực x.',
+    'Đồ thị của hàm số là một đường cong (parabol) đi qua gốc toạ độ O và nhận trục Oy làm trục đối xứng.',
+    'Nếu a ' + GT + ' 0, đồ thị nằm phía trên trục hoành, O là điểm thấp nhất; nếu a ' + LT + ' 0, đồ thị nằm phía dưới trục hoành, O là điểm cao nhất.',
+    'Điểm M(x<sub>0</sub>; y<sub>0</sub>) thuộc đồ thị khi y<sub>0</sub> = a' + DOT + 'x<sub>0</sub><sup>2</sup>.'
+  ], {
+    1: [
+      function (R) {
+        const a = nz(R, -4, 4), x0 = R.int(-5, 5);
+        return Q('Cho hàm số y = ' + term(a, X2, true) + '. Tính giá trị của y khi x = ' + N(x0) + '.', a * x0 * x0, 'Thay x = ' + N(x0) + ' vào công thức.', 'y = ' + N(a) + DOT + sup(P(x0), 2) + ' = ' + N(a * x0 * x0) + '.');
+      },
+      function (R) {
+        const a = nz(R, -5, 5), up = a > 0;
+        const A = 'Nằm phía trên trục hoành; O là điểm thấp nhất', B = 'Nằm phía dưới trục hoành; O là điểm cao nhất', C = 'Nằm phía trên trục hoành; O là điểm cao nhất', D = 'Nằm phía dưới trục hoành; O là điểm thấp nhất';
+        return mc(R, up ? A : B, up ? [B, C, D] : [A, C, D], 'Khẳng định nào đúng về đồ thị của hàm số y = ' + term(a, X2, true) + ' (trừ điểm O)?',
+          'Xét dấu của hệ số a.', 'a = ' + N(a) + (up ? ' ' + GT + ' 0 nên đồ thị nằm phía trên trục hoành, O là điểm thấp nhất.' : ' ' + LT + ' 0 nên đồ thị nằm phía dưới trục hoành, O là điểm cao nhất.'));
+      }
+    ],
+    2: [
+      function (R) {
+        const x0 = nz(R, -4, 4), y0 = nz(R, -24, 24), a = red(F(y0, x0 * x0));
+        return Q('Đồ thị của hàm số y = a' + X2 + ' đi qua điểm M' + pairStr(x0, y0) + '. Tìm a.', a, 'Thay toạ độ của M vào công thức: ' + N(y0) + ' = a' + DOT + sup(P(x0), 2) + '.',
+          N(y0) + ' = ' + (x0 * x0) + 'a ⇒ a = ' + frac(a) + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: −3/4 hoặc 2' });
+      },
+      function (R) {
+        const a = nz(R, -3, 3), x0 = nz(R, -5, 5), y = a * x0 * x0, yes = R.chance(0.5), y0 = yes ? y : (R.chance(0.5) ? -y : y + R.sign() * R.int(1, 4));
+        return yesno(y0 === y, 'Điểm M' + pairStr(x0, y0) + ' có thuộc đồ thị của hàm số y = ' + term(a, X2, true) + ' không?', 'Tính a' + DOT + 'x<sub>0</sub><sup>2</sup> rồi so với y<sub>0</sub>.',
+          N(a) + DOT + sup(P(x0), 2) + ' = ' + N(y) + (y0 === y ? ' = y<sub>0</sub> nên M thuộc đồ thị.' : ' ≠ ' + N(y0) + ' nên M không thuộc đồ thị.'));
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.pick([-4, -3, -2, -1, 1, 2, 3, 4]), m = R.int(1, 6), k = a * m * m;
+        return Q('Cho hàm số y = ' + term(a, X2, true) + '. Tìm các giá trị của x để y = ' + N(k) + '. Viết các giá trị, cách nhau bởi dấu chấm phẩy.', [m, -m],
+          'Giải ' + term(a, X2, true) + ' = ' + N(k) + '.', X2 + ' = ' + N(m * m) + ' ⇒ x = ' + m + ' hoặc x = −' + m + '.', { type: 'set', placeholder: 'Ví dụ: −2; 2' });
+      },
+      function (R) {
+        const t = R.int(1, 7), s = 5 * t * t;
+        return Q('Một vật rơi tự do; quãng đường rơi được tính bởi công thức s = 5t<sup>2</sup>, trong đó s tính bằng mét, t tính bằng giây. Sau bao nhiêu giây vật rơi được ' + N(s) + ' m?', t,
+          'Giải 5t<sup>2</sup> = ' + N(s) + ' với t ' + GT + ' 0.', 't<sup>2</sup> = ' + N(s / 5) + ' ⇒ t = ' + t + ' (vì t ' + GT + ' 0).', { unit: 'giây' });
+      }
+    ]
+  });
+
+  /* ----- 9.11 Phương trình bậc hai một ẩn ----- */
+  skill9('pt-bac-hai', 'Phương trình bậc hai một ẩn', [
+    'Phương trình bậc hai một ẩn có dạng a' + X2 + ' + bx + c = 0, trong đó a, b, c là các số đã biết và a ≠ 0.',
+    'Biệt thức Δ = b<sup>2</sup> − 4ac. Nếu Δ ' + GT + ' 0: hai nghiệm phân biệt ' + x1 + ' = ' + fR('−b + ' + rt('Δ'), '2a') + ', ' + x2 + ' = ' + fR('−b − ' + rt('Δ'), '2a') + '; nếu Δ = 0: nghiệm kép ' + x1 + ' = ' + x2 + ' = ' + fR('−b', '2a') + '; nếu Δ ' + LT + ' 0: phương trình vô nghiệm.',
+    'Khi b = 2b′, có thể dùng Δ′ = b′<sup>2</sup> − ac và công thức nghiệm thu gọn.',
+    'Dạng đặc biệt: a' + X2 + ' + bx = 0 ⇔ x(ax + b) = 0; a' + X2 + ' + c = 0 ⇔ ' + X2 + ' = ' + fR('−c', 'a') + '.'
+  ], {
+    1: [
+      function (R) {
+        let a, b, c; do { a = nz(R, -6, 6); b = R.int(-9, 9); c = R.int(-9, 9); } while (b === 0 || c === 0);
+        const which = R.pick(['a', 'b', 'c']), val = which === 'a' ? a : which === 'b' ? b : c;
+        return Q('Hệ số ' + which + ' của phương trình ' + quad(a, b, c) + ' = 0 là bao nhiêu?', val, 'So sánh với dạng a' + X2 + ' + bx + c = 0, nhớ lấy cả dấu.',
+          'a = ' + N(a) + ', b = ' + N(b) + ', c = ' + N(c) + '.');
+      },
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), c = nz(R, -9, 9);
+        return mc(R, quad(a, b, c) + ' = 0', [lin(nz(R, -5, 5), c) + ' = 0', 'x<sup>3</sup>' + term(b || 2, 'x', false) + ' = 0', fR(1, X2) + term(c, '', false) + ' = 0'],
+          'Phương trình nào là phương trình bậc hai một ẩn?', 'Dạng a' + X2 + ' + bx + c = 0 với a ≠ 0.', quad(a, b, c) + ' = 0 có dạng a' + X2 + ' + bx + c = 0 với a = ' + N(a) + ' ≠ 0.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), c = R.int(-9, 9), D = b * b - 4 * a * c;
+        return Q('Tính biệt thức Δ của phương trình ' + quad(a, b, c) + ' = 0.', D, 'Δ = b<sup>2</sup> − 4ac.', 'Δ = ' + sup(P(b), 2) + ' − 4' + DOT + P(a) + DOT + P(c) + ' = ' + N(D) + '.');
+      },
+      function (R) {
+        const want = R.pick([1, 0, -1]); let a, b, c;
+        if (want === 0) { a = nz(R, -4, 4); const r = nz(R, -5, 5); b = -2 * a * r; c = a * r * r; }
+        else { do { a = nz(R, -5, 5); b = R.int(-10, 10); c = nz(R, -10, 10); } while (Math.sign(b * b - 4 * a * c) !== want); }
+        const D = b * b - 4 * a * c;
+        return { type: 'choice', fixed: true, choices: ['Hai nghiệm phân biệt', 'Nghiệm kép', 'Vô nghiệm'], answer: D > 0 ? 0 : D === 0 ? 1 : 2,
+          html: 'Phương trình ' + quad(a, b, c) + ' = 0 có', hint: 'Tính Δ = b<sup>2</sup> − 4ac rồi xét dấu.',
+          explain: 'Δ = ' + N(D) + (D > 0 ? ' ' + GT + ' 0 nên phương trình có hai nghiệm phân biệt.' : D === 0 ? ' nên phương trình có nghiệm kép.' : ' ' + LT + ' 0 nên phương trình vô nghiệm.') };
+      }
+    ],
+    3: [
+      function (R) {
+        let r1, r2; do { r1 = R.int(-8, 8); r2 = R.int(-8, 8); } while (r1 === r2);
+        const a = R.pick([1, 1, 1, 2, -1, 3]), b = -a * (r1 + r2), c = a * r1 * r2, D = b * b - 4 * a * c;
+        return Q('Giải phương trình ' + quad(a, b, c) + ' = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [r1, r2], 'Tính Δ rồi dùng công thức nghiệm.',
+          'Δ = ' + N(D) + ', ' + rt('Δ') + ' = ' + N(Math.sqrt(D)) + '. Phương trình có hai nghiệm ' + x1 + ' = ' + N(Math.max(r1, r2)) + ' và ' + x2 + ' = ' + N(Math.min(r1, r2)) + '.', { type: 'set', placeholder: 'Ví dụ: −2; 5' });
+      },
+      function (R) {
+        if (R.chance(0.5)) {
+          const a = R.pick([1, 2, 3, 4, 5]), m = R.int(1, 9);
+          return Q('Giải phương trình ' + quad(a, 0, -a * m * m) + ' = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [m, -m], 'Đưa về ' + X2 + ' = số không âm.',
+            X2 + ' = ' + (m * m) + ' ⇒ x = ' + m + ' hoặc x = −' + m + '.', { type: 'set', placeholder: 'Ví dụ: −3; 3' });
+        }
+        const a = R.pick([1, 2, 3, 4, 5]) * R.sign(), r = nz(R, -9, 9);
+        return Q('Giải phương trình ' + quad(a, -a * r, 0) + ' = 0. Viết các nghiệm, cách nhau bởi dấu chấm phẩy.', [0, r], 'Đặt nhân tử chung x.',
+          'x(' + lin(a, -a * r) + ') = 0 ⇒ x = 0 hoặc x = ' + N(r) + '.', { type: 'set', placeholder: 'Ví dụ: 0; 4' });
+      }
+    ]
+  });
+
+  /* ----- 9.12 Định lí Viète ----- */
+  const vieteQ = function (R) { let a, b, c; do { a = nz(R, -6, 6); b = R.int(-12, 12); c = nz(R, -12, 12); } while (b * b - 4 * a * c <= 0); return [a, b, c]; };
+  const monicQ = function (R) { let b, c; do { b = R.int(-9, 9); c = nz(R, -9, 9); } while (b * b - 4 * c <= 0); return [b, c]; };
+  skill9('viete', 'Định lí Viète và ứng dụng', [
+    'Nếu ' + x1 + ', ' + x2 + ' là hai nghiệm của phương trình a' + X2 + ' + bx + c = 0 (a ≠ 0) thì ' + x1 + ' + ' + x2 + ' = ' + fR('−b', 'a') + ' và ' + x1 + DOT + x2 + ' = ' + fR('c', 'a') + '.',
+    'Nếu a + b + c = 0 thì phương trình có nghiệm ' + x1 + ' = 1 và ' + x2 + ' = ' + fR('c', 'a') + '; nếu a − b + c = 0 thì phương trình có nghiệm ' + x1 + ' = −1 và ' + x2 + ' = −' + fR('c', 'a') + '.',
+    'Nếu hai số có tổng S và tích P (với S<sup>2</sup> ≥ 4P) thì hai số đó là hai nghiệm của phương trình ' + X2 + ' − Sx + P = 0.'
+  ], {
+    1: [
+      function (R) {
+        const t = vieteQ(R), S = red(F(-t[1], t[0]));
+        return Q('Phương trình ' + quad(t[0], t[1], t[2]) + ' = 0 có hai nghiệm ' + x1 + ', ' + x2 + '. Không giải phương trình, tính ' + x1 + ' + ' + x2 + '.', S, x1 + ' + ' + x2 + ' = ' + fR('−b', 'a') + '.',
+          x1 + ' + ' + x2 + ' = ' + fracRaw(-t[1], t[0]) + (t[0] === 1 ? '' : ' = ' + frac(S)) + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: −3/2 hoặc 4' });
+      },
+      function (R) {
+        const t = vieteQ(R), Pp = red(F(t[2], t[0]));
+        return Q('Phương trình ' + quad(t[0], t[1], t[2]) + ' = 0 có hai nghiệm ' + x1 + ', ' + x2 + '. Không giải phương trình, tính ' + x1 + DOT + x2 + '.', Pp, x1 + DOT + x2 + ' = ' + fR('c', 'a') + '.',
+          x1 + DOT + x2 + ' = ' + fracRaw(t[2], t[0]) + (t[0] === 1 ? '' : ' = ' + frac(Pp)) + '.', { type: 'frac', simplest: true, placeholder: 'Ví dụ: −3/2 hoặc 4' });
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.pick([1, 2, 3, 4, 5]) * R.sign(); let k; do { k = nz(R, -9, 9); } while (k === 1);
+        const c = a * k;
+        if (R.chance(0.5)) {
+          const b = -a - c;
+          return Q('Phương trình ' + quad(a, b, c) + ' = 0 có một nghiệm ' + x1 + ' = 1. Tìm nghiệm còn lại.', k, 'Kiểm tra a + b + c = 0 rồi dùng ' + x2 + ' = ' + fR('c', 'a') + '.',
+            'a + b + c = ' + N(a) + ' + ' + P(b) + ' + ' + P(c) + ' = 0 nên ' + x2 + ' = ' + fR('c', 'a') + ' = ' + (a === 1 ? '' : fracRaw(c, a) + ' = ') + N(k) + '.');
+        }
+        const b = a + c;
+        return Q('Phương trình ' + quad(a, b, c) + ' = 0 có một nghiệm ' + x1 + ' = −1. Tìm nghiệm còn lại.', -k, 'Kiểm tra a − b + c = 0 rồi dùng ' + x2 + ' = −' + fR('c', 'a') + '.',
+          'a − b + c = ' + N(a) + ' − ' + P(b) + ' + ' + P(c) + ' = 0 nên ' + x2 + ' = −' + fR('c', 'a') + ' = ' + N(-k) + '.');
+      },
+      function (R) {
+        let u, v; do { u = R.int(-9, 12); v = R.int(-9, 12); } while (u === v);
+        const S = u + v, Pp = u * v;
+        return Q('Tìm hai số biết tổng của chúng bằng ' + N(S) + ' và tích bằng ' + N(Pp) + '. Viết hai số, cách nhau bởi dấu chấm phẩy.', [u, v], 'Hai số là nghiệm của phương trình ' + X2 + ' − Sx + P = 0.',
+          'Hai số là nghiệm của phương trình ' + quad(1, -S, Pp) + ' = 0, gồm ' + N(Math.min(u, v)) + ' và ' + N(Math.max(u, v)) + '.', { type: 'set', placeholder: 'Ví dụ: 2; 5' });
+      }
+    ],
+    3: [
+      function (R) {
+        const t = monicQ(R), b = t[0], c = t[1];
+        return Q('Phương trình ' + quad(1, b, c) + ' = 0 có hai nghiệm ' + x1 + ', ' + x2 + '. Không giải phương trình, tính ' + x1 + '<sup>2</sup> + ' + x2 + '<sup>2</sup>.', b * b - 2 * c,
+          'Biến đổi ' + x1 + '<sup>2</sup> + ' + x2 + '<sup>2</sup> = (' + x1 + ' + ' + x2 + ')<sup>2</sup> − 2' + x1 + x2 + '.',
+          'S = ' + N(-b) + ', P = ' + N(c) + '; S<sup>2</sup> − 2P = ' + N(b * b) + ' − ' + P(2 * c) + ' = ' + N(b * b - 2 * c) + '.');
+      },
+      function (R) {
+        const t = monicQ(R), b = t[0], c = t[1], v = red(F(-b, c));
+        return Q('Phương trình ' + quad(1, b, c) + ' = 0 có hai nghiệm ' + x1 + ', ' + x2 + '. Không giải phương trình, tính ' + fR(1, x1) + ' + ' + fR(1, x2) + '.', v,
+          'Quy đồng: ' + fR(1, x1) + ' + ' + fR(1, x2) + ' = ' + fR(x1 + ' + ' + x2, x1 + x2) + '.', 'S = ' + N(-b) + ', P = ' + N(c) + '; ' + fR('S', 'P') + ' = ' + fracRaw(-b, c) + (Feq(v, F(-b, c)) && c > 0 && gcd(b, c) === 1 ? '' : ' = ' + frac(v)) + '.',
+          { type: 'frac', simplest: true, placeholder: 'Ví dụ: −5/3' });
+      }
+    ]
+  });
+
+  /* ----- 9.13 Giải bài toán bằng cách lập phương trình (bậc hai) ----- */
+  const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [20, 21, 29], [12, 16, 20], [15, 20, 25]];
+  skill9('bai-toan-pt-bac-hai', 'Giải bài toán bằng cách lập phương trình', [
+    'Bước 1. Chọn ẩn và đặt điều kiện cho ẩn; biểu diễn các đại lượng chưa biết theo ẩn; lập phương trình.',
+    'Bước 2. Giải phương trình.',
+    'Bước 3. Đối chiếu nghiệm với điều kiện của ẩn (ví dụ độ dài, số người phải dương) rồi trả lời. Phương trình bậc hai thường có một nghiệm phải loại.'
+  ], {
+    1: [
+      function (R) {
+        const w = R.int(3, 20), d = R.int(1, 10), S = w * (w + d);
+        return mc(R, 'x(x + ' + d + ') = ' + S, ['x(x − ' + d + ') = ' + S, '2(x + x + ' + d + ') = ' + S, 'x + (x + ' + d + ') = ' + S],
+          'Một mảnh vườn hình chữ nhật có chiều dài hơn chiều rộng ' + d + ' m và diện tích ' + S + ' m². Gọi chiều rộng là x (m), x ' + GT + ' 0. Phương trình nào mô tả bài toán?',
+          'Diện tích hình chữ nhật bằng chiều dài nhân chiều rộng.', 'Chiều dài là x + ' + d + ' (m), nên x(x + ' + d + ') = ' + S + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const w = R.int(3, 25), d = R.int(1, 12), S = w * (w + d), askW = R.chance(0.5);
+        return Q('Một mảnh vườn hình chữ nhật có chiều dài hơn chiều rộng ' + d + ' m và diện tích ' + N(S) + ' m². Tính chiều ' + (askW ? 'rộng' : 'dài') + ' của mảnh vườn.', askW ? w : w + d,
+          'Gọi chiều rộng là x (m), x ' + GT + ' 0: x(x + ' + d + ') = ' + N(S) + '.', quad(1, d, -S) + ' = 0 có nghiệm dương x = ' + w + '. Chiều rộng ' + w + ' m, chiều dài ' + (w + d) + ' m.', { unit: 'm' });
+      },
+      function (R) {
+        const n = R.int(5, 40), Pp = n * (n + 1);
+        return Q('Tích của hai số tự nhiên liên tiếp bằng ' + N(Pp) + '. Tìm số nhỏ hơn.', n, 'Gọi số nhỏ hơn là x (x là số tự nhiên): x(x + 1) = ' + N(Pp) + '.',
+          quad(1, 1, -Pp) + ' = 0 có nghiệm tự nhiên x = ' + n + ' (nghiệm còn lại âm, loại).');
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.pick(TRIPLES), d = t[1] - t[0];
+        return Q('Một tam giác vuông có cạnh huyền dài ' + t[2] + ' cm, hai cạnh góc vuông hơn kém nhau ' + d + ' cm. Tính độ dài cạnh góc vuông ngắn hơn.', t[0],
+          'Gọi cạnh góc vuông ngắn hơn là x (cm), x ' + GT + ' 0. Theo định lí Pythagore: ' + X2 + ' + (x + ' + d + ')<sup>2</sup> = ' + sup(t[2], 2) + '.',
+          quad(2, 2 * d, d * d - t[2] * t[2]) + ' = 0 có nghiệm dương x = ' + t[0] + '. Cạnh ngắn hơn dài ' + t[0] + ' cm.', { unit: 'cm' });
+      },
+      function (R) {
+        const n = R.int(4, 20), M = n * (n - 1) / 2;
+        return Q('Trong một giải bóng đá, mỗi đội gặp mỗi đội khác đúng một lần; cả giải có ' + M + ' trận đấu. Hỏi có bao nhiêu đội tham gia?', n,
+          'Gọi số đội là x (x là số tự nhiên, x ≥ 2). Số trận đấu là ' + fR('x(x − 1)', 2) + '.', 'x(x − 1) = ' + (2 * M) + ' ⇒ ' + quad(1, -1, -2 * M) + ' = 0 ⇒ x = ' + n + ' (nghiệm âm bị loại).', { unit: 'đội' });
+      }
+    ]
+  });
+
   const CUR = {
-    kntt: { name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+    kntt: { grade: 6, name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
       [1, 'Chương I. Tập hợp các số tự nhiên', [['Bài 1. Tập hợp', 'tap-hop'], ['Bài 2. Cách ghi số tự nhiên', 'so-tu-nhien'], ['Bài 3. Thứ tự trong tập hợp các số tự nhiên', 'so-tu-nhien'], ['Bài 4. Phép cộng và phép trừ số tự nhiên', 'tinh-N'], ['Bài 5. Phép nhân và phép chia số tự nhiên', 'tinh-N'], ['Bài 6. Lũy thừa với số mũ tự nhiên', 'luy-thua'], ['Bài 7. Thứ tự thực hiện các phép tính', 'thu-tu-phep-tinh']]],
       [1, 'Chương II. Tính chia hết trong tập hợp các số tự nhiên', [['Bài 8. Quan hệ chia hết và tính chất', 'chia-het uoc-boi'], ['Bài 9. Dấu hiệu chia hết', 'chia-het'], ['Bài 10. Số nguyên tố', 'so-nguyen-to'], ['Bài 11. Ước chung. Ước chung lớn nhất', 'ucln'], ['Bài 12. Bội chung. Bội chung nhỏ nhất', 'bcnn']]],
       [1, 'Chương III. Số nguyên', [['Bài 13. Tập hợp các số nguyên', 'so-nguyen'], ['Bài 14. Phép cộng và phép trừ số nguyên', 'cong-tru-Z'], ['Bài 15. Quy tắc dấu ngoặc', 'dau-ngoac'], ['Bài 16. Phép nhân số nguyên', 'nhan-chia-Z'], ['Bài 17. Phép chia hết. Ước và bội của một số nguyên', 'nhan-chia-Z']]],
@@ -2360,7 +3033,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       [2, 'Chương VIII. Những hình hình học cơ bản', [['Bài 32. Điểm và đường thẳng', 'diem-duong-thang'], ['Bài 33. Điểm nằm giữa hai điểm. Tia', 'diem-duong-thang'], ['Bài 34. Đoạn thẳng. Độ dài đoạn thẳng', 'doan-thang'], ['Bài 35. Trung điểm của đoạn thẳng', 'doan-thang'], ['Bài 36. Góc', 'goc'], ['Bài 37. Số đo góc', 'goc']]],
       [2, 'Chương IX. Dữ liệu và xác suất thực nghiệm', [['Bài 38. Dữ liệu và thu thập dữ liệu', 'thong-ke'], ['Bài 39. Bảng thống kê và biểu đồ tranh', 'thong-ke'], ['Bài 40. Biểu đồ cột', 'thong-ke'], ['Bài 41. Biểu đồ cột kép', 'thong-ke'], ['Bài 42. Kết quả có thể và sự kiện trong trò chơi, thí nghiệm', 'xac-suat'], ['Bài 43. Xác suất thực nghiệm', 'xac-suat']]]
     ] },
-    ctst: { name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+    ctst: { grade: 6, name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
       [1, 'Chương 1. Số tự nhiên', [['Bài 1. Tập hợp. Phần tử của tập hợp', 'tap-hop'], ['Bài 2. Tập hợp số tự nhiên. Ghi số tự nhiên', 'so-tu-nhien'], ['Bài 3. Các phép tính trong tập hợp số tự nhiên', 'tinh-N'], ['Bài 4. Lũy thừa với số mũ tự nhiên', 'luy-thua'], ['Bài 5. Thứ tự thực hiện các phép tính', 'thu-tu-phep-tinh'], ['Bài 6. Chia hết và chia có dư. Tính chất chia hết của một tổng', 'chia-het'], ['Bài 7. Dấu hiệu chia hết cho 2, cho 5', 'chia-het'], ['Bài 8. Dấu hiệu chia hết cho 3, cho 9', 'chia-het'], ['Bài 9. Ước và bội', 'uoc-boi'], ['Bài 10. Số nguyên tố. Hợp số. Phân tích một số ra thừa số nguyên tố', 'so-nguyen-to'], ['Bài 12. Ước chung. Ước chung lớn nhất', 'ucln'], ['Bài 13. Bội chung. Bội chung nhỏ nhất', 'bcnn']]],
       [1, 'Chương 2. Số nguyên', [['Bài 1. Số nguyên âm và tập hợp các số nguyên', 'so-nguyen'], ['Bài 2. Thứ tự trong tập hợp số nguyên', 'so-nguyen'], ['Bài 3. Phép cộng và phép trừ hai số nguyên', 'cong-tru-Z dau-ngoac'], ['Bài 4. Phép nhân và phép chia hai số nguyên', 'nhan-chia-Z']]],
       [1, 'Chương 3. Hình học trực quan. Các hình phẳng trong thực tiễn', [['Bài 1. Hình vuông – Tam giác đều – Lục giác đều', 'hinh-phang'], ['Bài 2. Hình chữ nhật – Hình thoi – Hình bình hành – Hình thang cân', 'hinh-phang'], ['Bài 3. Chu vi và diện tích của một số hình trong thực tiễn', 'chu-vi-dien-tich']]],
@@ -2371,15 +3044,36 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       [2, 'Chương 8. Hình học phẳng. Các hình hình học cơ bản', [['Bài 1. Điểm. Đường thẳng', 'diem-duong-thang'], ['Bài 2. Ba điểm thẳng hàng. Ba điểm không thẳng hàng', 'diem-duong-thang'], ['Bài 3. Hai đường thẳng cắt nhau, song song. Tia', 'diem-duong-thang'], ['Bài 4. Đoạn thẳng. Độ dài đoạn thẳng', 'doan-thang'], ['Bài 5. Trung điểm của đoạn thẳng', 'doan-thang'], ['Bài 6. Góc', 'goc'], ['Bài 7. Số đo góc. Các góc đặc biệt', 'goc']]],
       [2, 'Chương 9. Một số yếu tố xác suất', [['Bài 1. Phép thử nghiệm – Sự kiện', 'xac-suat'], ['Bài 2. Xác suất thực nghiệm', 'xac-suat']]]
     ] },
-    cd: { name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+    cd: { grade: 6, name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
       [1, 'Chương 1. Số tự nhiên', [['Bài 1. Tập hợp', 'tap-hop'], ['Bài 2. Tập hợp các số tự nhiên', 'so-tu-nhien'], ['Bài 3. Phép cộng, phép trừ các số tự nhiên', 'tinh-N'], ['Bài 4. Phép nhân, phép chia các số tự nhiên', 'tinh-N'], ['Bài 5. Phép tính lũy thừa với số mũ tự nhiên', 'luy-thua'], ['Bài 6. Thứ tự thực hiện các phép tính', 'thu-tu-phep-tinh'], ['Bài 7. Quan hệ chia hết. Tính chất chia hết', 'chia-het uoc-boi'], ['Bài 8. Dấu hiệu chia hết cho 2, cho 5', 'chia-het'], ['Bài 9. Dấu hiệu chia hết cho 3, cho 9', 'chia-het'], ['Bài 10. Số nguyên tố. Hợp số', 'so-nguyen-to'], ['Bài 11. Phân tích một số ra thừa số nguyên tố', 'so-nguyen-to'], ['Bài 12. Ước chung và ước chung lớn nhất', 'ucln'], ['Bài 13. Bội chung và bội chung nhỏ nhất', 'bcnn']]],
       [1, 'Chương 2. Số nguyên', [['Bài 1. Số nguyên âm', 'so-nguyen'], ['Bài 2. Tập hợp các số nguyên', 'so-nguyen'], ['Bài 3. Phép cộng các số nguyên', 'cong-tru-Z'], ['Bài 4. Phép trừ các số nguyên. Quy tắc dấu ngoặc', 'cong-tru-Z dau-ngoac'], ['Bài 5. Phép nhân các số nguyên', 'nhan-chia-Z'], ['Bài 6. Phép chia hết hai số nguyên. Quan hệ chia hết trong tập hợp số nguyên', 'nhan-chia-Z']]],
       [1, 'Chương 3. Hình học trực quan', [['Bài 1. Tam giác đều. Hình vuông. Lục giác đều', 'hinh-phang'], ['Bài 2. Hình chữ nhật. Hình thoi', 'hinh-phang chu-vi-dien-tich'], ['Bài 3. Hình bình hành', 'hinh-phang chu-vi-dien-tich'], ['Bài 4. Hình thang cân', 'hinh-phang chu-vi-dien-tich'], ['Bài 5. Hình có trục đối xứng', 'doi-xung'], ['Bài 6. Hình có tâm đối xứng', 'doi-xung'], ['Bài 7. Đối xứng trong thực tiễn', 'doi-xung']]],
       [2, 'Chương 4. Một số yếu tố thống kê và xác suất', [['Bài 1. Thu thập, tổ chức, biểu diễn, phân tích và xử lý số liệu', 'thong-ke'], ['Bài 2. Biểu đồ cột kép', 'thong-ke'], ['Bài 3. Mô hình xác suất trong một số trò chơi và thí nghiệm đơn giản', 'xac-suat'], ['Bài 4. Xác suất thực nghiệm trong một số trò chơi và thí nghiệm đơn giản', 'xac-suat']]],
       [2, 'Chương 5. Phân số và số thập phân', [['Bài 1. Phân số với tử và mẫu là số nguyên', 'phan-so'], ['Bài 2. So sánh các phân số. Hỗn số dương', 'so-sanh-phan-so'], ['Bài 3. Phép cộng và phép trừ phân số', 'cong-tru-phan-so'], ['Bài 4. Phép nhân và phép chia phân số', 'nhan-chia-phan-so'], ['Bài 5. Số thập phân', 'so-thap-phan'], ['Bài 6. Phép cộng và phép trừ số thập phân', 'tinh-thap-phan'], ['Bài 7. Phép nhân, phép chia số thập phân', 'tinh-thap-phan'], ['Bài 8. Ước lượng và làm tròn số', 'lam-tron'], ['Bài 9. Tỉ số. Tỉ số phần trăm', 'ti-so-phan-tram'], ['Bài 10. Hai bài toán về phân số', 'bai-toan-phan-so']]],
       [2, 'Chương 6. Hình học phẳng', [['Bài 1. Điểm. Đường thẳng', 'diem-duong-thang'], ['Bài 2. Hai đường thẳng cắt nhau, hai đường thẳng song song', 'diem-duong-thang'], ['Bài 3. Đoạn thẳng', 'doan-thang'], ['Bài 4. Tia', 'diem-duong-thang'], ['Bài 5. Góc', 'goc']]]
+    ] },
+    /* Lớp 9: phần Số và Đại số (bỏ các chương Hình học, Thống kê và Xác suất) */
+    kntt9: { grade: 9, part: 'Số và Đại số', name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+      [1, 'Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn', [['Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 2. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải bài toán bằng cách lập hệ phương trình', 'bai-toan-he-pt']]],
+      [1, 'Chương II. Phương trình và bất phương trình bậc nhất một ẩn', [['Bài 4. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 5. Bất đẳng thức và tính chất', 'bat-dang-thuc'], ['Bài 6. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
+      [1, 'Chương III. Căn bậc hai và căn bậc ba', [['Bài 7. Căn bậc hai và căn thức bậc hai', 'can-bac-hai'], ['Bài 8. Khai căn bậc hai với phép nhân và phép chia', 'khai-phuong'], ['Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai', 'bien-doi-can'], ['Bài 10. Căn bậc ba và căn thức bậc ba', 'can-bac-ba']]],
+      [2, 'Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 18. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 19. Phương trình bậc hai một ẩn', 'pt-bac-hai'], ['Bài 20. Định lí Viète và ứng dụng', 'viete'], ['Bài 21. Giải bài toán bằng cách lập phương trình', 'bai-toan-pt-bac-hai']]]
+    ] },
+    ctst9: { grade: 9, part: 'Số và Đại số', name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+      [1, 'Chương 1. Phương trình và hệ phương trình', [['Bài 1. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 2. Phương trình bậc nhất hai ẩn và hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt bai-toan-he-pt']]],
+      [1, 'Chương 2. Bất đẳng thức. Bất phương trình bậc nhất một ẩn', [['Bài 1. Bất đẳng thức', 'bat-dang-thuc'], ['Bài 2. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
+      [1, 'Chương 3. Căn thức', [['Bài 1. Căn bậc hai', 'can-bac-hai'], ['Bài 2. Căn bậc ba', 'can-bac-ba'], ['Bài 3. Tính chất của phép khai phương', 'khai-phuong'], ['Bài 4. Biến đổi đơn giản biểu thức chứa căn thức bậc hai', 'bien-doi-can']]],
+      [2, 'Chương 6. Hàm số y = ax² (a ≠ 0) và phương trình bậc hai một ẩn', [['Bài 1. Hàm số và đồ thị của hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
+    ] },
+    cd9: { grade: 9, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+      [1, 'Chương 1. Phương trình và hệ phương trình bậc nhất', [['Bài 1. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 2. Phương trình bậc nhất hai ẩn. Hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt bai-toan-he-pt']]],
+      [1, 'Chương 2. Bất đẳng thức. Bất phương trình bậc nhất một ẩn', [['Bài 1. Bất đẳng thức', 'bat-dang-thuc'], ['Bài 2. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
+      [1, 'Chương 3. Căn thức', [['Bài 1. Căn bậc hai và căn bậc ba của số thực', 'can-bac-hai can-bac-ba'], ['Bài 2. Một số phép tính về căn bậc hai của số thực', 'khai-phuong'], ['Bài 3. Căn thức bậc hai và căn thức bậc ba của biểu thức đại số', 'can-bac-hai can-bac-ba'], ['Bài 4. Một số phép biến đổi căn thức bậc hai của biểu thức đại số', 'bien-doi-can']]],
+      [2, 'Chương 7. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 1. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
     ] }
   };
+  const GRADES = [6, 9];
+  const seriesOf = function (g) { return Object.keys(CUR).filter(function (k) { return CUR[k].grade === g; }); };
 
   const LCACHE = {};
   function lessons(series) {
@@ -2469,16 +3163,35 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     for (let i = 0; i < parts.length; i++) {
       const t = parts[i].trim();
       if (!t) continue;
-      const v = parseNumber(t);
+      let v = parseNumber(t);
+      if (v === null) { const f = /\//.test(t) ? parseFrac(t) : null; v = f ? Fval(f.f) : null; }
       if (v === null) return null;
       vals.push(fix(v));
     }
     return vals.length ? vals : null;
   }
+  /* Cặp số (x; y): "(2; −3)", "2; −3", "x = 2, y = −3", "y = −3; x = 2" */
+  function parsePair(raw) {
+    const t = norm(raw).replace(/[()]/g, ' ').trim();
+    if (!t) return null;
+    let parts = null;
+    if (t.indexOf(';') >= 0) parts = t.split(';');
+    else if (/,\s/.test(t)) parts = t.split(/,\s+/);
+    else if ((t.match(/,/g) || []).length === 1 && !/\d,\d/.test(t.replace(/^\D+/, '').split(/\s/)[0] || '')) parts = t.split(',');
+    else if (/\s/.test(t)) parts = t.split(/\s+/);
+    if (!parts) return null;
+    parts = parts.map(function (p) { return p.trim(); }).filter(Boolean);
+    if (parts.length !== 2) return null;
+    const lab = parts.map(function (p) { const m = p.match(/^([xy])\s*=/i); return m ? m[1].toLowerCase() : ''; });
+    if (lab[0] === 'y' && lab[1] === 'x') parts.reverse();
+    const a = parseNumber(parts[0]), b = parseNumber(parts[1]);
+    return a === null || b === null ? null : [a, b];
+  }
   const MSG = {
     ok: 'Chính xác!',
     empty: 'Con chưa nhập câu trả lời.',
-    invalid: 'Chưa đọc được câu trả lời. Hãy viết số như 12; −5; 2,5 hoặc phân số như 3/4.',
+    invalid: 'Chưa đọc được câu trả lời. Hãy viết số như 12; −5; 2,5, phân số như 3/4, hoặc cặp số như (2; −3).',
+    swap: 'Đúng các giá trị nhưng viết nhầm thứ tự: cặp số ghi là (x; y).',
     sign: 'Gần đúng rồi, nhưng kết quả bị nhầm dấu.',
     'not-simplest': 'Đúng giá trị nhưng chưa rút gọn về dạng tối giản.',
     form: 'Đúng giá trị nhưng chưa viết đúng dạng đề yêu cầu.',
@@ -2528,6 +3241,14 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       if (!missing && !extra) return { ok: true, code: 'ok' };
       return { ok: false, code: missing && !extra ? 'missing' : extra && !missing ? 'extra' : 'wrong' };
     }
+    if (q.type === 'pair') {
+      const v = parsePair(input);
+      if (!v) return { ok: false, code: 'invalid' };
+      const eq = function (a, b) { return Math.abs(a - b) < 1e-9; };
+      if (eq(v[0], q.answer[0]) && eq(v[1], q.answer[1])) return { ok: true, code: 'ok' };
+      if (eq(v[0], q.answer[1]) && eq(v[1], q.answer[0])) return { ok: false, code: 'swap' };
+      return { ok: false, code: 'wrong' };
+    }
     if (q.type === 'text') {
       const a = norm(input).toUpperCase().replace(/\s/g, '');
       return a === q.answer ? { ok: true, code: 'ok' } : { ok: false, code: 'wrong' };
@@ -2547,6 +3268,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       case 'frac': return frac(q.answer) + unitStr(q.unit);
       case 'set': return setStr(q.answer.slice().sort(function (a, b) { return a - b; }));
       case 'text': return esc(q.answer);
+      case 'pair': return '(x; y) = (' + N(q.answer[0]) + '; ' + N(q.answer[1]) + ')';
       case 'mixed': return q.answerText;
       case 'choice': return q.choices[q.answer];
     }
@@ -2558,6 +3280,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       case 'frac': return q.answer.n + '/' + q.answer.d;
       case 'set': return q.answer.map(function (x) { return String(fix(x)).replace('.', ','); }).join('; ');
       case 'text': return q.answer;
+      case 'pair': return q.answer.map(function (x) { return String(fix(x)).replace('.', ','); }).join('; ');
       case 'mixed': { const w = Math.floor(q.value.n / q.value.d); return w + ' ' + (q.value.n - w * q.value.d) + '/' + q.value.d; }
       case 'choice': return q.answer;
     }
@@ -2664,9 +3387,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
 
   const api = {
     rng: rng, gcd: gcd, lcm: lcm, isPrime: isPrime, factorize: factorize, divisorsOf: divisorsOf, F: F, red: red, Feq: Feq, Fval: Fval, isSimplest: isSimplest,
-    N: N, esc: esc, fold: fold, frac: frac, LEVELS: LEVELS, SK: SK, ORDER: ORDER, CUR: CUR, MSG: MSG,
+    N: N, esc: esc, fold: fold, frac: frac, LEVELS: LEVELS, SK: SK, ORDER: ORDER, CUR: CUR, MSG: MSG, GRADES: GRADES, seriesOf: seriesOf,
     lessons: lessons, lessonById: lessonById, skillsOf: skillsOf, examDefault: examDefault, neighbours: neighbours,
-    parseNumber: parseNumber, parseFrac: parseFrac, parseSet: parseSet, grade: grade, answerText: answerText, answerInput: answerInput,
+    parseNumber: parseNumber, parseFrac: parseFrac, parseSet: parseSet, parsePair: parsePair, grade: grade, answerText: answerText, answerInput: answerInput,
     makeQuestion: makeQuestion, buildSet: buildSet, planLesson: planLesson, planDaily: planDaily, planExam: planExam, orderExam: orderExam, planImprove: planImprove, planSkill: planSkill,
     stats: stats, streak: streak
   };
@@ -2694,19 +3417,27 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   const MODE_IC = { daily: 'pencil', lesson: 'paper', mid: 'clock', final: 'flag', improve: 'star', skill: 'target', redo: 'pencil' };
   const MODE_TONE = { daily: 'lav', lesson: 'pink', mid: 'yel', final: 'blue', improve: 'lav', skill: 'pink', redo: 'yel' };
   const TIER = { vung: 'Vững', canon: 'Cần ôn', yeu: 'Chưa vững', it: 'Ít dữ liệu' };
-  const ERR = { sign: 'Nhầm dấu', 'not-simplest': 'Chưa rút gọn phân số', form: 'Viết chưa đúng dạng đề yêu cầu', missing: 'Liệt kê thiếu phần tử', extra: 'Liệt kê thừa phần tử', invalid: 'Viết đáp án chưa đúng cách', empty: 'Bỏ trống câu hỏi' };
-  const PH = { num: 'Ví dụ: −12 hoặc 2,5', frac: 'Ví dụ: −3/4', set: 'Ví dụ: 1; 2; 3', text: 'Ví dụ: XIV', mixed: 'Ví dụ: 2 1/3' };
+  const ERR = { sign: 'Nhầm dấu', 'not-simplest': 'Chưa rút gọn phân số', form: 'Viết chưa đúng dạng đề yêu cầu', missing: 'Liệt kê thiếu phần tử', extra: 'Liệt kê thừa phần tử', invalid: 'Viết đáp án chưa đúng cách', empty: 'Bỏ trống câu hỏi', swap: 'Viết nhầm thứ tự x, y' };
+  const PH = { num: 'Ví dụ: −12 hoặc 2,5', frac: 'Ví dụ: −3/4', set: 'Ví dụ: 1; 2; 3', text: 'Ví dụ: XIV', mixed: 'Ví dụ: 2 1/3', pair: 'Ví dụ: (2; −3)' };
   const PRAISE = ['Chính xác!', 'Giỏi lắm!', 'Đúng rồi!', 'Tuyệt vời!'];
-  const SUBJ6 = [['toan', 'Toán', 'pi', 'lav', true], ['van', 'Ngữ văn', 'pencil', 'pink'], ['anh', 'Tiếng Anh', 'lang', 'blue'], ['khtn', 'Khoa học tự nhiên', 'flask', 'green'],
+  const SUBJ = [['toan', 'Toán', 'pi', 'lav', true], ['van', 'Ngữ văn', 'pencil', 'pink'], ['anh', 'Tiếng Anh', 'lang', 'blue'], ['khtn', 'Khoa học tự nhiên', 'flask', 'green'],
     ['lsdl', 'Lịch sử và Địa lí', 'globe', 'yel'], ['tin', 'Tin học', 'laptop', 'blue'], ['cn', 'Công nghệ', 'gear', 'yel'], ['gdcd', 'Giáo dục công dân', 'heart', 'pink']];
   const SERIES = { kntt: { pub: 'NXB Giáo dục Việt Nam', color: '#ef6f8c' }, ctst: { pub: 'NXB Giáo dục Việt Nam', color: '#ee9d22' }, cd: { pub: 'NXB Đại học Sư phạm', color: '#3e8fdc' } };
-  const STRANDS = [
+  SERIES.kntt9 = SERIES.kntt; SERIES.ctst9 = SERIES.ctst; SERIES.cd9 = SERIES.cd;
+  const STRANDS6 = [
     ['Số tự nhiên', ['tap-hop', 'so-tu-nhien', 'tinh-N', 'luy-thua', 'thu-tu-phep-tinh', 'chia-het', 'uoc-boi', 'so-nguyen-to', 'ucln', 'bcnn']],
     ['Số nguyên', ['so-nguyen', 'cong-tru-Z', 'dau-ngoac', 'nhan-chia-Z']],
     ['Phân số, số thập phân', ['phan-so', 'so-sanh-phan-so', 'cong-tru-phan-so', 'nhan-chia-phan-so', 'bai-toan-phan-so', 'so-thap-phan', 'tinh-thap-phan', 'lam-tron', 'ti-so-phan-tram']],
     ['Hình học', ['hinh-phang', 'chu-vi-dien-tich', 'doi-xung', 'diem-duong-thang', 'doan-thang', 'goc']],
     ['Thống kê, xác suất', ['thong-ke', 'xac-suat']]
   ];
+  const STRANDS9 = [
+    ['Phương trình bậc nhất', ['pt-quy-bac-nhat', 'he-pt', 'bai-toan-he-pt']],
+    ['Bất phương trình', ['bat-dang-thuc', 'bpt-bac-nhat']],
+    ['Căn thức', ['can-bac-hai', 'khai-phuong', 'bien-doi-can', 'can-bac-ba']],
+    ['Phương trình bậc hai', ['ham-so-ax2', 'pt-bac-hai', 'viete', 'bai-toan-pt-bac-hai']]
+  ];
+  const strands = function () { return data && data.grade === 9 ? STRANDS9 : STRANDS6; };
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const DAYNAME = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -2789,9 +3520,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     alert: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>'
   });
   const LOGO = function (big) { return '<span class="logo' + (big ? ' big' : '') + '" aria-hidden="true">' + icon('cap') + '</span>'; };
-  function bookArt(color) {
+  function bookArt(color, grade) {
     return '<svg class="bookart" viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="8" width="58" height="86" rx="7" fill="' + color + '"/><rect x="12" y="8" width="11" height="86" rx="4" fill="#000" opacity=".14"/>' +
-      '<rect x="25" y="22" width="40" height="22" rx="5" fill="#fff" opacity=".93"/><text x="45" y="37.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="' + color + '">Toán 6</text>' +
+      '<rect x="25" y="22" width="40" height="22" rx="5" fill="#fff" opacity=".93"/><text x="45" y="37.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="' + color + '">Toán ' + (grade || 6) + '</text>' +
       '<circle cx="45" cy="68" r="12" fill="#fff" opacity=".3"/><text x="45" y="73.5" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">π</text></svg>';
   }
 
@@ -2815,7 +3546,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   const pwInput = function (name) { return '<input type="password" name="' + name + '" maxlength="30" autocomplete="new-password" required>'; };
   const numInput = function (name, v, lo, hi) { return '<input type="number" name="' + name + '" value="' + v + '" min="' + lo + '" max="' + hi + '" inputmode="numeric">'; };
   const seriesRadios = function (sel) {
-    return Object.keys(E.CUR).map(function (k) { return '<label class="radio"><input type="radio" name="series" value="' + k + '"' + (k === sel ? ' checked' : '') + '><span>' + esc(E.CUR[k].name) + '</span></label>'; }).join('');
+    return E.seriesOf(data ? data.grade : 6).map(function (k) { return '<label class="radio"><input type="radio" name="series" value="' + k + '"' + (k === sel ? ' checked' : '') + '><span>' + esc(E.CUR[k].name) + '</span></label>'; }).join('');
   };
   const curLesson = function () { return data && data.series ? E.lessonById(data.series, data.lessonId) : null; };
   const seriesName = function () { return data && E.CUR[data.series] ? E.CUR[data.series].name : 'chưa chọn bộ sách'; };
@@ -2834,9 +3565,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   function fixAcc(a, key) {
     a.key = key;
     if (!AV[a.child.avatar]) a.child.avatar = 'meo';
-    if (!E.CUR[a.series]) a.series = null;
+    a.grade = E.GRADES.indexOf(a.grade) >= 0 ? a.grade : 6;
+    if (!E.CUR[a.series] || E.CUR[a.series].grade !== a.grade) a.series = null;
     if (!a.series) a.lessonId = null;
-    a.grade = 6;
     if (typeof a.email !== 'string') a.email = '';
     if (!a.settings) a.settings = defSettings();
     delete a.parentPin;
@@ -3048,12 +3779,12 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   }
   function vRegister() {
     const grades = [];
-    for (let g = 1; g <= 12; g++) grades.push('<label class="grade' + (g === 6 ? '' : ' off') + '"><input type="radio" name="grade" value="' + g + '"' + (g === 6 ? ' checked' : ' disabled') + '><span>' + g + '</span></label>');
+    for (let g = 1; g <= 12; g++) { const on = E.GRADES.indexOf(g) >= 0; grades.push('<label class="grade' + (on ? '' : ' off') + '"><input type="radio" name="grade" value="' + g + '"' + (g === 6 ? ' checked' : on ? '' : ' disabled') + '><span>' + g + '</span></label>'); }
     return '<section class="card auth wide">' + LOGO(true) + '<h1>Đăng ký</h1><p class="lead">Tạo tài khoản cho bé. Phụ huynh nên điền giúp bé.</p><form class="form" data-form="register" novalidate>' +
       field('Nickname', '<input type="text" name="nick" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Ví dụ: Bin">') +
       '<p class="note">Nickname dùng để đăng nhập và để chào bé, từ 2 đến 20 ký tự.</p>' +
       '<div class="grid2">' + field('Mật khẩu (ít nhất 4 ký tự)', pwInput('pw')) + field('Nhập lại mật khẩu', pwInput('pw2')) + '</div>' +
-      '<fieldset><legend>Lớp</legend><div class="grades">' + grades.join('') + '</div><p class="note">Hiện mới có Lớp 6. Các lớp khác sắp có.</p></fieldset>' +
+      '<fieldset><legend>Lớp</legend><div class="grades">' + grades.join('') + '</div><p class="note">Hiện có Lớp 6 và Lớp 9 (Toán lớp 9: phần Số và Đại số). Các lớp khác sắp có.</p></fieldset>' +
       field('Email phụ huynh', '<input type="email" name="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="phuhuynh@email.com">') +
       '<p class="note">Dùng để xác minh khi bé quên mật khẩu và để phụ huynh nhận báo cáo, gửi từ Góc phụ huynh. Website không tự gửi email.</p>' +
       '<p class="err" role="alert"></p><button class="btn wide" type="submit">Đăng ký</button></form>' +
@@ -3067,9 +3798,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (store.accounts[k]) return formErr(f, 'Nickname này đã có trên máy. Con chọn nickname khác, hoặc quay lại Đăng nhập.');
     if (pw.length < 4) return formErr(f, 'Mật khẩu cần ít nhất 4 ký tự.');
     if (pw !== pw2) return formErr(f, 'Hai lần nhập mật khẩu chưa khớp.');
-    if (grade !== 6) return formErr(f, 'Hiện mới có Lớp 6.');
+    if (E.GRADES.indexOf(grade) < 0) return formErr(f, 'Hiện mới có Lớp 6 và Lớp 9.');
     if (!EMAIL.test(email)) return formErr(f, 'Email phụ huynh chưa đúng dạng, ví dụ: ten@email.com.');
-    const acc = { v: 1, key: k, salt: newSalt(), child: { name: nick, avatar: 'meo' }, email: email, grade: 6, series: null, lessonId: null, page: '',
+    const acc = { v: 1, key: k, salt: newSalt(), child: { name: nick, avatar: 'meo' }, email: email, grade: grade, series: null, lessonId: null, page: '',
       settings: defSettings(), attempts: [], created: new Date().toISOString(), lastBackup: null, alerts: [], focus: { day: '', n: 0 }, seenAt: null, outbox: [], notify: { done: true, focus: true } };
     acc.child.pin = hashWith(acc, pw);
     store.accounts[k] = acc; store.last = k;
@@ -3108,12 +3839,12 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const h = new Date().getHours();
     return { text: h < 5 ? 'Chào buổi tối' : h < 11 ? 'Chào buổi sáng' : h < 13 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối', night: h >= 18 || h < 5 };
   }
-  function mathSub() { const cur = curLesson(); return !data.series ? 'Chọn bộ sách để bắt đầu' : !cur ? 'Chọn bài đang học' : cur.title; }
+  function mathSub() { const cur = curLesson(); return (data.grade === 9 ? 'Số và Đại số · ' : '') + (!data.series ? 'Chọn bộ sách để bắt đầu' : !cur ? 'Chọn bài đang học' : cur.title); }
   function vHome() {
     const g = greeting(), A = data.attempts, nToday = sum(A.filter(function (a) { return new Date(a.at).toDateString() === today(); }).map(function (a) { return a.total; })), done = doneToday('daily');
     const hero = '<section class="hero"><div class="hart">' + heroArt(data.child.avatar) + '</div><div class="htxt"><p class="eyebrow">Lớp ' + data.grade + '</p><h2>' + g.text + ', ' + esc(data.child.name) + '! ' + icon(g.night ? 'moon' : 'sun', 'sunic') + '</h2>' +
       '<p class="hmsg">Hôm nay con muốn học môn gì?</p><div class="row"><button class="btn" data-act="math">' + icon('play') + (data.series ? 'Vào Vở Toán' : 'Bắt đầu với Vở Toán') + '</button></div></div>' + PLANT + '</section>';
-    const subjects = '<section class="subjects"><h2 class="sech">Môn học lớp ' + data.grade + '</h2><div class="sgrid">' + SUBJ6.map(function (s) {
+    const subjects = '<section class="subjects"><h2 class="sech">Môn học lớp ' + data.grade + '</h2><div class="sgrid">' + SUBJ.map(function (s) {
       const ic = '<span class="tic">' + (s[2] === 'pi' ? '<span class="pi">π</span>' : icon(s[2])) + '</span>';
       if (s[4]) return '<button class="subj-card ' + s[3] + ' on" data-act="math">' + ic + '<b>' + s[1] + '</b><small>Vở Toán · ' + esc(mathSub()) + '</small>' + icon('chev', 'go') + '</button>';
       return '<div class="subj-card ' + s[3] + ' off" aria-disabled="true">' + ic + '<b>' + s[1] + '</b><small>Sắp có</small></div>';
@@ -3126,9 +3857,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     return hero + subjects + tiles;
   }
   function vSeries() {
-    return '<p class="lead">Sách Toán 6 của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.</p><div class="sergrid">' + Object.keys(E.CUR).map(function (k) {
+    return '<p class="lead">Sách Toán ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (data.grade === 9 ? ' Vở Toán lớp 9 hiện có phần Số và Đại số.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade).map(function (k) {
       const on = data.series === k;
-      return '<button class="sercard' + (on ? ' on' : '') + '" data-act="set-series" data-k="' + k + '" aria-pressed="' + on + '">' + bookArt(SERIES[k].color) + '<b>' + esc(E.CUR[k].name) + '</b><small>' + SERIES[k].pub + '</small></button>';
+      return '<button class="sercard' + (on ? ' on' : '') + '" data-act="set-series" data-k="' + k + '" aria-pressed="' + on + '">' + bookArt(SERIES[k].color, data.grade) + '<b>' + esc(E.CUR[k].name) + '</b><small>' + SERIES[k].pub + '</small></button>';
     }).join('') + '</div>';
   }
 
@@ -3158,7 +3889,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     return l ? l.title : String(a.title || '');
   };
   function donut() {
-    const cnt = STRANDS.map(function () { return 0; });
+    const STRANDS = strands(), cnt = STRANDS.map(function () { return 0; });
     data.attempts.forEach(function (a) { a.items.forEach(function (it) { for (let i = 0; i < STRANDS.length; i++) if (STRANDS[i][1].indexOf(it.s) >= 0) { cnt[i]++; break; } }); });
     const tot = sum(cnt), used = cnt.filter(function (c) { return c; }).length;
     let acc = 0, segs = '';
@@ -3304,7 +4035,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   function vLesson() {
     const L = E.lessons(data.series), pick = ui.pick || data.lessonId, chs = [];
     L.forEach(function (l) { let c = chs.filter(function (x) { return x.ch === l.ch; })[0]; if (!c) chs.push(c = { ch: l.ch, vol: l.vol, title: l.chTitle, items: [] }); c.items.push(l); });
-    return '<p class="lead">Mở sách Toán 6 (' + esc(E.CUR[data.series].name) + '), tìm bài đang học rồi chọn ở dưới. Có thể ghi thêm số trang.</p>' +
+    return '<p class="lead">Mở sách Toán ' + data.grade + ' (' + esc(E.CUR[data.series].name) + (E.CUR[data.series].part ? ', phần ' + esc(E.CUR[data.series].part) : '') + '), tìm bài đang học rồi chọn ở dưới. Có thể ghi thêm số trang.</p>' +
       '<div class="card picker"><label class="fld"><span>Tìm nhanh theo số bài hoặc tên bài</span><input type="search" id="lsearch" placeholder="Ví dụ: 15 hoặc dấu ngoặc" autocomplete="off"></label>' +
       '<div class="tabs" role="tablist">' + [1, 2].map(function (v) { return '<button class="tab' + (v === ui.vol ? ' on' : '') + '" role="tab" aria-selected="' + (v === ui.vol) + '" data-act="vol" data-v="' + v + '">Tập ' + v + '</button>'; }).join('') + '</div>' +
       '<div class="lessons">' + chs.map(function (c) {
@@ -3355,7 +4086,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       if (!cur) return;
       specs = E.planLesson(cur.skills, R); kind = 'test'; title = 'Đề: ' + cur.title;
     } else if (mode === 'improve') {
-      specs = E.planImprove(st.weak.map(function (w) { return w.id; }), cur ? cur.skills : []);
+      const ser = data.series || E.seriesOf(data.grade)[0];
+      specs = E.planImprove(st.weak.map(function (w) { return w.id; }), cur ? cur.skills : E.skillsOf(ser, E.lessons(ser).map(function (l) { return l.id; })));
     } else if (mode === 'skill') {
       specs = E.planSkill(extra.skill); title = 'Luyện: ' + E.SK[extra.skill].name;
     } else if (mode === 'redo') {
@@ -3626,7 +4358,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       (errs.length ? '<h3>Lỗi hay gặp</h3><ul class="errs">' + errs.map(function (k) { return '<li>' + ERR[k] + ': <b>' + st.errs[k] + '</b> lần</li>'; }).join('') + '</ul>' : '') + '</section>' +
       '<section class="card"><h2>Tất cả kỹ năng đã luyện</h2>' + st.list.map(function (p) { return meterRow(p.name, p.acc, p.n + ' câu gần nhất · ' + TIER[p.tier], p.tier); }).join('') + '</section>' +
       '<section class="card"><h2>Lịch sử bài làm</h2>' + historyTable(A) + '</section>' +
-      (inParent ? '<section class="card"><h2>Gửi cho gia sư Claude</h2><p>Sao chép báo cáo dạng chữ rồi dán vào Project “Gia sư Toán 6” để gia sư cập nhật sổ theo dõi và soạn bài phù hợp.</p><button class="btn out" data-act="copy-report">Sao chép báo cáo</button></section>' : '');
+      (inParent && data.grade === 6 ? '<section class="card"><h2>Gửi cho gia sư Claude</h2><p>Sao chép báo cáo dạng chữ rồi dán vào Project “Gia sư Toán 6” để gia sư cập nhật sổ theo dõi và soạn bài phù hợp.</p><button class="btn out" data-act="copy-report">Sao chép báo cáo</button></section>' : '');
   }
   function reportText() {
     const st = E.stats(data.attempts), cur = curLesson(), lines = [];
@@ -3661,8 +4393,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const S = data.settings, cur = curLesson();
     return '<form class="card form" data-form="settings" novalidate>' + field('Nickname', '<input type="text" name="nick" maxlength="20" value="' + esc(data.child.name) + '" autocapitalize="off" spellcheck="false">') +
       field('Email phụ huynh', '<input type="email" name="email" maxlength="80" value="' + esc(data.email) + '" autocapitalize="off" spellcheck="false" placeholder="phuhuynh@email.com">') +
-      '<div class="fld"><span>Lớp</span><b>Lớp ' + data.grade + '</b><small class="note">Hiện mới có Lớp 6.</small></div>' +
-      '<fieldset><legend>Bộ sách Toán 6</legend><div class="radios">' + seriesRadios(data.series) + '</div></fieldset>' +
+      '<div class="fld"><span>Lớp</span><b>Lớp ' + data.grade + '</b><small class="note">Lớp được chọn khi đăng ký. Muốn học lớp khác, hãy đăng ký thêm một tài khoản.</small></div>' +
+      '<fieldset><legend>Bộ sách Toán ' + data.grade + '</legend><div class="radios">' + seriesRadios(data.series) + '</div></fieldset>' +
       '<div class="fld"><span>Bài đang học</span><div class="row"><b>' + (cur ? esc(cur.title) : 'Chưa chọn') + '</b><button type="button" class="btn out sm" data-act="pick-lesson">Đổi bài</button></div></div>' +
       '<div class="grid2">' + field('Số câu đề giữa kỳ', numInput('midCount', S.midCount, 5, 30)) + field('Thời gian giữa kỳ (phút)', numInput('midMins', S.midMins, 10, 120)) +
       field('Số câu đề cuối kỳ', numInput('finalCount', S.finalCount, 5, 40)) + field('Thời gian cuối kỳ (phút)', numInput('finalMins', S.finalMins, 10, 120)) + '</div>' +
@@ -3679,7 +4411,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const clamp = function (name, lo, hi, d) { const v = parseInt(fd.get(name), 10); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
     if (k !== data.key) { delete store.accounts[data.key]; data.key = k; store.last = k; }
     data.child.name = nick; data.email = email;
-    if (E.CUR[series] && series !== data.series) { data.series = series; data.lessonId = null; data.page = ''; }
+    if (E.CUR[series] && E.CUR[series].grade === data.grade && series !== data.series) { data.series = series; data.lessonId = null; data.page = ''; }
     data.settings = { midCount: clamp('midCount', 5, 30, 15), midMins: clamp('midMins', 10, 120, 45), finalCount: clamp('finalCount', 5, 40, 20), finalMins: clamp('finalMins', 10, 120, 60), timer: fd.get('timer') === 'on' };
     save(); toast('Đã lưu cài đặt.'); render();
     flushMail();
@@ -3693,7 +4425,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   }
   const hhmm = function (iso) { const d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   const mailto = function (subj, body) { return 'mailto:' + encodeURIComponent(data.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body.replace(/ /g, ' ')); };
-  function mailtoHref() { return mailto('Gia sư cho bé – Báo cáo học Toán 6 – ' + data.child.name + ' – ' + dateStr(new Date().toISOString()), reportText()); }
+  function mailtoHref() { return mailto('Gia sư cho bé – Báo cáo học Toán ' + data.grade + ' – ' + data.child.name + ' – ' + dateStr(new Date().toISOString()), reportText()); }
   function resultMail(a) { const m = resultMsg(a); return mailto(m.subject, m.body); }
   function alertMail(al) { const m = alertMsg(al); return mailto(m.subject, m.body); }
   function resultMsg(a) {
@@ -3897,7 +4629,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       '<section class="card"><h2>Gửi báo cáo cho phụ huynh</h2>' + (data.email
         ? '<p>Email phụ huynh: <b>' + esc(data.email) + '</b>. Bấm “Mở email” để mở ứng dụng email với báo cáo soạn sẵn, rồi tự bấm gửi. Nếu máy không mở được ứng dụng email, hãy sao chép báo cáo và dán vào email.</p><div class="row"><a class="btn" href="' + esc(mailtoHref()) + '">' + icon('mail') + 'Mở email</a><button class="btn out" data-act="copy-report">Sao chép báo cáo</button></div>'
         : '<p>Chưa có email phụ huynh. Thêm email trong mục Cài đặt.</p><button class="btn out" data-act="copy-report">Sao chép báo cáo</button>') +
-      '<p class="note">Báo cáo bắt đầu bằng “PH:” nên cũng dán được vào gia sư Claude (Project “Gia sư Toán 6”).</p></section>' +
+      (data.grade === 6 ? '<p class="note">Báo cáo bắt đầu bằng “PH:” nên cũng dán được vào gia sư Claude (Project “Gia sư Toán 6”).</p>' : '') + '</section>' +
       '<section class="card danger"><h2>Xóa tài khoản</h2><p>Xóa tài khoản ' + esc(data.child.name) + ' và mọi bài làm của tài khoản này trên máy. Các tài khoản khác không bị ảnh hưởng.</p><button class="btn red" data-act="delete-acct">Xóa tài khoản</button></section>';
   }
   function cleanRestore(text) {
@@ -3907,7 +4639,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const num = function (v, lo, hi, def) { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; };
     const S = d.settings || {};
     return {
-      avatar: AV[d.child.avatar] ? d.child.avatar : 'meo', series: d.series, lessonId: E.lessonById(d.series, d.lessonId) ? d.lessonId : null, page: String(d.page || '').replace(/\D/g, '').slice(0, 3),
+      avatar: AV[d.child.avatar] ? d.child.avatar : 'meo', grade: E.CUR[d.series].grade, series: d.series, lessonId: E.lessonById(d.series, d.lessonId) ? d.lessonId : null, page: String(d.page || '').replace(/\D/g, '').slice(0, 3),
       settings: { midCount: num(S.midCount, 5, 30, 15), midMins: num(S.midMins, 10, 120, 45), finalCount: num(S.finalCount, 5, 40, 20), finalMins: num(S.finalMins, 10, 120, 60), timer: S.timer !== false },
       attempts: d.attempts.filter(function (a) { return a && Array.isArray(a.items); }).map(function (a) {
         return { id: String(a.id || Math.random().toString(36).slice(2)).replace(/[^\w-]/g, '').slice(0, 20), at: isNaN(Date.parse(a.at)) ? new Date().toISOString() : new Date(a.at).toISOString(),
@@ -4044,7 +4776,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       const d = ui.pending;
       ui.pending = null;
       if (!d) return;
-      data.child.avatar = d.avatar; data.series = d.series; data.lessonId = d.lessonId; data.page = d.page; data.settings = d.settings; data.attempts = d.attempts; data.lastBackup = d.lastBackup;
+      data.child.avatar = d.avatar; data.grade = d.grade; data.series = d.series; data.lessonId = d.lessonId; data.page = d.page; data.settings = d.settings; data.attempts = d.attempts; data.lastBackup = d.lastBackup;
       save(); toast('Đã khôi phục dữ liệu vào tài khoản này.'); go('parent');
     },
     'delete-acct': function () { openOverlay('<h2>Xóa tài khoản?</h2><p>Tài khoản <b>' + esc(data.child.name) + '</b> và mọi bài làm của tài khoản này trên máy sẽ bị xóa, không lấy lại được.</p><div class="row end"><button class="btn out" data-act="close-overlay">Hủy</button><button class="btn red" data-act="confirm-delete">Xóa tài khoản</button></div>'); },
