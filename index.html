@@ -587,6 +587,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+.linkpage .row { justify-content: center; }
+.linkpage .lead .ic { color: var(--good); vertical-align: -3px; }
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%237a5ee8%22/%3E%3Cpath d=%22M10 27 32 17l22 10-22 10z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%224%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M19 32v9c3.5 3 8 4.6 13 4.6s9.5-1.6 13-4.6v-9M54 27v11%22 fill=%22none%22 stroke=%22white%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 </head>
@@ -5413,7 +5415,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
 </script>
 <script>/* Gia sư cho bé – đăng nhập và đăng ký (nhiều tài khoản trên một máy), trang chủ môn học, Vở Toán dạng bảng điều khiển.
    Mọi dữ liệu chỉ lưu trong trình duyệt của máy đang dùng; trang không dùng AI.
-   Bản trên claude.ai không gọi mạng. Bản tự đặt (build.py đặt SELFHOST = true) gửi email cho phụ huynh qua máy chủ email của gia đình. */
+   Bản trên claude.ai không gọi mạng. Bản tự đặt (build.py đặt SELFHOST = true và điền MAIL từ site.json) gửi email cho phụ huynh
+   qua máy chủ email của hệ thống (Google Apps Script): thư đi từ Gmail của hệ thống, phụ huynh xác nhận email một lần. */
 (function () {
   'use strict';
   const E = window.VoToan;
@@ -5423,7 +5426,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   const ovl = document.getElementById('ovl');
   const toastEl = document.getElementById('toast');
   const SELFHOST = true;
-  let store = { v: 2, accounts: {}, last: '', relay: { url: '', key: '' } }, data = null, memStore = null, migrated = false;
+  /* máy chủ email của hệ thống: url là Web app URL của Apps Script; from là Gmail gửi thư, chỉ để hiển thị */
+  const MAIL = {"url": "https://script.google.com/macros/s/AKfycby2Zq1IVz2TZw6YsMBe6DzAp4j4wuVF-8PSFPP0JTm5LfulXi6J5RUOhtUusOPWpQoUtg/exec", "from": "giasuchomoinguoi@gmail.com"};
+  let store = { v: 2, accounts: {}, last: '' }, data = null, memStore = null, migrated = false;
   let storageOk = true, noStorage = false, pendingLeave = null, tick = null, lastFocus = null, toastT = null, uidN = 0, ros = [];
   const ui = { screen: 'boot', who: null, s: null, last: null, pick: null, vol: 1, tab: 'report', err: '', fails: 0, lockUntil: 0, scope: null, scopeKind: 'mid', back: 'math', wk: 0, lq: '', loginNick: '' };
 
@@ -5606,7 +5611,9 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     a.outbox = (Array.isArray(a.outbox) ? a.outbox : []).filter(function (it) {
       return it && typeof it.id === 'string' && typeof it.to === 'string' && typeof it.subject === 'string' && typeof it.body === 'string' && typeof it.at === 'string';
     }).slice(-50);
-    a.notify = { done: !(a.notify && a.notify.done === false), focus: !(a.notify && a.notify.focus === false) };
+    /* v2: thư kết quả gửi khi bé bấm "Gửi kết quả cho phụ huynh"; "tự gửi mỗi khi làm xong bài" mặc định tắt */
+    const nv2 = !!a.notify && a.notify.v === 2;
+    a.notify = { v: 2, done: nv2 && a.notify.done === true, focus: !(a.notify && a.notify.focus === false) };
     if (!a.focus || typeof a.focus.n !== 'number' || typeof a.focus.day !== 'string') a.focus = { day: '', n: 0 };
     if (typeof a.seenAt !== 'string') a.seenAt = null;
     return a;
@@ -5618,7 +5625,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     let s = null;
     try { s = raw ? JSON.parse(raw) : null; } catch (e) { s = null; }
     if (!s || s.v !== 2 || !s.accounts || typeof s.accounts !== 'object') s = { v: 2, accounts: {}, last: '' };
-    if (!s.relay || typeof s.relay.url !== 'string' || typeof s.relay.key !== 'string') s.relay = { url: '', key: '' };
+    delete s.relay; /* bản cũ: địa chỉ và mã máy chủ do từng máy nhập; nay dùng máy chủ email của hệ thống */
     Object.keys(s.accounts).forEach(function (k) { if (validAcc(s.accounts[k])) fixAcc(s.accounts[k], k); else delete s.accounts[k]; });
     if (old) {
       let d = null;
@@ -5827,7 +5834,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (E.GRADES.indexOf(grade) < 0) return formErr(f, 'Hiện mới có Lớp 6, 7, 8 và 9.');
     if (!EMAIL.test(email)) return formErr(f, 'Email phụ huynh chưa đúng dạng, ví dụ: ten@email.com.');
     const acc = { v: 1, key: k, salt: newSalt(), child: { name: nick, avatar: 'meo' }, email: email, grade: grade, series: null, lessonId: null, page: '',
-      settings: defSettings(), attempts: [], created: new Date().toISOString(), lastBackup: null, alerts: [], focus: { day: '', n: 0 }, seenAt: null, outbox: [], notify: { done: true, focus: true } };
+      settings: defSettings(), attempts: [], created: new Date().toISOString(), lastBackup: null, alerts: [], focus: { day: '', n: 0 }, seenAt: null, outbox: [], notify: { v: 2, done: false, focus: true } };
     acc.child.pin = hashWith(acc, pw);
     store.accounts[k] = acc; store.last = k;
     data = acc; ui.who = 'child'; ui.fails = 0;
@@ -6480,40 +6487,51 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   }
   const msgOf = function (subject, lines) { return { subject: subject, body: lines.join('\n').replace(/ /g, ' ') }; };
 
-  /* ---------- email tự động qua máy chủ của gia đình (chỉ bản tự đặt) ---------- */
+  /* ---------- email cho phụ huynh qua máy chủ email của hệ thống (chỉ bản tự đặt) ---------- */
   const MAIL_ERR = {
-    'sai-ma': 'Sai mã bí mật: mã ở website phải giống MA_BI_MAT trong máy chủ.',
-    'nguoi-nhan': 'Email phụ huynh của tài khoản này chưa có trong danh sách NGUOI_NHAN của máy chủ.',
-    'het-luot': 'Máy chủ đã hết lượt gửi email hôm nay.',
+    'chua-xac-nhan': 'Đang chờ phụ huynh xác nhận email.',
+    'ngung-nhan': 'Phụ huynh đã chọn ngừng nhận thư từ Gia sư cho bé.',
+    'email-sai': 'Email phụ huynh chưa đúng dạng.',
+    'qua-nhieu': 'Hôm nay đã gửi đủ số thư cho email này, thư sẽ được gửi vào ngày mai.',
+    'het-luot': 'Máy chủ email đã hết lượt gửi hôm nay, thư sẽ được gửi vào ngày mai.',
     'du-lieu': 'Máy chủ không đọc được thư gửi lên.',
     'ban': 'Máy chủ đang bận.',
     'gui-loi': 'Gmail không gửi được thư.',
-    'mang': 'Không kết nối được máy chủ email (mất mạng hoặc sai địa chỉ).',
-    'phan-hoi': 'Địa chỉ này không trả lời như máy chủ email (kiểm tra lại địa chỉ Web app).',
+    'mang': 'Không kết nối được máy chủ email (có thể đang mất mạng).',
+    'phan-hoi': 'Máy chủ email trả lời không đúng dạng.',
     'het-han': 'Thử gửi nhiều lần không được.',
-    'chua-cai-dat': 'Máy chủ chưa đặt mã bí mật: sửa MA_BI_MAT trong Code.gs rồi triển khai lại.'
+    'ma-sai': 'Liên kết không đúng hoặc thiếu một phần.'
   };
-  const relay = function () { return store.relay || { url: '', key: '' }; };
-  const autoOn = function () { const r = relay(); return SELFHOST && !!r.url && !!r.key; };
+  /* lỗi không thể gửi lại: bỏ thư khỏi hàng chờ ngay */
+  const MAIL_STOP = ['ngung-nhan', 'email-sai', 'du-lieu'];
+  /* lỗi "để sau": giữ thư, thử lại sau mà không tính lần thử hỏng */
+  const MAIL_LATER = ['chua-xac-nhan', 'het-luot', 'qua-nhieu'];
+  const autoOn = function () { return SELFHOST && !!MAIL.url; };
   const wantMail = function (kind) { return autoOn() && !!data && !!data.email && !!data.notify && (kind === 'done' ? data.notify.done : data.notify.focus); };
   let flushing = false, flushAgain = false;
-  function postMail(r, m) {
+  function callMail(payload) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const tm = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
     let p;
     try {
-      p = fetch(r.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow', signal: ctl ? ctl.signal : undefined,
-        body: JSON.stringify({ key: r.key, id: m.id, to: m.to, subject: m.subject, body: m.body }) });
+      p = fetch(MAIL.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow', signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify(payload) });
     } catch (e) { p = Promise.reject(e); }
     return p.then(function (res) { return res.text(); })
       .then(function (t) { let j = null; try { j = JSON.parse(t); } catch (e) { j = null; } return j && typeof j.ok === 'boolean' ? j : { ok: false, loi: 'phan-hoi' }; },
         function () { return { ok: false, loi: 'mang' }; })
       .then(function (j) { clearTimeout(tm); return j; });
   }
-  function queueMail(kind, ref, m) {
-    if (!wantMail(kind)) return;
-    data.outbox.push({ id: (data.key + '-' + kind + '-' + ref).slice(0, 80), kind: kind, ref: ref, to: data.email, subject: m.subject, body: m.body, at: new Date().toISOString(), tries: 0, err: '' });
-    if (data.outbox.length > 50) data.outbox = data.outbox.slice(-50);
+  const postMail = function (m) { return callMail({ id: m.id, to: m.to, subject: m.subject, body: m.body }); };
+  /* force: bé hoặc phụ huynh bấm nút gửi, không phụ thuộc lựa chọn "tự gửi" trong Cài đặt */
+  function queueMail(kind, ref, m, force) {
+    if (force ? !(autoOn() && data.email) : !wantMail(kind)) return;
+    const id = (data.key + '-' + kind + '-' + ref).slice(0, 80);
+    if (!data.outbox.some(function (x) { return x.id === id; })) {
+      data.outbox.push({ id: id, kind: kind, ref: ref, to: data.email, subject: m.subject, body: m.body, at: new Date().toISOString(), tries: 0, err: '' });
+      if (data.outbox.length > 50) data.outbox = data.outbox.slice(-50);
+      save();
+    }
     setTimeout(flushMail, 0);
   }
   const refOf = function (acc, it) { return (it.kind === 'done' ? acc.attempts : acc.alerts).filter(function (x) { return x.id === it.ref; })[0]; };
@@ -6521,24 +6539,29 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (!autoOn()) return Promise.resolve();
     if (flushing) { flushAgain = true; return Promise.resolve(); }
     flushing = true;
-    const r = relay(), jobs = [];
+    const jobs = [];
     Object.keys(store.accounts).forEach(function (k) { const acc = store.accounts[k]; (acc.outbox || []).forEach(function (it) { jobs.push({ acc: acc, it: it }); }); });
     let chain = Promise.resolve();
     jobs.forEach(function (j) {
       chain = chain.then(function () {
         const acc = j.acc, it = j.it;
         if (acc.outbox.indexOf(it) < 0) return null;
-        const done = function (ok) {
+        const done = function (ok, err) {
           acc.outbox.splice(acc.outbox.indexOf(it), 1);
           const ref = refOf(acc, it);
-          if (ref) { if (ok) ref.mailed = new Date().toISOString(); else ref.mailFail = it.err || 'het-han'; }
+          if (ref) { if (ok) { ref.mailed = new Date().toISOString(); ref.mailFail = null; } else ref.mailFail = err || it.err || 'het-han'; }
         };
         if (Date.now() - Date.parse(it.at) > 3 * 864e5 || it.tries >= 12) { done(false); save(); mailChanged(); return null; }
         if (acc.email) it.to = acc.email;
-        it.tries++;
-        return postMail(r, it).then(function (res) {
+        return postMail(it).then(function (res) {
           if (acc.outbox.indexOf(it) < 0) return;
-          if (res.ok) done(true); else { it.err = MAIL_ERR[res.loi] ? res.loi : 'mang'; it.detail = String(res.chiTiet || '').slice(0, 200); }
+          if (res.ok) done(true);
+          else if (MAIL_STOP.indexOf(res.loi) >= 0) done(false, res.loi);
+          else {
+            it.err = MAIL_ERR[res.loi] ? res.loi : 'mang'; it.detail = String(res.chiTiet || '').slice(0, 200);
+            /* chờ phụ huynh xác nhận, hoặc hết lượt gửi trong ngày: không tính là một lần gửi hỏng; thư chỉ hết hạn sau 3 ngày */
+            if (MAIL_LATER.indexOf(it.err) < 0) it.tries++;
+          }
           save(); mailChanged();
         });
       });
@@ -6546,6 +6569,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     return chain.then(function () { flushing = false; if (flushAgain) { flushAgain = false; return flushMail(); } return null; },
       function () { flushing = false; return null; });
   }
+  const waiting = function () { return Object.keys(store.accounts).some(function (k) { return (store.accounts[k].outbox || []).length > 0; }); };
   function mailState(kind, ref) {
     if (ref.mailed) return { st: 'sent', at: ref.mailed };
     const it = (data.outbox || []).filter(function (x) { return x.kind === kind && x.ref === ref.id; })[0];
@@ -6556,12 +6580,22 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   function mailBadge(m, what, short) {
     if (m.st === 'sent') return '<span class="mstat ok">' + icon('check') + (short ? 'Đã gửi email ' : 'Đã gửi email ' + what + ' lúc ') + hhmm(m.at) + (short ? '' : '.') + '</span>';
     if (m.st === 'wait') return '<span class="mstat">' + icon('mail') + (short ? 'Đang gửi email…' : 'Đang gửi email ' + what + '…') + '</span>';
+    if (m.st === 'retry' && m.err === 'chua-xac-nhan') {
+      return '<span class="mstat later">' + icon('clock') + (short ? 'Chờ phụ huynh xác nhận email' : 'Chờ phụ huynh xác nhận email. Gia sư đã gửi thư xác nhận tới ' + esc(data.email) +
+        '. Phụ huynh mở thư (xem cả mục Thư rác) và bấm liên kết xác nhận, sau đó thư ' + what + ' sẽ tự gửi.') + '</span>';
+    }
     if (m.st === 'retry') return '<span class="mstat later">' + icon('clock') + (short ? 'Chờ gửi lại email' : 'Chưa gửi được email. ' + (MAIL_ERR[m.err] || '') + ' Gia sư sẽ tự gửi lại.') + '</span>';
-    if (m.st === 'fail') return '<span class="mstat bad">' + icon('x') + 'Không gửi được email' + (short ? '' : ' ' + what + '.') + '</span>';
+    if (m.st === 'fail') return '<span class="mstat bad">' + icon('x') + 'Không gửi được email' + (short ? '' : ' ' + what + '. ' + (MAIL_ERR[m.err] || '')) + '</span>';
     return '';
   }
   function resultMailRow(a) {
     const m = mailState('done', a);
+    if (m.st === 'fail' && m.err === 'ngung-nhan') return '<p class="mailrow" id="mailstat">' + mailBadge(m, 'kết quả') + '</p>';
+    if (autoOn() && (m.st === 'off' || m.st === 'fail')) {
+      return '<p class="mailrow" id="mailstat" aria-live="polite">' + (m.st === 'fail' ? mailBadge(m, 'kết quả') : '') +
+        '<button type="button" class="btn ghost2 sm" id="sendres" data-act="send-result" data-id="' + esc(a.id) + '">' + icon('mail') + 'Gửi kết quả cho phụ huynh</button>' +
+        '<small>Gia sư gửi thư kết quả tới ' + esc(data.email) + '.</small></p>';
+    }
     if (m.st === 'off' || m.st === 'fail') {
       return '<p class="mailrow" id="mailstat">' + (m.st === 'fail' ? mailBadge(m, 'kết quả') : '') + '<a class="btn ghost2 sm" id="sendres" href="' + esc(resultMail(a)) + '">' + icon('mail') + 'Gửi kết quả cho phụ huynh</a><small>Mở ứng dụng email với kết quả soạn sẵn gửi tới ' + esc(data.email) + ', con bấm Gửi là xong.</small></p>';
     }
@@ -6579,56 +6613,79 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (ui.screen === 'parent' && ui.tab === 'inbox' && ovl.hidden) render();
   }
   function relayStatText() {
-    if (!autoOn()) return SELFHOST ? '<span class="mstat">Email tự động đang tắt. Nhập địa chỉ máy chủ và mã bí mật rồi bấm Lưu để bật.</span>' : '';
+    if (!autoOn()) return '';
+    if (!data.email) return '<span class="mstat">Chưa có email phụ huynh: điền ở phần trên rồi bấm Lưu cài đặt.</span>';
     const n = data.outbox.length, last = data.outbox.filter(function (it) { return it.err; }).slice(-1)[0];
-    return '<span class="mstat ok">' + icon('check') + 'Email tự động đang bật.</span>' + (n ? ' <span class="mstat later">' + icon('clock') + 'Đang chờ gửi ' + n + ' thư' + (last ? ': ' + (MAIL_ERR[last.err] || '') : '.') + '</span>' : '');
+    return '<span class="mstat ok">' + icon('check') + 'Email cho phụ huynh đang bật.</span>' + (n ? ' <span class="mstat later">' + icon('clock') + 'Đang chờ gửi ' + n + ' thư' + (last ? ': ' + (MAIL_ERR[last.err] || '') : '.') + '</span>' : '');
   }
   function vRelay() {
-    if (!SELFHOST) return '';
-    const r = relay(), N = data.notify;
-    return '<form class="card form" data-form="relay" novalidate><h2>Email tự động</h2>' +
-      '<p class="muted">Website tự gửi thư tới email phụ huynh (' + (data.email ? '<b>' + esc(data.email) + '</b>' : '<b>chưa có, hãy điền ở trên</b>') + ') qua máy chủ email của gia đình (Google Apps Script). Cách tạo máy chủ xem trong tệp HUONG-DAN.md. Địa chỉ và mã dùng chung cho mọi tài khoản trên máy này.</p>' +
-      field('Địa chỉ máy chủ (Web app URL)', '<input type="url" name="url" maxlength="300" value="' + esc(r.url) + '" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" spellcheck="false" autocomplete="off">') +
-      field('Mã bí mật', '<input type="text" name="key" maxlength="100" value="' + esc(r.key) + '" autocapitalize="off" spellcheck="false" autocomplete="off">') +
-      '<label class="chk"><input type="checkbox" name="done"' + (N.done ? ' checked' : '') + '> Gửi email khi bé làm xong một bài</label>' +
+    if (!autoOn()) return '';
+    const N = data.notify;
+    return '<form class="card form" data-form="relay" novalidate><h2>Email cho phụ huynh</h2>' +
+      '<p class="muted">Gia sư gửi thư từ ' + (MAIL.from ? '<b>' + esc(MAIL.from) + '</b>' : 'email của hệ thống') + ' tới email phụ huynh (' + (data.email ? '<b>' + esc(data.email) + '</b>' : '<b>chưa có, hãy điền ở trên</b>') + '). ' +
+      'Thư đầu tiên là thư xác nhận: phụ huynh bấm liên kết trong thư thì các thư báo cáo mới được gửi. Ở màn hình kết quả, bé bấm “Gửi kết quả cho phụ huynh” để gửi thư.</p>' +
+      '<label class="chk"><input type="checkbox" name="done"' + (N.done ? ' checked' : '') + '> Tự gửi email mỗi khi bé làm xong một bài</label>' +
       '<label class="chk"><input type="checkbox" name="focus"' + (N.focus ? ' checked' : '') + '> Gửi email khi bé rời bài học lần thứ 3 trong ngày</label>' +
       '<p class="err" role="alert"></p><p class="mline" id="relaystat" aria-live="polite">' + relayStatText() + '</p>' +
       '<div class="row"><button class="btn" type="submit">Lưu</button><button class="btn out" type="button" data-act="relay-test">' + icon('mail') + 'Gửi thử email</button></div></form>';
   }
-  function relayForm(f) {
-    const fd = new FormData(f), url = String(fd.get('url') || '').trim(), key = String(fd.get('key') || '').trim();
-    if (url && !/^https:\/\/[^\s]+$/i.test(url)) return { err: 'Địa chỉ máy chủ phải bắt đầu bằng https://, ví dụ https://script.google.com/macros/s/…/exec' };
-    if (url && !key) return { err: 'Nhập mã bí mật, giống MA_BI_MAT trong máy chủ.' };
-    return { url: url, key: key, done: fd.get('done') === 'on', focus: fd.get('focus') === 'on' };
-  }
   function onRelay(f) {
-    const v = relayForm(f);
-    if (v.err) return formErr(f, v.err);
-    store.relay = { url: v.url, key: v.key };
-    data.notify = { done: v.done, focus: v.focus };
+    const fd = new FormData(f);
+    data.notify = { v: 2, done: fd.get('done') === 'on', focus: fd.get('focus') === 'on' };
     save(); render();
-    toast(v.url ? 'Đã lưu. Email tự động đang bật.' : 'Đã tắt email tự động.');
+    toast('Đã lưu.');
     flushMail();
   }
   function relayTest(b) {
-    const f = b.closest('form'), v = relayForm(f), st = document.getElementById('relaystat');
-    if (v.err) return formErr(f, v.err);
-    if (!v.url) return formErr(f, 'Nhập địa chỉ máy chủ và mã bí mật trước.');
+    const f = b.closest('form'), st = document.getElementById('relaystat');
     if (!data.email) return formErr(f, 'Chưa có email phụ huynh. Điền email ở phần trên rồi bấm Lưu cài đặt.');
     formErr(f, '');
     b.disabled = true;
     if (st) { st.setAttribute('data-busy', '1'); st.innerHTML = '<span class="mstat">' + icon('mail') + 'Đang gửi thư thử…</span>'; }
     const to = data.email;
-    postMail(v, { id: (data.key + '-thu-' + Date.now().toString(36)).slice(0, 80), to: to, subject: 'Gia sư cho bé – thư thử',
-      body: 'Chào phụ huynh,\n\nĐây là thư thử từ website Gia sư cho bé (tài khoản ' + data.child.name + '). Phụ huynh nhận được thư này nghĩa là email tự động đã chạy.\n\nGửi từ website Gia sư cho bé.' })
+    postMail({ id: (data.key + '-thu-' + Date.now().toString(36)).slice(0, 80), to: to, subject: 'Gia sư cho bé – thư thử',
+      body: 'Chào phụ huynh,\n\nĐây là thư thử từ website Gia sư cho bé (tài khoản ' + data.child.name + '). Phụ huynh nhận được thư này nghĩa là email cho phụ huynh đã chạy.\n\nGửi từ website Gia sư cho bé.' })
       .then(function (res) {
         b.disabled = false;
         const el = document.getElementById('relaystat');
         if (!el) return;
         el.removeAttribute('data-busy');
-        el.innerHTML = res.ok ? '<span class="mstat ok">' + icon('check') + 'Đã gửi thư thử tới ' + esc(to) + '. Phụ huynh xem hộp thư, cả mục Thư rác (Spam). Nhớ bấm Lưu để bật email tự động.</span>'
+        el.innerHTML = res.ok ? '<span class="mstat ok">' + icon('check') + 'Đã gửi thư thử tới ' + esc(to) + '. Phụ huynh xem hộp thư, cả mục Thư rác (Spam).</span>'
+          : res.loi === 'chua-xac-nhan' ? '<span class="mstat later">' + icon('clock') + 'Email ' + esc(to) + ' chưa được xác nhận. Gia sư đã gửi thư xác nhận (mỗi ngày tối đa một thư). Phụ huynh mở thư, bấm liên kết xác nhận rồi bấm Gửi thử email lần nữa.</span>'
           : '<span class="mstat bad">' + icon('x') + 'Chưa gửi được. ' + esc(MAIL_ERR[res.loi] || 'Lỗi không rõ.') + (res.chiTiet ? ' (' + esc(String(res.chiTiet).slice(0, 120)) + ')' : '') + '</span>';
       });
+  }
+  /* trang mở từ liên kết trong thư: xác nhận email hoặc ngừng nhận thư (không cần đăng nhập) */
+  function linkRoute() {
+    const m = /^#(xac-nhan|ngung-nhan)\/([^/]+)\/([A-Za-z0-9_-]{16,})$/.exec(window.location.hash || '');
+    if (!m || !autoOn()) return false;
+    let email = '';
+    try { email = decodeURIComponent(m[2]).trim().toLowerCase(); } catch (e) { email = ''; }
+    showLink(m[1], email, m[3]);
+    return true;
+  }
+  function linkPage(inner) {
+    closeOverlay();
+    ui.screen = 'link';
+    app.className = 'shell solo';
+    app.innerHTML = '<div class="main">' + vTop() + '<main class="page" id="main"><section class="card auth wide linkpage">' + LOGO(true) + inner + '</section></main></div>';
+  }
+  function showLink(hd, email, ma) {
+    const xn = hd === 'xac-nhan', h1 = '<h1>' + (xn ? 'Xác nhận email phụ huynh' : 'Ngừng nhận thư') + '</h1>';
+    linkPage(h1 + '<p class="lead" aria-live="polite">' + (xn ? 'Đang xác nhận…' : 'Đang xử lý…') + '</p>');
+    callMail({ hd: hd, email: email, ma: ma }).then(function (res) {
+      let html;
+      if (res.ok && xn) {
+        html = '<p class="lead">' + icon('check') + ' Đã xác nhận email <b>' + esc(email) + '</b>.</p><p>Từ nay Gia sư cho bé gửi báo cáo học tập tới email này khi bé bấm “Gửi kết quả cho phụ huynh”. Thư đang chờ sẽ tự gửi khi bé mở lại website trên máy của bé.</p>';
+      } else if (res.ok) {
+        html = '<p class="lead">' + icon('check') + ' Đã ngừng gửi thư tới <b>' + esc(email) + '</b>.</p><p>Gia sư cho bé sẽ không gửi thêm thư nào tới email này.</p>' +
+          (res.lai ? '<p><button type="button" class="btn out" data-act="link-again" data-e="' + esc(email) + '" data-m="' + esc(res.lai) + '">Bấm nhầm? Nhận lại thư</button></p>' : '');
+      } else {
+        html = '<p class="lead">' + (res.loi === 'ma-sai' ? 'Liên kết không đúng. Hãy bấm lại liên kết trong thư, hoặc sao chép đủ cả dòng liên kết.' : esc(MAIL_ERR[res.loi] || 'Có lỗi.') + ' Hãy tải lại trang để thử lại.') + '</p>';
+      }
+      linkPage(h1 + html + '<div class="row"><button type="button" class="btn" data-act="link-home">Mở Gia sư cho bé</button></div>');
+      if (res.ok) try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* bỏ qua */ }
+    });
   }
   const unread = function () { return data.alerts.filter(function (al) { return al.type === 'focus3' && (!data.seenAt || al.at > data.seenAt); }).length; };
   function markSeen() { ui.seenBefore = data.seenAt || ''; data.seenAt = new Date().toISOString(); save(); }
@@ -6640,8 +6697,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const auto = autoOn() && !!data.email;
     return '<section class="card"><h2>Thông báo cho phụ huynh</h2><p class="muted">' + (!data.email
         ? 'Chưa có email phụ huynh. Thêm email trong mục Cài đặt để gửi thông báo qua email.'
-        : auto ? 'Email tự động đang bật: website tự gửi thư tới ' + esc(data.email) + (data.notify.done && data.notify.focus ? ' khi bé làm xong bài và khi bé rời bài học lần thứ 3.' : data.notify.done ? ' khi bé làm xong bài.' : data.notify.focus ? ' khi bé rời bài học lần thứ 3.' : ' (đang tắt cả hai loại thư trong Cài đặt).')
-        : 'Website ' + (SELFHOST ? 'chưa bật email tự động (bật trong Cài đặt → Email tự động)' : 'không tự gửi email') + '. Bấm “Gửi email” ở thông báo để mở ứng dụng email với nội dung soạn sẵn gửi tới ' + esc(data.email) + '.') + '</p>' +
+        : auto ? 'Gia sư gửi thư tới ' + esc(data.email) + ' khi bé bấm “Gửi kết quả cho phụ huynh”' + (data.notify.done ? ', tự gửi mỗi khi bé làm xong bài' : '') + (data.notify.focus ? ' và khi bé rời bài học lần thứ 3 trong ngày' : '') + '. Bấm “Gửi email” ở một thông báo để gửi thư đó.'
+        : 'Website không tự gửi email. Bấm “Gửi email” ở thông báo để mở ứng dụng email với nội dung soạn sẵn gửi tới ' + esc(data.email) + '.') + '</p>' +
       (items.length ? '<ul class="inbox">' + items.slice(0, 30).map(function (x) {
         let ic, tone, txt, mail = '';
         const hot = x.al && x.al.type === 'focus3';
@@ -6652,6 +6709,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
         const isNew = hot && (!sb || x.at > sb);
         return '<li' + (hot ? ' class="hot"' : '') + '><span class="thumb ' + tone + '">' + icon(ic) + '</span><span class="rt">' + txt + '<small>' + relDay(x.at) + ' · ' + hhmm(x.at) + (isNew ? ' · <em class="new">Mới</em>' : '') + '</small></span>' +
           (ms.st === 'sent' || ms.st === 'wait' || ms.st === 'retry' ? mailBadge(ms, '', true)
+            : auto && mail ? '<button type="button" class="btn out sm" data-act="' + (x.a ? 'send-result' : 'send-alert') + '" data-id="' + esc(x.a ? x.a.id : x.al.id) + '">' + icon('mail') + 'Gửi email</button>'
             : mail && data.email ? '<a class="btn out sm" href="' + esc(mail) + '">' + icon('mail') + 'Gửi email</a>' : '<span></span>') + '</li>';
       }).join('') + '</ul>' : '<p class="muted">Chưa có thông báo nào.</p>') + '</section>';
   }
@@ -6791,6 +6849,22 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     },
     'confirm-refresh': function () { ui.s = null; start('daily'); toast('Đã đổi sang đề mới.'); },
     'relay-test': relayTest,
+    'send-result': function (b) {
+      const id = b.getAttribute('data-id'), a = data.attempts.filter(function (x) { return x.id === id; })[0];
+      if (a) { queueMail('done', a.id, resultMsg(a), true); mailChanged(); }
+    },
+    'send-alert': function (b) {
+      const id = b.getAttribute('data-id'), al = data.alerts.filter(function (x) { return x.id === id; })[0];
+      if (!al) return;
+      queueMail('focus3', al.id, alertMsg(al), true);
+      if (b.id === 'focusmail') b.remove();
+      mailChanged();
+    },
+    'link-home': function () {
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* bỏ qua */ }
+      ui.screen = 'login'; render();
+    },
+    'link-again': function (b) { showLink('xac-nhan', b.getAttribute('data-e'), b.getAttribute('data-m')); },
     'start-exam': startExam,
     improve: function () { start('improve'); },
     train: function (b) { start('skill', { skill: b.getAttribute('data-skill') }); },
@@ -6886,11 +6960,12 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (hot) {
       data.focus.n = 0;
       ui.focusAl = al;
-      const auto = wantMail('focus3');
+      const auto = wantMail('focus3'), manual = !auto && autoOn() && !!data.email;
       if (auto) queueMail('focus3', al.id, alertMsg(al));
       body = '<h2>Con đã rời bài học 3 lần rồi</h2><p>Lần này con rời bài ' + m + ' phút. Gia sư đã ghi lại trong Góc phụ huynh để bố mẹ biết.' +
-        (auto ? ' Gia sư cũng gửi email báo cho bố mẹ.' : data.email ? ' Con bấm “Báo cho bố mẹ” để gửi email tới ' + esc(data.email) + ' nhé.' : '') + '</p>' + (auto ? focusMailRow(al) : '') +
-        '<div class="row end">' + (data.email && !auto ? '<a class="btn out" id="focusmail" href="' + esc(alertMail(al)) + '">' + icon('mail') + 'Báo cho bố mẹ</a>' : '') + '<button class="btn" data-act="close-overlay">Con làm tiếp</button></div>';
+        (auto ? ' Gia sư cũng gửi email báo cho bố mẹ.' : data.email ? ' Con bấm “Báo cho bố mẹ” để gửi email tới ' + esc(data.email) + ' nhé.' : '') + '</p>' + (auto || manual ? focusMailRow(al) : '') +
+        '<div class="row end">' + (manual ? '<button type="button" class="btn out" id="focusmail" data-act="send-alert" data-id="' + esc(al.id) + '">' + icon('mail') + 'Báo cho bố mẹ</button>'
+          : data.email && !auto ? '<a class="btn out" id="focusmail" href="' + esc(alertMail(al)) + '">' + icon('mail') + 'Báo cho bố mẹ</a>' : '') + '<button class="btn" data-act="close-overlay">Con làm tiếp</button></div>';
     } else {
       body = '<h2>Con quay lại rồi!</h2><p>Con đã rời bài học ' + m + ' phút. Mình tập trung làm tiếp nhé! Đây là lần nhắc thứ <b>' + data.focus.n + '/3</b>. Đến lần thứ 3, gia sư sẽ báo cho bố mẹ.</p><div class="row end"><button class="btn" data-act="close-overlay">Con làm tiếp</button></div>';
     }
@@ -6931,9 +7006,12 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (migrated) { save(); if (storageOk && !noStorage) try { window.localStorage.removeItem(OLD); } catch (e) { /* bỏ qua */ } }
     ui.loginNick = store.accounts[store.last] ? store.accounts[store.last].child.name : '';
     ui.screen = 'login';
-    render();
+    if (!linkRoute()) render();
     flushMail();
     window.addEventListener('online', function () { flushMail(); });
+    window.addEventListener('hashchange', function () { linkRoute(); });
+    /* thư đang chờ (ví dụ chờ phụ huynh xác nhận email trên máy khác): thử lại mỗi 3 phút khi trang đang mở */
+    if (autoOn()) setInterval(function () { if (document.visibilityState === 'visible' && navigator.onLine !== false && waiting()) flushMail(); }, 180000);
   } catch (err) {
     app.innerHTML = '<main class="page"><p class="err">Có lỗi khi mở trang: ' + esc(err && err.message) + '</p></main>';
   }
