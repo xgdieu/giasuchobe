@@ -7144,7 +7144,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Khung cho các môn ngoài Toán: biến phần kiến thức soạn sẵn (src/mon6/*.js) thành câu hỏi, dùng chung bộ máy của engine.js.
+/* Khung cho các môn ngoài Toán: biến phần kiến thức soạn sẵn (src/mon6, src/mon8) thành câu hỏi, dùng chung bộ máy của engine.js.
    T(mã, tên, loại, ghi nhớ, cặp, câu, dạng tính):
      cặp  – mỗi dòng "thuật ngữ = mô tả"; tự sinh câu nhận biết (hai chiều), câu đúng/sai và câu tìm ý ghép sai
      câu  – mỗi dòng "mức|câu hỏi|đáp án đúng|sai|sai|sai|lời giải"
@@ -7232,6 +7232,49 @@ details p { margin: 0 0 4px; line-height: 1.6; }
         function (R) { const s = R.int(0, 9), a = R.int(2, 7), n = R.int(3, 6); return num('Thực hiện thuật toán:' + steps(['Đặt S = ' + s, 'Lặp lại ' + n + ' lần: tăng S thêm ' + a, 'Thông báo S']) + '<p>Kết quả S bằng bao nhiêu?</p>', s + a * n, '', 'S tăng thêm ' + a + ' ở mỗi lần lặp.', s + ' + ' + a + ' · ' + n + ' = ' + (s + a * n) + '.'); },
         function (R) { const a = R.int(3, 8), n = R.int(3, 7); return num('Thực hiện thuật toán:' + steps(['Đặt S = 0', 'Lặp: tăng S thêm ' + a + ' cho đến khi S = ' + a * n, 'Kết thúc']) + '<p>Bước tăng S được thực hiện bao nhiêu lần?</p>', n, 'lần', 'Viết giá trị của S sau từng lần lặp.', a * n + ' : ' + a + ' = ' + n + ' (lần).'); }]
     },
+    dien8: {
+      2: [function (R) { const a = R.int(2, 95) * 10; return num('Đổi ' + a + ' mA ra ampe.', a / 1000, 'A', '1 A = 1 000 mA.', a + ' : 1 000 = ' + N(a / 1000) + ' (A).'); },
+        function (R) { const k = R.pick([0.5, 1.5, 6, 22, 35, 110, 220, 500]); return num('Đổi ' + N(k) + ' kV ra vôn.', k * 1000, 'V', '1 kV = 1 000 V.', N(k) + ' · 1 000 = ' + N(k * 1000) + ' (V).'); }],
+      3: [function (R) { const n = R.int(2, 6); return num('Mỗi viên pin có hiệu điện thế 1,5 V. Mắc nối tiếp ' + n + ' viên (cực dương viên này nối cực âm viên kia) thì bộ pin có hiệu điện thế bao nhiêu?', 1.5 * n, 'V', 'Hiệu điện thế các pin mắc nối tiếp cộng lại với nhau.', '1,5 · ' + n + ' = ' + N(1.5 * n) + ' (V).'); },
+        function (R) { const i1 = R.int(2, 9), i2 = R.int(2, 9); return num('Hai bóng đèn mắc song song. Ampe kế đo dòng điện qua đèn 1 là 0,' + i1 + ' A, qua đèn 2 là 0,' + i2 + ' A. Cường độ dòng điện ở mạch chính là bao nhiêu?', (i1 + i2) / 10, 'A', 'Dòng điện mạch chính bằng tổng dòng điện các nhánh.', '0,' + i1 + ' + 0,' + i2 + ' = ' + N((i1 + i2) / 10) + ' (A).'); },
+        function (R) { const I = R.pick([0.3, 0.6, 1.2, 1.5]), G = [0.25, 0.5, 1, 3], ok = G.filter(function (g) { return g >= I; })[0]; return mc(R, N(ok) + ' A', G.filter(function (g) { return g !== ok; }).concat([10]).map(function (g) { return N(g) + ' A'; }), 'Cần đo dòng điện khoảng ' + N(I) + ' A. Có các ampe kế với giới hạn đo 0,25 A; 0,5 A; 1 A; 3 A. Nên chọn ampe kế nào?', 'Giới hạn đo phải lớn hơn giá trị cần đo và gần giá trị đó nhất.', 'Giới hạn đo nhỏ nhất mà vẫn lớn hơn ' + N(I) + ' A là ' + N(ok) + ' A.'); }]
+    },
+    tim8: {
+      2: [function (R) { const b = R.int(60, 90); return num('Tim một người đập trung bình ' + b + ' nhịp mỗi phút. Trong 1 giờ tim đập khoảng bao nhiêu nhịp?', b * 60, 'nhịp', '1 giờ có 60 phút.', b + ' · 60 = ' + N(b * 60) + ' (nhịp).'); }],
+      3: [function (R) { const b = R.int(6, 9) * 10, v = R.pick([60, 70, 80]); return num('Tim đập ' + b + ' nhịp mỗi phút, mỗi nhịp đẩy khoảng ' + v + ' ml máu. Mỗi phút tim đẩy bao nhiêu lít máu?', b * v / 1000, 'lít', 'Lấy số nhịp nhân lượng máu mỗi nhịp rồi đổi ra lít.', b + ' · ' + v + ' = ' + N(b * v) + ' (ml) = ' + N(b * v / 1000) + ' lít.'); }]
+    },
+    tho8: {
+      2: [function (R) { const n = R.int(14, 20); return num('Lúc nghỉ, một người thở ' + n + ' nhịp mỗi phút, mỗi nhịp hít vào khoảng 500 ml không khí. Mỗi phút người đó hít vào bao nhiêu lít không khí?', n / 2, 'lít', '500 ml = 0,5 lít.', n + ' · 0,5 = ' + N(n / 2) + ' (lít).'); }],
+      3: [function (R) { const n = R.int(15, 18), m = n + R.int(8, 14); return num('Lúc nghỉ, bạn An thở ' + n + ' nhịp mỗi phút, mỗi nhịp 0,5 lít khí. Khi chạy, bạn thở ' + m + ' nhịp mỗi phút, mỗi nhịp 1 lít. Mỗi phút khi chạy bạn hít vào nhiều hơn lúc nghỉ bao nhiêu lít?', m - n / 2, 'lít', 'Tính lượng khí mỗi phút ở từng trường hợp rồi trừ.', m + ' · 1 − ' + n + ' · 0,5 = ' + m + ' − ' + N(n / 2) + ' = ' + N(m - n / 2) + ' (lít).'); }]
+    },
+    matdosinhvat: {
+      2: [function (R) { const d = R.int(2, 40), s = R.pick([5, 10, 20, 50]); return num('Trên ' + s + ' m² ruộng có ' + N(d * s) + ' cây lúa cùng giống. Mật độ của quần thể lúa là bao nhiêu?', d, 'cây/m²', 'Lấy số cá thể chia cho diện tích.', N(d * s) + ' : ' + s + ' = ' + d + ' (cây/m²).'); }],
+      3: [function (R) { const d = R.int(2, 9), s = 100 * R.int(2, 9); return num('Đếm mẫu thấy mật độ cua ở bãi triều là ' + d + ' con/m². Bãi rộng ' + s + ' m² có khoảng bao nhiêu con cua?', d * s, 'con', 'Số cá thể = mật độ · diện tích.', d + ' · ' + s + ' = ' + N(d * s) + ' (con).'); },
+        function (R) { const a = R.int(20, 60) * 10, b = R.int(5, 15) * 10, c = R.int(2, 4) * 10, k = R.int(1, 5) * 10; return num('Đầu năm một quần thể nai có ' + a + ' con. Trong năm có ' + b + ' con sinh ra, ' + c + ' con chết, ' + k + ' con di cư đi nơi khác. Cuối năm quần thể có bao nhiêu con?', a + b - c - k, 'con', 'Cộng số sinh ra, trừ số chết và số di cư đi.', a + ' + ' + b + ' − ' + c + ' − ' + k + ' = ' + (a + b - c - k) + ' (con).'); },
+        function (R) { const n1 = R.int(3, 6), n2 = R.int(7, 9), s = 100; return mc(R, 'Mật độ tăng, các cá thể cạnh tranh nhau nhiều hơn', ['Mật độ giảm, các cá thể có nhiều thức ăn hơn', 'Mật độ không đổi vì diện tích ao không thay đổi', 'Mật độ tăng, mỗi cá thể có nhiều chỗ ở hơn'], 'Ao rộng ' + s + ' m² có ' + n1 * s + ' con cá rô phi, sau một vụ sinh sản có ' + n2 * s + ' con. Nhận xét nào đúng?', 'So sánh số cá trên 1 m² lúc trước và lúc sau.', 'Mật độ tăng từ ' + n1 + ' lên ' + n2 + ' con/m² nên cạnh tranh về thức ăn, nơi ở tăng.'); }]
+    },
+    anh8: {
+      3: [function (R) { const w = R.pick([800, 1200, 1600, 2000]), k = R.pick([2, 4]), h = w * 3 / 4; return num('Ảnh có kích thước ' + N(w) + ' × ' + N(h) + ' điểm ảnh (rộng × cao). Giữ nguyên tỉ lệ, giảm chiều rộng còn ' + N(w / k) + ' thì chiều cao là bao nhiêu điểm ảnh?', h / k, 'điểm ảnh', 'Chiều rộng giảm mấy lần thì chiều cao giảm bấy nhiêu lần.', N(w) + ' : ' + N(w / k) + ' = ' + k + ' (lần); ' + N(h) + ' : ' + k + ' = ' + N(h / k) + '.'); },
+        function (R) { const w = R.int(4, 12) * 100, a = R.int(1, 3) * 50, b = R.int(1, 3) * 50; return num('Ảnh rộng ' + N(w) + ' điểm ảnh. Cắt bỏ ' + a + ' điểm ảnh ở mép trái và ' + b + ' điểm ảnh ở mép phải. Chiều rộng còn lại là bao nhiêu?', w - a - b, 'điểm ảnh', 'Trừ đi phần cắt ở cả hai mép.', N(w) + ' − ' + a + ' − ' + b + ' = ' + N(w - a - b) + '.'); }]
+    },
+    bien8: {
+      2: [function (R) { const a = R.int(3, 20), b = R.int(2, 9); return num('Thực hiện các lệnh:' + steps(['Đặt x thành ' + a, 'Thay đổi x một lượng ' + b, 'Nói giá trị của x']) + '<p>Nhân vật nói số nào?</p>', a + b, '', '“Thay đổi” nghĩa là cộng thêm vào giá trị đang có.', a + ' + ' + b + ' = ' + (a + b) + '.'); }],
+      3: [function (R) { const a = R.int(2, 9), b = R.int(2, 9), c = R.int(2, 5); return num('Thực hiện các lệnh:' + steps(['Đặt a thành ' + a, 'Đặt b thành ' + b, 'Đặt a thành a + b', 'Đặt b thành a · ' + c, 'Nói giá trị của b']) + '<p>Nhân vật nói số nào?</p>', (a + b) * c, '', 'Ghi lại giá trị của a, b sau từng lệnh.', 'a = ' + a + ' + ' + b + ' = ' + (a + b) + '; b = ' + (a + b) + ' · ' + c + ' = ' + (a + b) * c + '.'); },
+        function (R) { const a = R.int(2, 40); let b; do { b = R.int(2, 40); } while (b === a); return num('Thực hiện các lệnh:' + steps(['Đặt a thành ' + a, 'Đặt b thành ' + b, 'Đặt tam thành a', 'Đặt a thành b', 'Đặt b thành tam', 'Nói giá trị của a']) + '<p>Nhân vật nói số nào?</p>', b, '', 'Đây là cách đổi giá trị của hai biến.', 'Sau các lệnh, a nhận giá trị của b: a = ' + b + ', b = ' + a + '.'); },
+        function (R) { const t = R.int(7, 10), v = R.int(5, 9), n = R.int(6, 10); return num('Biểu thức tính điểm: (toan · 2 + van · 2 + anh) : 5. Với toan = ' + t + ', van = ' + v + ', anh = ' + n + ', kết quả là bao nhiêu?', (2 * t + 2 * v + n) / 5, '', 'Thay giá trị của từng biến vào biểu thức.', '(' + t + ' · 2 + ' + v + ' · 2 + ' + n + ') : 5 = ' + (2 * t + 2 * v + n) + ' : 5 = ' + N((2 * t + 2 * v + n) / 5) + '.'); }]
+    },
+    scratch8: {
+      2: [function (R) { const n = R.pick([3, 4, 5, 6, 8, 9, 10, 12]); return num('Trong Scratch, vẽ đa giác đều ' + n + ' cạnh bằng cách lặp lại ' + n + ' lần: đi một cạnh rồi xoay một góc. Mỗi lần phải xoay bao nhiêu độ?', 360 / n, 'độ', 'Đi hết hình, nhân vật xoay tổng cộng 360 độ.', '360 : ' + n + ' = ' + 360 / n + ' (độ).'); }],
+      3: [function (R) { const n = R.pick([3, 4, 5, 6, 8]), g = 360 / n; return num('Nhân vật thực hiện: lặp lại … lần (đi 50 bước, xoay ' + g + ' độ). Để vẽ được một đa giác đều khép kín thì phải lặp ít nhất bao nhiêu lần?', n, 'lần', 'Tổng góc xoay phải đủ 360 độ.', '360 : ' + g + ' = ' + n + ' (lần).'); },
+        function (R) { const n = R.int(4, 8), k = R.int(1, 3); let s = 0; for (let i = 1; i <= n; i++) s += i * k; return num('Thực hiện các lệnh:' + steps(['Đặt tong thành 0, đặt i thành 1', 'Lặp lại ' + n + ' lần: thay đổi tong một lượng i · ' + k + ', thay đổi i một lượng 1', 'Nói giá trị của tong']) + '<p>Nhân vật nói số nào?</p>', s, '', 'Viết giá trị của i và tong sau từng lần lặp.', 'tong = ' + MONTHS.slice(0, n).map(function (i) { return i * k; }).join(' + ') + ' = ' + s + '.'); },
+        function (R) { const a = R.int(5, 9), m = R.int(3, 6), x = a + m * R.int(3, 7); return num('Đặt x thành ' + a + '. Lặp lại cho đến khi x = ' + x + ': thay đổi x một lượng ' + m + '. Vòng lặp chạy bao nhiêu lần?', (x - a) / m, 'lần', 'Tính xem x tăng thêm bao nhiêu, rồi chia cho mỗi lần tăng.', '(' + x + ' − ' + a + ') : ' + m + ' = ' + (x - a) / m + ' (lần).'); }]
+    },
+    chitieu8: {
+      2: [function (R) { const t = 10 * R.int(15, 30), a = 10 * R.int(4, 8), b = 10 * R.int(2, 5); return num('Mỗi tháng Lan có ' + t + ' nghìn đồng tiền tiêu vặt. Lan chi ' + a + ' nghìn mua đồ dùng học tập, ' + b + ' nghìn cho sở thích. Số tiền còn lại để tiết kiệm là bao nhiêu?', t - a - b, 'nghìn đồng', 'Lấy khoản thu trừ các khoản chi.', t + ' − ' + a + ' − ' + b + ' = ' + (t - a - b) + ' (nghìn đồng).'); }],
+      3: [function (R) { const m = 10 * R.int(4, 10), n = R.int(4, 9); return num('Minh muốn mua đôi giày giá ' + m * n + ' nghìn đồng, mỗi tháng để dành được ' + m + ' nghìn đồng. Sau bao nhiêu tháng Minh đủ tiền?', n, 'tháng', 'Lấy giá đôi giày chia cho số tiền để dành mỗi tháng.', m * n + ' : ' + m + ' = ' + n + ' (tháng).'); },
+        function (R) { const t = 100 * R.int(4, 9), p = R.pick([10, 20, 30]); return num('Hà được mừng tuổi ' + t + ' nghìn đồng và quyết định để ra ' + p + '% làm quỹ dự phòng. Số tiền đó là bao nhiêu?', t * p / 100, 'nghìn đồng', 'Tính ' + p + '% của ' + t + '.', t + ' · ' + p + ' : 100 = ' + t * p / 100 + ' (nghìn đồng).'); },
+        function (R) { const g = 10 * R.int(8, 15), k = R.pick([10, 20]), h = 10 * R.int(1, 3); return num('Cửa hàng A bán ba lô giá ' + g * 2 + ' nghìn đồng, giảm ' + k + '%. Cửa hàng B bán ba lô giống hệt giá ' + (g * 2 * (100 - k) / 100 + h) + ' nghìn đồng. Mua ở cửa hàng A rẻ hơn bao nhiêu?', h, 'nghìn đồng', 'Tính giá sau khi giảm ở cửa hàng A trước.', 'Giá ở A: ' + g * 2 + ' · ' + (100 - k) + ' : 100 = ' + N(g * 2 * (100 - k) / 100) + ' (nghìn đồng). Rẻ hơn: ' + N(g * 2 * (100 - k) / 100 + h) + ' − ' + N(g * 2 * (100 - k) / 100) + ' = ' + h + ' (nghìn đồng).'); }]
+    },
     diennang: {
       2: [function (R) { const p = 10 * R.int(4, 100), t = R.int(2, 6); return num('Đồ dùng điện có công suất ' + N(p) + ' W hoạt động trong ' + t + ' giờ thì tiêu thụ bao nhiêu điện năng?', p * t, 'Wh', 'Điện năng = công suất · thời gian.', N(p) + ' · ' + t + ' = ' + N(p * t) + ' (Wh).'); },
         function (R) { const k = R.int(2, 9), h = R.pick([100, 500]); return num('Đổi ' + N(k * 1000 + h) + ' Wh ra kWh.', k + h / 1000, 'kWh', '1 kWh = 1 000 Wh.', N(k * 1000 + h) + ' : 1 000 = ' + N(k + h / 1000) + ' (kWh).'); }],
@@ -7242,8 +7285,8 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   };
 
   /* ---------- câu hỏi từ cặp thuật ngữ – mô tả và từ câu soạn sẵn ---------- */
-  function build(mon, t) {
-    const id = mon + '-' + t.id, gens = { 1: [], 2: [], 3: [] }, noteW = t.notes.map(words);
+  function build(mon, t, lop) {
+    const id = tienTo(mon, lop) + '-' + t.id, gens = { 1: [], 2: [], 3: [] }, noteW = t.notes.map(words);
     const lines = function (s) { return s.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); };
     const bad = function (l) { throw new Error(id + ': dòng chưa đúng dạng: ' + l); };
     const P = lines(t.pairs).map(function (l) { const k = l.indexOf(' = '); if (k < 1) bad(l); return { k: l.slice(0, k), v: l.slice(k + 3) }; });
@@ -7282,22 +7325,24 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     });
     if (!gens[3].length) bad('thiếu câu vận dụng');
     E.skill(id, t.name, t.notes, gens);
-    SK[id].grade = 6;
+    SK[id].grade = lop;
     SK[id].mon = mon;
     SK[id].soan = { cap: P, cau: I };
   }
-  E.themMon = function (mon, f) {
-    f(function (id, name, loai, notes, pairs, items, sinh) { return { id: id, name: name, loai: loai, notes: notes, pairs: pairs, items: items, sinh: sinh }; }).forEach(function (t) { build(mon, t); });
+  /* mã kỹ năng, mã sách của lớp 6 bắt đầu bằng mã môn (van-…); lớp khác thêm số lớp (van8-…) */
+  const tienTo = function (mon, lop) { return mon + (!lop || lop === 6 ? '' : lop); };
+  E.themMon = function (mon, f, lop) {
+    f(function (id, name, loai, notes, pairs, items, sinh) { return { id: id, name: name, loai: loai, notes: notes, pairs: pairs, items: items, sinh: sinh }; }).forEach(function (t) { build(mon, t, lop || 6); });
   };
   /* Bộ sách: chương = [tên, [['Bài …', 'mã kỹ năng …'], …]]; mã bài có khóa riêng "b1, b2…" để sau này thêm học kỳ 1 không làm đổi mã đã lưu */
-  E.themSach = function (mon, bo, chapters) {
-    const goc = E.CUR[bo];
-    E.CUR[mon + bo] = { grade: 6, mon: mon, bo: bo, part: 'học kỳ 2', name: goc.name, short: goc.short,
-      chapters: chapters.map(function (c, i) { return [2, c[0], c[1].map(function (l) { return [l[0], l[1].split(' ').map(function (s) { return mon + '-' + s; }).join(' ')]; }), 'b' + (i + 1)]; }) };
+  E.themSach = function (mon, bo, chapters, lop) {
+    const goc = E.CUR[bo], tien = tienTo(mon, lop);
+    E.CUR[tien + bo] = { grade: lop || 6, mon: mon, bo: bo, part: 'học kỳ 2', name: goc.name, short: goc.short,
+      chapters: chapters.map(function (c, i) { return [2, c[0], c[1].map(function (l) { return [l[0], l[1].split(' ').map(function (s) { return tien + '-' + s; }).join(' ')]; }), 'b' + (i + 1)]; }) };
   };
   /* Mạch kiến thức của mỗi môn cho biểu đồ tròn (tối đa 6 mạch) */
   E.MACH = {};
-  E.themMach = function (mon, list) { E.MACH[mon] = list.map(function (m) { return [m[0], m[1].split(' ').map(function (s) { return mon + '-' + s; })]; }); };
+  E.themMach = function (mon, list, lop) { const tien = tienTo(mon, lop); E.MACH[tien] = list.map(function (m) { return [m[0], m[1].split(' ').map(function (s) { return tien + '-' + s; })]; }); };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Ngữ văn 6, học kỳ 2. Câu hỏi và ví dụ tự soạn; không chép văn bản trong sách. */
@@ -8688,6 +8733,1004 @@ Trẻ em = chăm học, lễ phép, biết bảo vệ quyền của mình và t�
   ]);
   E.themMach('gdcd', [['Ứng phó nguy hiểm', 'nguy-hiem-nguoi nguy-hiem-tn'], ['Tiết kiệm', 'tiet-kiem'], ['Công dân, quyền, nghĩa vụ', 'cong-dan quyen-nghia-vu'], ['Quyền trẻ em', 'quyen-tre-em thuc-hien-quyen']]);
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* Ngữ văn 8, học kỳ 2. Câu hỏi và ví dụ tự soạn; không chép văn bản trong sách. */
+VoToan.themMon('van', function (T) { return [
+T('truyen', 'Đọc hiểu truyện: Mắt sói, Lặng lẽ Sa Pa', 'tác phẩm hoặc khái niệm', [
+  'Cốt truyện đa tuyến có ít nhất hai mạch sự kiện song song; cốt truyện đơn tuyến chỉ có một mạch.',
+  'Đọc truyện cần chú ý tình huống, nhân vật, chi tiết tiêu biểu và tư tưởng tác giả gửi gắm.'], `
+Mắt sói = tiểu thuyết của Đa-ni-en Pen-nắc về cuộc gặp gỡ giữa một cậu bé và con thú trong vườn bách thú
+Lặng lẽ Sa Pa = truyện ngắn của Nguyễn Thành Long về anh thanh niên làm khí tượng trên núi cao
+Chiếc lá cuối cùng = truyện ngắn của O. Hen-ri về tình thương giữa những họa sĩ nghèo
+Cốt truyện đa tuyến = kiểu truyện tồn tại đồng thời ít nhất hai mạch sự kiện
+Cốt truyện đơn tuyến = kiểu truyện chỉ có một mạch sự kiện, thường đơn giản hơn`, `
+1|Anh thanh niên trong “Lặng lẽ Sa Pa” làm công việc gì?|Đo gió, đo mưa, báo thời tiết|Trồng rau và nuôi ong lấy mật|Lái xe khách đường miền núi|Vẽ tranh phong cảnh vùng cao|Anh làm công tác khí tượng kiêm vật lí địa cầu.
+2|Vì sao tác giả “Lặng lẽ Sa Pa” không đặt tên riêng cho các nhân vật?|Để nói về nhiều con người lao động thầm lặng như thế|Vì tác giả không biết tên thật của những người ấy|Vì các nhân vật đều là người xấu cần giấu tên|Để người đọc tự đặt tên theo ý thích của mình|Cách gọi theo nghề, tuổi tác làm nhân vật có tính khái quát.
+2|Trong “Mắt sói”, cậu bé Phi Châu nhắm một mắt khi nhìn con sói thể hiện điều gì?|Sự thấu hiểu và cảm thông với con sói chột|Sự sợ hãi trước ánh mắt dữ tợn của con sói|Trò đùa nghịch để trêu chọc con sói bị nhốt|Dấu hiệu cậu bé cũng bị đau mắt từ nhỏ|Cậu muốn nhìn sói theo cách của nó, tạo sự bình đẳng, tin cậy.
+2|Anh thanh niên từ chối để họa sĩ vẽ mình và giới thiệu người khác. Chi tiết này cho thấy anh là người:|Khiêm tốn, biết trân trọng người khác|Nhút nhát, không thích gặp người lạ|Kiêu ngạo, coi thường bức vẽ của họa sĩ|Vội vàng, không có thời gian tiếp khách|Anh thấy đóng góp của mình nhỏ bé so với người khác.
+3|Nhan đề “Lặng lẽ Sa Pa” gợi ý nghĩa nào sâu sắc nhất?|Trong vẻ lặng lẽ là sự cống hiến âm thầm của con người|Sa Pa là nơi buồn tẻ, không có người sinh sống và làm việc|Sa Pa chỉ hợp để nghỉ ngơi, không hợp để lao động|Người dân Sa Pa ít nói chuyện với khách phương xa|Sự lặng lẽ bên ngoài đối lập với nhiệt huyết cống hiến bên trong.
+3|Tác dụng của cốt truyện đa tuyến là:|Cho thấy cuộc sống từ nhiều phía, nhiều số phận|Làm cho truyện ngắn lại và chỉ còn một nhân vật|Giúp người đọc không cần chú ý đến các chi tiết|Khiến câu chuyện luôn được kể theo thứ tự thời gian|Nhiều mạch sự kiện giúp phản ánh cuộc sống phong phú hơn.
+3|Đọc câu: “Ông cụ đặt gói thuốc lên bàn, quay đi thật nhanh, giọng khàn khàn: Uống đi, tôi mua nhầm đấy.” Ông cụ là người thế nào?|Quan tâm người khác nhưng ngại thể hiện|Đãng trí, thường xuyên mua nhầm đồ|Lạnh lùng, không muốn giúp đỡ ai|Keo kiệt, tiếc tiền mua gói thuốc|Lời nói “mua nhầm” che giấu sự quan tâm.`),
+T('tho-tu-do', 'Đọc hiểu thơ tự do', 'bài thơ hoặc khái niệm', [
+  'Thơ tự do không quy định số tiếng trong mỗi dòng, số dòng trong mỗi khổ; vần, nhịp linh hoạt.',
+  'Mạch cảm xúc là sự tiếp nối, vận động của cảm xúc trong bài thơ. Cảm hứng chủ đạo là tình cảm mãnh liệt, xuyên suốt tác phẩm.',
+  'Hình ảnh thơ gợi ra bằng ngôn từ, thể hiện cảm xúc, suy nghĩ của tác giả.'], `
+Đồng chí = bài thơ của Chính Hữu về tình cảm giữa những người lính nông dân thời kháng chiến chống Pháp
+Bếp lửa = bài thơ của Bằng Việt, người cháu nhớ về bà và tuổi thơ
+Lá đỏ = bài thơ của Nguyễn Đình Thi về cuộc gặp gỡ với cô gái trên đường Trường Sơn
+Mạch cảm xúc = sự tiếp nối, vận động của tình cảm trong bài thơ
+Thơ tự do = thể thơ không quy định số tiếng mỗi dòng và số dòng mỗi khổ`, `
+1|Hình ảnh nào khơi nguồn kỉ niệm về bà trong bài thơ của Bằng Việt?|Bếp lửa trong sương sớm|Con thuyền trên bến sông|Cánh diều giữa cánh đồng|Chiếc xe đạp đã cũ của bà|Hình ảnh bếp lửa gợi lại cả tuổi thơ bên bà.
+2|Trong bài “Đồng chí”, cơ sở nào tạo nên tình đồng chí của những người lính?|Cùng cảnh ngộ nghèo khó, cùng lí tưởng chiến đấu|Cùng sinh ra và lớn lên trong một gia đình|Cùng học một trường trước ngày vào bộ đội|Cùng thích ngắm trăng và làm thơ ban đêm|Họ từ những miền quê nghèo, gặp nhau vì chung nhiệm vụ, lí tưởng.
+2|Hình ảnh khẩu súng và vầng trăng ở cuối bài “Đồng chí” kết hợp:|Hiện thực chiến đấu và vẻ đẹp lãng mạn|Nỗi buồn chia tay và niềm vui đoàn tụ|Cuộc sống giàu sang và sự nghèo khó|Tiếng cười hài hước và lời phê phán|Súng gợi chiến tranh, trăng gợi hòa bình, thơ mộng.
+2|Cô gái đứng bên đường trong bài “Lá đỏ” tượng trưng cho:|Quê hương, đất nước tiễn đưa đoàn quân|Nỗi cô đơn của con người trong rừng sâu|Người khách lạ tình cờ bị lạc đường|Mùa thu buồn với những chiếc lá rụng|Hình ảnh cô gái được ví như quê hương.
+3|Trong “Bếp lửa”, từ hình ảnh bếp lửa tác giả chuyển sang hình ảnh ngọn lửa trong lòng bà. Sự chuyển đổi này nhằm:|Nâng ý nghĩa: bà truyền tình yêu thương và niềm tin|Sửa lại cách gọi cho đúng với sự vật được miêu tả|Kể thêm về cách nhóm bếp của người nông thôn xưa|Cho biết bếp củi đã được thay bằng loại bếp mới|Ngọn lửa mang ý nghĩa biểu tượng về tình thương, niềm tin.
+3|Khi viết đoạn văn ghi lại cảm nghĩ về một bài thơ tự do, cần chú ý điều gì nhất?|Nêu cảm nghĩ gắn với hình ảnh, từ ngữ cụ thể trong bài|Chép lại đầy đủ bài thơ rồi nói rằng bài thơ rất hay|Kể tiểu sử của tác giả thật chi tiết từ nhỏ đến lớn|Đếm số tiếng của từng dòng để chứng minh thơ tự do|Cảm nghĩ cần có dẫn chứng từ nghệ thuật và nội dung của bài.
+3|Ngắt dòng ngắn đột ngột giữa bài thơ tự do thường có tác dụng gì?|Tạo điểm nhấn cho cảm xúc hoặc ý thơ|Làm cho bài thơ đúng luật bằng trắc|Giúp bài thơ có đủ tám câu theo luật|Báo hiệu rằng bài thơ đã kết thúc|Dòng thơ ngắn khiến người đọc dừng lại, chú ý.`),
+T('chien-tranh', 'Đọc hiểu: Những ngôi sao xa xôi, Bài thơ về tiểu đội xe không kính', 'tác phẩm hoặc hình ảnh', [
+  '“Những ngôi sao xa xôi” (Lê Minh Khuê) kể về ba cô gái thanh niên xung phong trên tuyến đường Trường Sơn, theo ngôi thứ nhất.',
+  '“Bài thơ về tiểu đội xe không kính” (Phạm Tiến Duật) ca ngợi tinh thần lạc quan, dũng cảm của người lính lái xe.'], `
+Những ngôi sao xa xôi = truyện ngắn của Lê Minh Khuê về ba nữ thanh niên xung phong
+Bài thơ về tiểu đội xe không kính = tác phẩm của Phạm Tiến Duật về những người lính lái xe Trường Sơn
+Phương Định = cô gái Hà Nội, người kể chuyện trong truyện của Lê Minh Khuê
+Hình ảnh trái tim người lính = tượng trưng cho lòng yêu nước, ý chí vì miền Nam`, `
+1|“Những ngôi sao xa xôi” được kể theo ngôi thứ mấy?|Ngôi thứ nhất, lời của Phương Định|Ngôi thứ ba, người kể giấu mình|Ngôi thứ nhất, lời của chị Thao|Ngôi thứ hai, nói với người đọc|Phương Định xưng “tôi” để kể chuyện.
+2|Công việc hằng ngày của ba cô gái trong truyện là:|Đo khối đất đá, đếm bom và phá bom nổ chậm|Nấu cơm và khâu vá quần áo cho đơn vị bộ đội|Lái xe tải chở lương thực vào chiến trường|Dạy học cho trẻ em ở bản làng gần đơn vị|Họ là tổ trinh sát mặt đường, công việc rất nguy hiểm.
+2|Vì sao những chiếc xe trong bài thơ của Phạm Tiến Duật không có kính?|Vì bom đạn làm kính vỡ|Vì xe được chế tạo như vậy|Vì người lính tự tháo kính|Vì kính đã bị đem bán đi|Hình ảnh thực, cho thấy sự khốc liệt của chiến tranh.
+2|Thái độ của người lính lái xe trước khó khăn, thiếu thốn là:|Ngang tàng, lạc quan, coi thường gian khổ|Lo lắng, muốn được quay về hậu phương|Buồn bã, than vãn về những chiếc xe hỏng|Giận dữ, đổ lỗi cho người sửa chữa xe|Giọng thơ khỏe khoắn, vui đùa trước bụi, mưa.
+3|Nhan đề “Những ngôi sao xa xôi” gợi lên điều gì về các nhân vật nữ?|Vẻ đẹp trong sáng, lấp lánh dù ở nơi xa và gian khổ|Sự xa cách, lạnh lùng giữa ba cô gái trong tổ|Ước mơ trở thành nhà thiên văn học của các cô|Nỗi sợ bóng tối trong những đêm ở Trường Sơn|Hình ảnh ngôi sao là ẩn dụ cho vẻ đẹp tâm hồn.
+3|Điểm chung về nội dung của “Những ngôi sao xa xôi” và “Bài thơ về tiểu đội xe không kính” là:|Ca ngợi tuổi trẻ dũng cảm, lạc quan thời chống Mỹ|Phê phán lối sống ích kỉ của một bộ phận thanh niên|Kể lại những trận đánh lớn của các vị tướng tài giỏi|Miêu tả cảnh thiên nhiên thanh bình ở vùng núi cao|Cả hai viết về thế hệ trẻ trên tuyến đường Trường Sơn.
+3|Chọn ngôi kể thứ nhất trong “Những ngôi sao xa xôi” có tác dụng gì?|Thể hiện chân thực, tự nhiên thế giới nội tâm nhân vật|Giúp người kể biết hết suy nghĩ của mọi nhân vật khác|Làm cho câu chuyện khách quan, không có cảm xúc|Che giấu hoàn toàn suy nghĩ của người kể chuyện|Người trong cuộc kể lại nên cảm xúc sinh động, gần gũi.`),
+T('nghi-luan-van-hoc', 'Đọc hiểu văn bản nghị luận văn học', 'yếu tố của bài nghị luận', [
+  'Văn bản nghị luận văn học bàn về một vấn đề văn học: tác giả, tác phẩm, thể loại…',
+  'Luận đề là vấn đề chính được bàn luận; luận điểm triển khai luận đề; lí lẽ và bằng chứng làm sáng tỏ luận điểm.',
+  'Người đọc có vai trò tạo nên ý nghĩa của tác phẩm; mỗi người có thể có cách tiếp nhận riêng nhưng phải dựa vào văn bản.'], `
+Luận đề = vấn đề chính được nêu ra để bàn luận trong toàn bài
+Luận điểm = ý kiến cụ thể triển khai từng khía cạnh của vấn đề chính
+Lí lẽ = cơ sở, lời giải thích để làm rõ ý kiến
+Bằng chứng = câu chữ, chi tiết trong tác phẩm được dẫn ra để chứng minh
+Tiếp nhận văn học = hoạt động đọc, cảm nhận và tìm ra ý nghĩa của tác phẩm`, `
+1|Bài “Nhà thơ của quê hương làng cảnh Việt Nam” của Xuân Diệu viết về nhà thơ nào?|Nguyễn Khuyến|Nguyễn Du|Hồ Xuân Hương|Trần Tế Xương|Xuân Diệu ca ngợi Nguyễn Khuyến qua chùm thơ thu.
+2|Bài “Đọc văn – cuộc chơi tìm ý nghĩa” của Trần Đình Sử cho rằng đọc văn là:|Người đọc chủ động khám phá, tạo ra ý nghĩa|Người đọc chỉ ghi nhớ điều thầy cô đã giảng|Người đọc đoán đúng một đáp án có sẵn|Người đọc đọc thật nhanh và thật nhiều sách|Ý nghĩa văn bản được tạo nên trong quá trình đọc.
+2|Câu nào là một luận điểm có thể dùng khi phân tích bài thơ “Bếp lửa”?|Hình ảnh người bà hiện lên tần tảo, giàu yêu thương|Bài thơ được in lần đầu trong một tập thơ chung|Tác giả bài thơ là một luật sư và là nhà thơ|Bài thơ có nhiều dòng dài ngắn khác nhau|Luận điểm phải là ý kiến, nhận định về tác phẩm.
+2|Khi đưa bằng chứng từ một bài thơ vào bài viết, em cần:|Trích chính xác, đặt trong ngoặc kép rồi phân tích|Viết lại theo trí nhớ, không cần đúng nguyên văn|Trích thật nhiều câu mà không cần giải thích gì|Sửa câu thơ cho hợp với ý kiến của mình hơn|Bằng chứng cần chính xác và được phân tích để làm rõ luận điểm.
+3|Hai bạn hiểu khác nhau về một nhân vật truyện. Cách trao đổi nào hợp lí?|Mỗi bạn dẫn chi tiết trong truyện để bảo vệ cách hiểu|Bạn nào học giỏi hơn thì cách hiểu của bạn ấy đúng|Bỏ qua vì văn học thì hiểu thế nào cũng được cả|Lấy ý kiến số đông trong lớp làm kết luận cuối cùng|Cách hiểu có thể khác nhau nhưng phải có căn cứ trong văn bản.
+3|Ý kiến: “Tác giả viết thế nào thì mọi người đọc đều hiểu giống hệt nhau.” Nhận xét nào đúng?|Chưa đúng, vì trải nghiệm mỗi người đọc khác nhau|Đúng, vì mỗi tác phẩm chỉ có một ý nghĩa duy nhất|Đúng, vì người đọc không có vai trò gì khi đọc|Chưa đúng, vì tác giả không có vai trò gì cả|Tác giả tạo ra văn bản, người đọc góp phần tạo nên ý nghĩa.
+3|Sắp xếp đúng quan hệ từ khái quát đến cụ thể trong bài nghị luận:|Luận đề, luận điểm, lí lẽ và bằng chứng|Bằng chứng, luận đề, lí lẽ, luận điểm|Luận điểm, bằng chứng, luận đề, lí lẽ|Lí lẽ, luận đề, bằng chứng, luận điểm|Luận đề bao trùm, luận điểm triển khai, lí lẽ và bằng chứng làm rõ.`),
+T('thong-tin-8', 'Đọc hiểu văn bản thông tin', 'cách trình bày hoặc yếu tố', [
+  'Văn bản thông tin giải thích một hiện tượng tự nhiên hoặc giới thiệu sách, phim có mục đích, cấu trúc và cách trình bày riêng.',
+  'Thông tin có thể trình bày theo trật tự thời gian, quan hệ nhân quả, mức độ quan trọng, so sánh và đối chiếu.',
+  'Phương tiện phi ngôn ngữ (ảnh, bảng, sơ đồ) giúp thông tin rõ ràng, trực quan.'], `
+Trật tự thời gian = trình bày sự việc theo thứ tự trước, sau
+Quan hệ nhân quả = nêu nguyên nhân rồi chỉ ra kết quả của hiện tượng
+Mức độ quan trọng = sắp xếp từ thông tin chính yếu nhất đến thông tin phụ
+So sánh và đối chiếu = chỉ ra điểm giống, khác giữa hai hay nhiều đối tượng
+Phương tiện phi ngôn ngữ = hình ảnh, bảng số liệu, sơ đồ đi kèm chữ viết`, `
+2|Văn bản giải thích vì sao có hiện tượng sạt lở đất thường dùng cách trình bày nào?|Quan hệ nhân quả|Trật tự bảng chữ cái|Đối thoại trực tiếp|Lời tự sự ngôi thứ nhất|Bài giải thích hiện tượng nêu nguyên nhân dẫn đến kết quả.
+2|Bài “Choáng ngợp và đau đớn những cảnh báo từ loạt phim Hành tinh của chúng ta” thuộc loại nào?|Văn bản thông tin giới thiệu một bộ phim|Truyện ngắn viết về cuộc sống loài vật|Bài thơ tự do ca ngợi vẻ đẹp thiên nhiên|Biên bản của một cuộc họp về môi trường|Bài giới thiệu phim tài liệu và thông điệp của phim.
+2|Phần nào thường có trong bài giới thiệu một bộ phim?|Tên phim, đạo diễn, nội dung chính, đánh giá|Chữ kí của tất cả người tham gia đóng phim|Toàn bộ lời thoại của các nhân vật trong phim|Danh sách những người đã mua vé xem phim|Người viết cung cấp thông tin và nhận xét về phim.
+3|Diễn từ của thủ lĩnh Xi-át-tơn nhấn mạnh thông điệp nào?|Con người phải trân trọng, gắn bó với đất mẹ|Con người có quyền mua bán mọi thứ trên đời|Thiên nhiên là kẻ thù mà con người phải thắng|Mỗi bộ lạc nên rời bỏ mảnh đất của tổ tiên|Đất, nước, không khí thiêng liêng, không thể chỉ coi là hàng hóa.
+3|Khái niệm “dấu chân sinh thái” dùng để nói về:|Mức độ con người tiêu dùng tài nguyên của Trái Đất|Dấu vết bàn chân động vật để lại trong rừng già|Quãng đường mỗi người đi bộ trong một ngày|Số loài cây mà một gia đình trồng được mỗi năm|Dấu chân càng lớn thì áp lực lên thiên nhiên càng nhiều.
+3|Bài viết về hạn mặn ở đồng bằng sông Cửu Long nên kèm phương tiện nào để thuyết phục?|Bản đồ, biểu đồ độ mặn theo tháng|Ảnh chân dung của người viết bài|Bài hát về dòng sông quê hương|Tranh vẽ một nhân vật hoạt hình|Bản đồ, biểu đồ cung cấp số liệu trực quan.
+2|Chi tiết nào trong bài thông tin là ý kiến của người viết, không phải dữ liệu khách quan?|Đây là bộ phim đáng xem nhất trong năm nay|Bộ phim có tám tập, mỗi tập dài 50 phút|Phim được quay tại hơn 50 quốc gia|Phim công chiếu lần đầu vào tháng Tư|“Đáng xem nhất” là đánh giá, còn lại là dữ liệu.`),
+T('tro-tu-than-tu', 'Trợ từ và thán từ', 'từ loại hoặc nhóm từ', [
+  'Trợ từ là những từ đi kèm từ ngữ trong câu để nhấn mạnh hoặc biểu thị thái độ đánh giá: những, chính, đích, ngay, cả, chỉ…; hoặc đứng cuối câu: à, ư, nhỉ, nhé, ạ…',
+  'Thán từ là những từ dùng để bộc lộ tình cảm, cảm xúc (a, ái, ôi, ô hay, than ôi) hoặc để gọi đáp (này, ơi, vâng, dạ).',
+  'Thán từ thường đứng đầu câu, có khi tách thành một câu đặc biệt.'], `
+Trợ từ nhấn mạnh = đi kèm từ ngữ để làm nổi bật sự vật, sự việc, ví dụ “chính”, “ngay cả”
+Trợ từ tình thái = thường đứng cuối câu, tạo sắc thái hỏi, thân mật, lễ phép, ví dụ “nhé”, “ạ”
+Thán từ bộc lộ cảm xúc = thường đứng đầu câu, ví dụ “ôi”, “than ôi”, “trời ơi”
+Thán từ gọi đáp = dùng để gọi hoặc trả lời, ví dụ “này”, “vâng”, “dạ”`, `
+1|Trong câu “Ôi, cảnh hoàng hôn đẹp quá!”, từ nào là thán từ?|Ôi|cảnh|đẹp|quá|“Ôi” bộc lộ cảm xúc ngạc nhiên, thích thú.
+2|Câu nào có từ “chính” là trợ từ?|Chính bạn Nam đã giúp em.|Anh ấy là nhân vật chính.|Đây là cổng chính của trường.|Ý chính của đoạn là câu đầu.|Trong câu đầu, “chính” nhấn mạnh “bạn Nam”; các câu khác “chính” là tính từ.
+2|Câu nào có từ “những” là trợ từ?|Nó ăn những năm bát cơm.|Những học sinh ấy rất ngoan.|Những ngôi sao lấp lánh trên trời.|Em nhớ những ngày hè ở quê.|“Những năm bát” nhấn mạnh số lượng nhiều; các câu khác “những” chỉ số nhiều.
+2|Từ “vâng” trong câu “Vâng, con làm ngay ạ.” là:|Thán từ gọi đáp|Trợ từ nhấn mạnh|Thán từ bộc lộ cảm xúc|Đại từ xưng hô|“Vâng” dùng để đáp lời lễ phép.
+3|Thêm trợ từ nào để câu “Bạn ấy học ba tiếng” hàm ý là quá ít?|Bạn ấy chỉ học ba tiếng.|Bạn ấy học những ba tiếng.|Bạn ấy học đến ba tiếng.|Bạn ấy học tận ba tiếng.|“Chỉ” đánh giá là ít; “những, đến, tận” đánh giá là nhiều.
+3|Trong câu “Mẹ về rồi à?”, bỏ từ “à” thì câu thay đổi thế nào?|Từ câu hỏi thành câu kể|Từ câu kể thành câu hỏi|Từ câu cảm thành câu khiến|Không có thay đổi nào cả|Trợ từ “à” tạo ý hỏi cho câu.
+3|Nói với thầy cô, câu nào phù hợp nhất?|Em xin phép thầy cho em vào lớp ạ.|Em xin phép thầy cho em vào lớp nhé.|Em xin phép thầy cho em vào lớp đi.|Này, em xin phép vào lớp.|Trợ từ “ạ” thể hiện sự lễ phép.`),
+T('biet-lap', 'Thành phần biệt lập', 'thành phần biệt lập', [
+  'Thành phần biệt lập không tham gia vào cấu trúc ngữ pháp (chủ ngữ, vị ngữ) của câu.',
+  'Bốn loại: thành phần tình thái, cảm thán, gọi – đáp, phụ chú (chêm xen).',
+  'Thành phần phụ chú thường đặt giữa hai dấu gạch ngang, hai dấu phẩy, hai dấu ngoặc đơn hoặc sau dấu hai chấm.'], `
+Thành phần tình thái = thể hiện cách đánh giá của người nói, ví dụ “có lẽ”, “chắc chắn”
+Thành phần cảm thán = bộc lộ tâm lí, tình cảm của người nói, ví dụ “ôi”, “chao ôi”
+Thành phần gọi – đáp = tạo lập hoặc duy trì cuộc trò chuyện, ví dụ “này”, “thưa ông”
+Thành phần phụ chú = bổ sung chi tiết cho nội dung chính, thường đặt trong ngoặc đơn hoặc giữa hai dấu gạch ngang`, `
+1|Trong câu “Hình như trời sắp mưa.”, thành phần biệt lập là:|Hình như|trời|sắp|mưa|“Hình như” là thành phần tình thái, thể hiện sự phỏng đoán.
+2|Câu “Lan – lớp trưởng lớp tôi – hát rất hay.” có thành phần biệt lập nào?|Thành phần phụ chú|Thành phần gọi – đáp|Thành phần cảm thán|Thành phần tình thái|Cụm giữa hai dấu gạch ngang bổ sung thông tin về Lan.
+2|Câu “Chao ôi, nước mất nhà tan!” có thành phần:|Cảm thán|Tình thái|Gọi – đáp|Phụ chú|“Chao ôi” bộc lộ cảm xúc đau xót.
+2|Dấu hiệu nào giúp nhận ra thành phần biệt lập?|Bỏ đi thì nghĩa chính của câu không đổi|Bỏ đi thì câu mất chủ ngữ và vị ngữ|Luôn đứng ở cuối câu sau dấu chấm|Luôn là một câu hoàn chỉnh riêng biệt|Thành phần này không nằm trong nòng cốt câu.
+3|Sắp xếp theo mức độ tin cậy tăng dần:|hình như, có lẽ, chắc là, chắc chắn|chắc chắn, chắc là, có lẽ, hình như|có lẽ, chắc chắn, hình như, chắc là|chắc là, hình như, chắc chắn, có lẽ|Từ phỏng đoán mơ hồ đến khẳng định.
+3|Câu nào dùng thành phần phụ chú đúng dấu câu?|Hà Nội (thủ đô nước ta) rất đông dân.|Hà Nội thủ đô nước ta (rất đông dân).|Hà Nội (thủ đô) nước (ta) rất đông dân.|(Hà Nội) thủ đô nước ta rất đông dân.|Phần chú thích “thủ đô nước ta” đặt trọn trong ngoặc đơn.
+3|Thêm thành phần tình thái phù hợp khi em chưa chắc: “…, bạn Minh bị ốm nên nghỉ học.”|Có lẽ|Chắc chắn|Rõ ràng|Thật vậy|“Có lẽ” thể hiện sự phỏng đoán, chưa chắc chắn.`),
+T('kieu-cau', 'Các kiểu câu theo mục đích nói. Câu khẳng định, phủ định', 'kiểu câu', [
+  'Câu kể: kể, tả, nhận định. Câu hỏi: dùng để hỏi. Câu cảm: bộc lộ cảm xúc. Câu khiến: yêu cầu, đề nghị.',
+  'Câu phủ định có từ: không, chưa, chẳng, không phải…; câu khẳng định xác nhận sự việc là có.',
+  'Một kiểu câu có thể được dùng với mục đích khác, ví dụ hỏi để nhờ vả.'], `
+Câu kể = dùng để trình bày, miêu tả, thông báo; thường kết thúc bằng dấu chấm
+Câu hỏi = có từ để hỏi như “ai”, “gì”, “thế nào”; kết thúc bằng dấu chấm hỏi
+Câu khiến = có từ như “hãy”, “đừng”, “chớ”; dùng để yêu cầu, đề nghị
+Câu cảm = có từ như “ôi”, “biết bao”, “quá”; bộc lộ trực tiếp cảm xúc
+Câu phủ định = có từ “không”, “chưa”, “chẳng”; bác bỏ hoặc xác nhận là không có`, `
+2|Câu “Bạn có thể cho mình mượn bút được không?” có mục đích chính là:|Nhờ bạn cho mượn bút|Hỏi về khả năng của bạn|Bày tỏ sự ngạc nhiên|Kể về một chiếc bút|Hình thức là câu hỏi nhưng dùng để đề nghị, nhờ vả lịch sự.
+2|Câu nào là câu khiến?|Hãy giữ trật tự trong thư viện.|Thư viện hôm nay rất đông người.|Thư viện mở cửa lúc mấy giờ?|Thư viện đẹp biết bao!|“Hãy” là dấu hiệu của câu khiến.
+2|Câu nào là câu phủ định?|Tôi chưa đọc cuốn sách ấy.|Tôi rất thích cuốn sách ấy.|Bạn đọc cuốn sách ấy chưa?|Hãy đọc cuốn sách ấy đi!|“Chưa” trong câu đầu phủ định việc đọc sách.
+3|Câu “Không ai là không yêu quê hương.” có ý nghĩa là:|Khẳng định mọi người đều yêu quê hương|Phủ định, không ai yêu quê hương cả|Hỏi xem ai là người yêu quê hương|Yêu cầu mọi người phải yêu quê hương|Hai lần phủ định tạo thành ý khẳng định mạnh.
+3|Chuyển câu “Bạn mở cửa sổ.” thành câu khiến lịch sự:|Bạn mở giúp mình cửa sổ nhé!|Bạn mở cửa sổ khi nào thế?|Bạn đã không mở cửa sổ.|Ôi, cửa sổ mở rồi kìa!|Thêm “giúp mình… nhé” tạo lời đề nghị lịch sự.
+3|Câu hỏi nào dùng để khẳng định chứ không cần trả lời?|Ai mà chẳng muốn được sống trong hòa bình?|Mấy giờ thì chuyến xe đầu tiên khởi hành?|Bạn thích đọc truyện tranh hay tiểu thuyết?|Nhà bạn cách trường bao nhiêu ki-lô-mét?|Đây là câu hỏi tu từ, khẳng định ai cũng muốn hòa bình.
+1|Câu nào sau đây là câu cảm?|Cánh đồng lúa chín đẹp biết bao!|Cánh đồng lúa đã chín vàng.|Cánh đồng lúa đã chín chưa?|Đừng giẫm lên cánh đồng lúa.|“Biết bao” bộc lộ cảm xúc.`),
+T('nghia-tu-8', 'Nghĩa của từ, biện pháp tu từ và lựa chọn cấu trúc câu', 'từ ngữ hoặc biện pháp', [
+  'Muốn hiểu nghĩa của từ, cần đặt từ trong ngữ cảnh; nhiều từ được dùng với nghĩa chuyển.',
+  'Đảo ngữ, điệp ngữ, ẩn dụ, nhân hóa làm tăng sức gợi hình, gợi cảm.',
+  'Thay đổi trật tự từ hoặc cấu trúc câu làm thay đổi ý nhấn mạnh.'], `
+Đảo ngữ = thay đổi vị trí thông thường của từ ngữ trong câu để nhấn mạnh
+Điệp ngữ = lặp lại từ ngữ có chủ ý để nhấn mạnh, tạo nhịp điệu
+Nói giảm nói tránh = diễn đạt tế nhị để bớt đau buồn, thô tục, ví dụ “đi xa” thay cho “chết”
+Nói quá = phóng đại quy mô, tính chất sự vật để gây ấn tượng
+Câu hỏi tu từ = câu có hình thức hỏi nhưng để khẳng định, bộc lộ cảm xúc`, `
+2|Câu “Lom khom dưới núi, tiều vài chú” (Bà Huyện Thanh Quan) dùng biện pháp nào?|Đảo ngữ|Nói quá|Điệp ngữ|Nói giảm nói tránh|“Lom khom” được đưa lên đầu để nhấn mạnh dáng vẻ nhỏ bé.
+2|Từ “đầu” trong trường hợp nào được dùng với nghĩa gốc?|Em bé bị đau đầu.|Nhà em ở đầu làng.|Bạn Lan đứng đầu lớp.|Đầu tuần em đi bơi.|Nghĩa gốc của “đầu” là bộ phận trên cùng của cơ thể.
+2|Câu ca dao “Mồ hôi thánh thót như mưa ruộng cày” có biện pháp:|Nói quá kết hợp với so sánh|Nhân hóa kết hợp hoán dụ chỉ người lính|Nói giảm nói tránh để bớt sự đau buồn|Câu hỏi tu từ để bộc lộ cảm xúc|Mồ hôi được phóng đại nhiều như mưa, có từ so sánh “như”.
+3|So sánh: (1) “Bạn Hoa đã giúp tôi.” (2) “Người đã giúp tôi là bạn Hoa.” Câu (2) nhấn mạnh điều gì?|Người giúp là bạn Hoa, không phải ai khác|Việc giúp đỡ đã diễn ra từ rất lâu rồi|Tôi không cần ai giúp đỡ mình nữa|Bạn Hoa chưa từng giúp đỡ người nào|Cấu trúc “Người… là…” làm nổi bật chủ thể.
+3|Trong lời chia buồn, câu nào dùng nói giảm nói tránh phù hợp?|Ông cụ đã ra đi thanh thản đêm qua.|Ông cụ đã chết vào lúc nửa đêm qua.|Ông cụ đã toi đời trong đêm hôm qua.|Ông cụ không còn thở từ đêm qua rồi.|“Ra đi thanh thản” tế nhị, bớt đau buồn.
+3|Chọn từ có sắc thái trang trọng nhất: “Đoàn đại biểu … các anh hùng liệt sĩ.”|tưởng niệm|nhớ lại|nghĩ đến|nhắc tới|“Tưởng niệm” là từ Hán Việt trang trọng.`),
+T('viet-phan-tich', 'Viết bài văn phân tích một tác phẩm truyện', 'phần của bài văn', [
+  'Mở bài giới thiệu tác phẩm, tác giả và nêu khái quát giá trị. Thân bài phân tích nội dung chủ đề, nét đặc sắc nghệ thuật. Kết bài khẳng định ý nghĩa của tác phẩm.',
+  'Dùng lí lẽ và bằng chứng từ tác phẩm; tránh kể lại toàn bộ truyện.'], `
+Mở bài = giới thiệu truyện, tác giả và nêu nhận xét khái quát
+Thân bài = lần lượt phân tích chủ đề và nét đặc sắc nghệ thuật kèm bằng chứng
+Kết bài = khẳng định vị trí, ý nghĩa của tác phẩm, nêu cảm nghĩ
+Nét đặc sắc nghệ thuật = cách xây dựng tình huống, nhân vật, ngôi kể, lời văn
+Chủ đề = vấn đề chính mà tác phẩm muốn nói đến`, `
+2|Lỗi thường gặp nhất khi phân tích truyện là:|Kể lại cốt truyện mà không nhận xét|Nêu chủ đề ngay từ phần mở bài|Trích dẫn chính xác lời nhân vật|Chia thân bài thành nhiều đoạn văn|Phân tích cần nhận xét, đánh giá, không chỉ kể lại.
+2|Câu nào phù hợp nhất để mở đầu một đoạn phân tích nhân vật?|Trước hết, anh thanh niên là người yêu nghề và có trách nhiệm.|Truyện có một bác lái xe, một họa sĩ già và một cô kĩ sư trẻ.|Em đọc truyện này vào một buổi tối mùa đông ở nhà bà ngoại.|Sau đây em xin chép lại đoạn đầu của truyện ngắn này.|Câu chủ đề nêu luận điểm rõ ràng về nhân vật.
+2|Yếu tố nào thuộc nghệ thuật của truyện?|Cách tạo tình huống bất ngờ|Bài học về lòng nhân ái|Số phận người lao động nghèo|Ý nghĩa của tình bạn đẹp|Tình huống truyện thuộc nghệ thuật; ba ý còn lại thuộc nội dung.
+3|Để làm rõ ý “Nhân vật rất cô đơn”, bằng chứng nào phù hợp?|Đêm nào ông cũng dọn hai cái bát dù chỉ ăn một mình|Ông có một khu vườn rộng trồng nhiều loại cây ăn quả|Ông thường dậy sớm tập thể dục và đọc báo mỗi sáng|Ông năm nay bảy mươi tuổi, tóc đã bạc trắng cả đầu|Chi tiết hai cái bát gợi nỗi nhớ và sự trống vắng.
+3|Kết bài nào phù hợp nhất?|Truyện nhắc ta trân trọng những con người cống hiến thầm lặng.|Truyện có ba nhân vật và xảy ra trong một buổi chiều.|Nhà văn còn viết nhiều truyện khác nữa mà em chưa đọc.|Sau đây em sẽ phân tích nhân vật chính của truyện.|Kết bài khẳng định ý nghĩa và cảm nghĩ.
+3|Thứ tự nào hợp lí khi viết bài phân tích?|Đọc kĩ, tìm ý, lập dàn ý, viết, chỉnh sửa|Viết, đọc kĩ, lập dàn ý, chỉnh sửa, tìm ý|Lập dàn ý, viết, tìm ý, đọc kĩ, chỉnh sửa|Chỉnh sửa, viết, tìm ý, đọc kĩ, lập dàn ý|Cần hiểu tác phẩm và có dàn ý trước khi viết.`),
+T('viet-tho', 'Tập làm thơ tự do và viết đoạn văn cảm nghĩ', 'yếu tố của thơ hoặc đoạn văn', [
+  'Khi làm thơ tự do: chọn đề tài, cảm xúc; tìm hình ảnh; chọn từ ngữ, vần, nhịp phù hợp với cảm xúc.',
+  'Đoạn văn cảm nghĩ về bài thơ: mở đoạn giới thiệu tác giả, bài thơ và cảm nghĩ chung; thân đoạn nêu cảm nghĩ về nội dung, nghệ thuật; kết đoạn khái quát cảm nghĩ.'], `
+Hình ảnh thơ = bức tranh gợi ra bằng từ ngữ, giúp người đọc hình dung và cảm nhận
+Vần = sự lặp lại phần âm giống nhau giữa các tiếng, tạo nhạc điệu
+Nhịp = cách ngắt dòng, ngắt quãng khi đọc
+Mở đoạn = giới thiệu tên bài thơ, tác giả và cảm nghĩ chung
+Kết đoạn = khái quát lại cảm nghĩ về bài thơ`, `
+2|Dòng nào giàu hình ảnh thơ hơn cả?|Nắng rót mật xuống thềm nhà vắng|Hôm nay trời nắng, nhiệt độ 30 độ|Nhà tôi có một cái thềm bằng gạch|Buổi trưa tôi ngồi ở thềm nhà|“Nắng rót mật” là ẩn dụ gợi màu vàng, vị ngọt.
+2|Muốn diễn tả sự vội vã, nên chọn nhịp thơ thế nào?|Dòng ngắn, ngắt nhịp nhanh|Dòng dài, ngắt nhịp chậm|Mọi dòng đều phải tám tiếng|Không cần quan tâm đến nhịp|Nhịp nhanh, dòng ngắn phù hợp với cảm giác gấp gáp.
+2|Câu mở đoạn nào phù hợp với đoạn văn cảm nghĩ về bài “Bếp lửa”?|“Bếp lửa” của Bằng Việt để lại trong em niềm xúc động về tình bà cháu.|Bếp lửa là vật dùng để nấu ăn, có ở nhiều gia đình nông thôn trước đây.|Khổ thơ cuối cùng của bài thơ cho thấy người cháu đã trưởng thành.|Tóm lại, em rất thích bài thơ này và sẽ đọc lại nhiều lần nữa.|Câu này nêu tên bài, tác giả và cảm nghĩ chung.
+3|Bài thơ tự do của bạn em có nhiều từ sáo mòn. Em góp ý thế nào?|Thay bằng chi tiết riêng bạn đã nhìn thấy, đã trải qua|Thêm thật nhiều từ khó hiểu để bài thơ sâu sắc hơn|Bắt buộc mỗi dòng phải có đúng bảy tiếng cho đẹp|Bỏ hết hình ảnh, chỉ giữ lại các từ chỉ cảm xúc|Chi tiết thật, riêng tạo nên cảm xúc chân thành.
+3|Đoạn văn cảm nghĩ nào có căn cứ rõ nhất?|Từ láy gợi hình khiến em như thấy ngọn lửa chập chờn trước mắt.|Bài thơ hay lắm, đọc xong ai cũng thấy là một bài thơ rất hay.|Em nghĩ tác giả viết bài thơ này trong một thời gian rất dài.|Bài thơ này được nhiều người biết đến nên em cũng thấy thích.|Cảm nghĩ gắn với từ ngữ, nghệ thuật cụ thể.
+3|Sửa dòng “Tôi nhớ mẹ rất nhiều” cho gợi cảm hơn:|Chiều nay mùi khói bếp / bỗng gọi tôi về phía mẹ|Tôi nhớ mẹ nhiều lắm, nhiều thật là nhiều|Mẹ là người mà tôi nhớ rất nhiều trong đời|Tôi rất nhớ mẹ vì mẹ là người đã sinh ra tôi|Mùi khói bếp là hình ảnh cụ thể gợi nỗi nhớ.`),
+T('viet-thuyet-minh-8', 'Viết văn bản thuyết minh và văn bản kiến nghị', 'phần của văn bản', [
+  'Bài thuyết minh giải thích một hiện tượng tự nhiên hoặc giới thiệu một cuốn sách cần thông tin chính xác, trình tự rõ ràng, có thể kèm hình ảnh, số liệu.',
+  'Văn bản kiến nghị trình bày một vấn đề của đời sống và đề xuất cách giải quyết với người hoặc cơ quan có thẩm quyền.',
+  'Văn bản kiến nghị gồm: quốc hiệu, tiêu ngữ, tên văn bản, nơi nhận, người kiến nghị, lí do, nội dung kiến nghị, lời cảm ơn, chữ kí.'], `
+Văn bản kiến nghị = trình bày vấn đề và đề xuất giải pháp với người có thẩm quyền
+Bài thuyết minh hiện tượng tự nhiên = giải thích biểu hiện, nguyên nhân, tác động của hiện tượng
+Nơi nhận = tên cá nhân, cơ quan có trách nhiệm giải quyết vấn đề
+Nội dung kiến nghị = nêu rõ vấn đề và đề xuất biện pháp cụ thể
+Lí do kiến nghị = tình hình thực tế khiến người viết phải gửi văn bản`, `
+2|Lớp em muốn nhà trường sửa quạt hỏng ở phòng học. Nên viết:|Văn bản kiến nghị|Bài văn nghị luận|Bài thơ tự do|Biên bản cuộc họp|Đây là đề xuất với người có trách nhiệm giải quyết.
+2|Ngôn ngữ trong văn bản kiến nghị cần:|Trang trọng, rõ ràng, ngắn gọn|Bay bổng, giàu hình ảnh, so sánh|Hài hước, thân mật như trò chuyện|Gay gắt, trách móc người nhận|Văn bản hành chính cần lịch sự, chính xác.
+2|Bài thuyết minh về hiện tượng cầu vồng nên có phần nào?|Cầu vồng là gì, vì sao xuất hiện, có những màu nào|Cảm xúc buồn vui của người viết khi trời mưa|Lời kêu gọi mọi người mua một cuốn sách hay|Câu chuyện cổ tích dài về nàng tiên cầu vồng|Thuyết minh nêu khái niệm, nguyên nhân, đặc điểm.
+3|Câu nào phù hợp trong phần nội dung kiến nghị?|Kính mong nhà trường thay hai bóng đèn hỏng trước ngày 15/3.|Phòng học tối quá, chẳng ai chịu quan tâm đến chúng em cả!|Chúng em nghĩ là nhà trường nên làm gì đó cho tốt hơn.|Ngày xưa phòng học của lớp chúng em rất sáng và rất đẹp.|Đề xuất cụ thể, lịch sự và khả thi.
+3|Thông tin nào KHÔNG nên đưa vào bài thuyết minh về bão?|Em rất ghét bão vì phải ở trong nhà|Bão hình thành trên vùng biển ấm|Bão có gió mạnh và mưa rất lớn|Bão được phân cấp theo sức gió|Cảm xúc cá nhân không phù hợp với bài thuyết minh khách quan.
+3|Trước khi gửi kiến nghị về rác trước cổng trường, nhóm em nên làm gì?|Quan sát, chụp ảnh, ghi số liệu làm căn cứ|Viết thật dài để người nhận thấy mình nghiêm túc|Đăng lời chê trách lên mạng xã hội trước|Gửi văn bản mà không cần ghi tên người gửi|Căn cứ thực tế giúp kiến nghị thuyết phục.`),
+T('sach-8', 'Sách – người bạn đồng hành', 'khái niệm', [
+  'Đọc sách theo chủ đề, thể loại; ghi nhật kí đọc sách; giới thiệu sách bằng bài viết, tranh, pô-xtơ, thuyết trình.',
+  'Khi giới thiệu một cuốn truyện: nêu tên sách, tác giả, thể loại, nội dung chính, nhân vật, điều thú vị và lí do nên đọc.'], `
+Nhật kí đọc sách = nơi ghi thông tin, chi tiết ấn tượng và suy nghĩ khi đọc
+Tóm tắt = trình bày ngắn gọn nội dung chính bằng lời của mình
+Lời bình = nhận xét, đánh giá của người đọc về cuốn sách
+Đề tài = phạm vi đời sống được phản ánh trong tác phẩm
+Câu lạc bộ đọc sách = nhóm người cùng đọc, trao đổi về những cuốn đã đọc`, `
+2|Khi giới thiệu một cuốn truyện trong 5 phút, em nên dành nhiều thời gian cho phần nào?|Nội dung chính và điều làm em ấn tượng|Đọc thật chậm toàn bộ mục lục của sách|Kể tiểu sử đầy đủ của tác giả cuốn sách|Nói về giá tiền và nơi bán cuốn sách|Người nghe cần biết sách nói về gì và vì sao đáng đọc.
+2|Cách ghi nhật kí đọc sách nào hữu ích nhất?|Ghi chi tiết ấn tượng kèm suy nghĩ của mình|Chép lại nguyên văn từng trang của cuốn sách|Chỉ ghi ngày đọc và số trang đã đọc được|Chỉ dán ảnh bìa sách và không viết gì thêm|Suy nghĩ riêng giúp hiểu sâu và nhớ lâu.
+2|Trích lại lời trong sách ở bài viết của mình, em cần:|Đặt trong ngoặc kép và ghi rõ nguồn|Sửa vài chữ rồi coi như của mình|Bỏ tên tác giả cho bài gọn hơn|Trích thật dài để bài đủ số trang|Tôn trọng quyền tác giả và giúp người đọc kiểm tra.
+3|Bạn em chỉ đọc bản tóm tắt trên mạng rồi viết bài giới thiệu. Hạn chế là:|Dễ hiểu sai và thiếu cảm nhận của chính mình|Bài viết sẽ quá dài so với yêu cầu của cô giáo|Bản tóm tắt luôn chi tiết hơn cuốn sách gốc|Không có hạn chế gì vì tóm tắt là đủ hết rồi|Đọc trực tiếp mới có trải nghiệm và căn cứ riêng.
+3|Trong buổi thảo luận sách, có bạn không đồng ý với em. Em nên:|Lắng nghe rồi cùng xem lại chi tiết trong sách|Dừng thảo luận vì bạn đã làm em mất hứng|Yêu cầu bạn phải đồng ý vì em đọc sách trước|Đổi ngay sang ý của bạn mà không cần nghĩ|Đối thoại dựa trên văn bản giúp hiểu sách sâu hơn.
+3|Lí do thuyết phục nhất để mời bạn đọc một cuốn sách khoa học là:|Sách giải thích những điều ta gặp hằng ngày bằng ví dụ dễ hiểu|Sách có bìa cứng rất đẹp và nặng nên để trên giá trông sang trọng|Sách do bố mẹ em mua tặng nên chắc chắn ai đọc cũng phải thích|Sách rất dày nên đọc xong ai cũng sẽ khen là mình chăm chỉ lắm|Lí do nên gắn với giá trị nội dung.`)
+]; }, 8);
+
+/* Khoa học tự nhiên 8, học kỳ 2 (Điện, Nhiệt, Cơ thể người, Sinh vật và môi trường) */
+VoToan.themMon('khtn', function (T) { return [
+T('nhiem-dien', 'Hiện tượng nhiễm điện do cọ xát', 'khái niệm', [
+  'Khi cọ xát, electron có thể dịch chuyển từ vật này sang vật khác làm hai vật nhiễm điện trái dấu.',
+  'Vật nhận thêm electron nhiễm điện âm; vật mất bớt electron nhiễm điện dương.',
+  'Hai vật nhiễm điện cùng loại thì đẩy nhau, khác loại thì hút nhau.'], `
+Vật nhiễm điện dương = vật bị mất bớt electron
+Vật nhiễm điện âm = vật nhận thêm electron
+Điện tích cùng loại = đặt gần nhau thì đẩy nhau
+Điện tích khác loại = đặt gần nhau thì hút nhau
+Chất cách điện = chất không cho dòng điện đi qua, ví dụ nhựa, thủy tinh, cao su`, `
+1|Thước nhựa sau khi cọ xát vào vải khô có thể hút các vụn giấy vì:|Thước nhựa đã bị nhiễm điện|Thước nhựa đã nóng chảy ra|Vụn giấy đã có từ tính sẵn|Vụn giấy nặng hơn thước|Vật nhiễm điện hút được các vật nhẹ như vụn giấy.
+2|Cọ thanh thủy tinh vào lụa, thanh thủy tinh nhiễm điện dương. Điều gì đã xảy ra?|Electron chuyển từ thủy tinh sang lụa|Electron chuyển từ lụa sang thủy tinh|Hạt nhân chuyển từ lụa sang thủy tinh|Hạt nhân chuyển từ thủy tinh sang lụa|Thủy tinh mất electron nên nhiễm điện dương; hạt nhân không di chuyển.
+2|Hai quả cầu nhẹ treo gần nhau thì đẩy nhau ra. Kết luận nào đúng?|Hai quả cầu nhiễm điện cùng loại|Hai quả cầu nhiễm điện khác loại|Chỉ một quả cầu bị nhiễm điện|Cả hai quả cầu không nhiễm điện|Chỉ khi nhiễm điện cùng loại chúng mới đẩy nhau.
+2|Vì sao ngày hanh khô, chải tóc bằng lược nhựa thì tóc bị kéo theo lược?|Vì lược và tóc nhiễm điện khác loại nên hút nhau|Vì lược và tóc nhiễm điện cùng loại nên hút nhau|Vì lược nhựa nóng lên làm tóc mềm ra|Vì không khí khô đẩy tóc về phía lược|Cọ xát làm lược và tóc nhiễm điện trái dấu, chúng hút nhau.
+3|Vật A đẩy vật B, vật B hút vật C, vật C nhiễm điện âm. Vật A nhiễm điện gì? (cả ba vật đều nhiễm điện)|Nhiễm điện dương|Nhiễm điện âm|Không nhiễm điện|Lúc dương, lúc âm|B hút C (âm) nên B dương; A đẩy B nên A cũng dương.
+3|Xe chở xăng thường có dây xích thả chạm xuống đường để làm gì?|Truyền điện tích xuống đất, tránh tia lửa điện|Giữ cho xe chạy chậm lại khi xuống dốc|Báo hiệu cho xe đi phía sau biết|Làm mát bồn chứa xăng khi trời nóng|Xăng cọ xát với bồn làm bồn nhiễm điện; dây xích dẫn điện tích xuống đất.
+3|Thanh kim loại cầm tay trực tiếp rồi cọ xát thường không thấy nhiễm điện vì:|Điện tích truyền qua tay người xuống đất|Kim loại không có electron để di chuyển|Kim loại không bao giờ nhiễm điện được|Tay người đã làm thanh kim loại nguội đi|Kim loại và cơ thể người dẫn điện nên điện tích không giữ lại trên thanh.`),
+T('dong-dien', 'Dòng điện, nguồn điện và mạch điện', 'khái niệm hoặc thiết bị', [
+  'Dòng điện là dòng chuyển dời có hướng của các hạt mang điện. Trong kim loại, đó là các electron tự do.',
+  'Nguồn điện (pin, acquy) tạo ra và duy trì dòng điện, có cực dương (+) và cực âm (−).',
+  'Chiều dòng điện quy ước: đi từ cực dương của nguồn, qua dây dẫn và thiết bị, về cực âm.',
+  'Cầu chì, cầu dao tự động, rơle bảo vệ mạch điện; chuông điện báo hiệu.'], `
+Nguồn điện = tạo ra và duy trì dòng điện trong mạch, ví dụ pin
+Chất dẫn điện = cho dòng điện đi qua, ví dụ đồng, nhôm
+Công tắc = dùng để đóng hoặc ngắt mạch điện
+Cầu chì = dây chảy nóng đứt để ngắt mạch khi dòng điện quá lớn
+Sơ đồ mạch điện = hình vẽ mạch bằng các kí hiệu quy ước`, `
+1|Hạt nào chuyển động có hướng tạo thành dòng điện trong dây đồng?|Electron tự do|Hạt nhân đồng|Phân tử nước|Nguyên tử đồng|Trong kim loại, hạt mang điện chuyển động là electron tự do.
+2|Chiều dòng điện theo quy ước trong mạch kín là:|Từ cực dương, qua thiết bị, về cực âm|Từ cực âm, qua thiết bị, về cực dương|Từ thiết bị đi ra cả hai cực nguồn|Từ cả hai cực đi vào thiết bị điện|Đây là quy ước, ngược với chiều chuyển động của electron.
+2|Mạch gồm pin, dây dẫn, công tắc, bóng đèn đều tốt nhưng đèn không sáng. Nguyên nhân có thể là:|Công tắc đang mở nên mạch hở|Công tắc đang đóng nên mạch kín|Pin có đủ cực dương và cực âm|Dây dẫn được làm bằng đồng|Mạch hở thì không có dòng điện.
+2|Nhóm nào gồm toàn chất cách điện ở điều kiện thường?|Nhựa, sứ, cao su|Nhựa, sứ, nhôm|Đồng, chì, cao su|Than chì, sắt, sứ|Nhôm, đồng, chì, sắt, than chì đều dẫn điện.
+3|Vì sao không được thay dây chì của cầu chì bằng dây đồng to?|Vì dây đồng khó đứt khi dòng điện quá lớn, dễ gây cháy|Vì dây đồng không cho dòng điện đi qua nên đèn không sáng|Vì dây đồng quá nhẹ so với dây chì|Vì dây đồng làm bóng đèn sáng yếu đi|Dây to bằng đồng không nóng chảy kịp thời nên mạch không được bảo vệ.
+3|Hai công tắc mắc nối tiếp với một bóng đèn. Khi nào đèn sáng?|Khi cả hai công tắc cùng đóng|Khi chỉ một công tắc đóng|Khi cả hai công tắc cùng mở|Khi công tắc gần pin mở|Mắc nối tiếp thì mạch chỉ kín khi cả hai cùng đóng.
+3|Người thợ điện dùng kìm có bọc nhựa ở tay cầm. Mục đích chính là:|Cách điện giữa tay và phần kim loại|Làm cho kìm có màu sắc dễ nhìn|Giúp kìm nặng hơn, dễ cầm hơn|Để dòng điện đi qua kìm dễ dàng|Nhựa là chất cách điện, bảo vệ người dùng.`),
+T('tac-dung-dong-dien', 'Tác dụng của dòng điện', 'tác dụng của dòng điện', [
+  'Dòng điện có tác dụng nhiệt, tác dụng phát sáng, tác dụng hóa học và tác dụng sinh lí.',
+  'Mọi vật dẫn thông thường đều nóng lên khi có dòng điện chạy qua.',
+  'Dòng điện đi qua cơ thể người làm co cơ, có thể nguy hiểm đến tính mạng; trong y học được dùng có kiểm soát để chữa bệnh.'], `
+Tác dụng nhiệt = làm vật dẫn nóng lên, ứng dụng trong bàn là, bếp điện
+Tác dụng phát sáng = làm đèn LED, đèn huỳnh quang sáng lên
+Tác dụng hóa học = tách đồng khỏi dung dịch muối đồng, ứng dụng để mạ điện
+Tác dụng sinh lí = làm co cơ, ảnh hưởng tim và hệ thần kinh khi đi qua cơ thể`, `
+1|Ấm điện đun nước hoạt động dựa chủ yếu vào tác dụng nào của dòng điện?|Tác dụng nhiệt|Tác dụng hóa học|Tác dụng sinh lí|Tác dụng phát sáng|Dòng điện làm dây đốt nóng lên và đun sôi nước.
+2|Mạ một lớp bạc lên chiếc thìa bằng dòng điện là ứng dụng của:|Tác dụng hóa học|Tác dụng nhiệt|Tác dụng sinh lí|Tác dụng phát sáng|Mạ điện dựa vào tác dụng hóa học khi dòng điện qua dung dịch muối.
+2|Khi một người bị điện giật, tay co lại không buông ra được. Đó là do:|Tác dụng sinh lí của dòng điện|Tác dụng phát sáng của dòng điện|Tác dụng hóa học của dòng điện|Tác dụng từ của nam châm|Dòng điện qua cơ thể làm các cơ co lại.
+2|Đèn LED khác bóng đèn sợi đốt ở điểm nào?|Phát sáng mà không cần nóng tới nhiệt độ cao|Chỉ phát sáng khi dây tóc rất nóng|Cho dòng điện đi qua theo cả hai chiều|Không cần nguồn điện vẫn phát sáng|LED chỉ cho dòng điện qua theo một chiều và ít tỏa nhiệt.
+3|Trong hoạt động của quạt điện, tác dụng nhiệt của dòng điện là:|Có hại vì làm nóng động cơ, hao phí điện|Có ích vì làm gió thổi ra ấm hơn|Có ích vì giúp cánh quạt quay nhanh hơn|Không xảy ra vì quạt chỉ tạo ra gió|Quạt dùng để tạo gió, phần nhiệt tỏa ra là hao phí.
+3|Máy khử rung tim dùng trong cấp cứu dựa vào:|Tác dụng sinh lí của dòng điện được kiểm soát|Tác dụng nhiệt để làm ấm cơ thể người bệnh|Tác dụng hóa học để làm sạch máu|Tác dụng phát sáng để chiếu vào tim|Xung điện phù hợp giúp tim đập lại đúng nhịp; chỉ người được tập huấn mới dùng.
+3|Muốn mạ đồng cho một chiếc chìa khóa, phải nối chìa khóa với cực nào của nguồn điện?|Cực âm của nguồn điện|Cực dương của nguồn điện|Cả hai cực của nguồn điện|Không cần nối với nguồn điện|Đồng bám vào vật nối với cực âm.`),
+T('cuong-do', 'Cường độ dòng điện và hiệu điện thế', 'đại lượng hoặc dụng cụ', [
+  'Cường độ dòng điện (I) cho biết độ mạnh, yếu của dòng điện, đơn vị ampe (A), đo bằng ampe kế mắc nối tiếp.',
+  'Hiệu điện thế (U) cho biết khả năng sinh ra dòng điện của nguồn, đơn vị vôn (V), đo bằng vôn kế mắc song song.',
+  '1 A = 1 000 mA; 1 kV = 1 000 V. Cực dương của dụng cụ đo nối về phía cực dương của nguồn.'], `
+Cường độ dòng điện = đại lượng cho biết độ mạnh hay yếu của dòng điện
+Hiệu điện thế = đại lượng đo giữa hai cực của nguồn, cho biết khả năng sinh ra dòng điện
+Ampe kế = dụng cụ mắc nối tiếp vào mạch để đo độ mạnh của dòng điện
+Vôn kế = dụng cụ mắc song song với thiết bị, số đo có đơn vị vôn`, `
+1|Đơn vị đo cường độ dòng điện là:|Ampe (A)|Vôn (V)|Oát (W)|Jun (J)|Ampe là đơn vị đo cường độ dòng điện.
+2|Cách mắc nào đúng để đo hiệu điện thế giữa hai đầu bóng đèn?|Mắc vôn kế song song với bóng đèn|Mắc vôn kế nối tiếp với bóng đèn|Mắc ampe kế song song với bóng đèn|Mắc ampe kế nối tiếp với bóng đèn|Vôn kế đo hiệu điện thế và phải mắc song song.
+2|Con số 1,5 V ghi trên viên pin cho biết điều gì?|Hiệu điện thế giữa hai cực pin khi chưa mắc vào mạch|Cường độ dòng điện lớn nhất mà pin tạo ra được|Khối lượng của viên pin tính theo gam|Thời gian sử dụng của pin tính theo giờ|Vôn là đơn vị của hiệu điện thế.`, 'dien8'),
+T('nhiet', 'Năng lượng nhiệt, nội năng và sự truyền nhiệt', 'khái niệm', [
+  'Nhiệt độ của vật càng cao, các phân tử chuyển động càng nhanh và năng lượng nhiệt của vật càng lớn.',
+  'Nội năng của vật là tổng động năng và thế năng của các phân tử cấu tạo nên vật.',
+  'Ba hình thức truyền nhiệt: dẫn nhiệt (chủ yếu ở chất rắn), đối lưu (chất lỏng, chất khí), bức xạ nhiệt (cả trong chân không).',
+  'Hiệu ứng nhà kính: khí carbon dioxide, hơi nước giữ lại một phần bức xạ nhiệt làm Trái Đất ấm lên.'], `
+Nội năng = tổng động năng và thế năng của các phân tử tạo nên vật
+Dẫn nhiệt = truyền nhiệt trực tiếp từ phần này sang phần khác của vật, tốt nhất ở kim loại
+Đối lưu = truyền nhiệt nhờ dòng chất lỏng hoặc chất khí chuyển động
+Bức xạ nhiệt = truyền nhiệt bằng các tia nhiệt đi thẳng, xảy ra cả trong chân không
+Hiệu ứng nhà kính = hiện tượng khí quyển giữ lại một phần tia nhiệt làm bề mặt Trái Đất ấm lên`, `
+1|Nhiệt từ Mặt Trời truyền đến Trái Đất chủ yếu bằng hình thức nào?|Bức xạ nhiệt|Dẫn nhiệt|Đối lưu|Bay hơi|Giữa Mặt Trời và Trái Đất là chân không, chỉ bức xạ nhiệt truyền được.
+2|Vì sao thìa kim loại nhúng trong cốc nước nóng thì cán thìa cũng nóng lên?|Vì kim loại dẫn nhiệt tốt|Vì kim loại đối lưu tốt|Vì kim loại tự tỏa nhiệt|Vì kim loại hút hơi nước|Nhiệt truyền từ đầu nóng đến đầu lạnh bằng dẫn nhiệt.
+2|Đun nước, người ta đun từ phía đáy ấm vì:|Nước nóng ở dưới nhẹ hơn, đi lên tạo dòng đối lưu|Nước nóng ở dưới nặng hơn, nằm yên ở đáy ấm|Nước ở đáy ấm dẫn nhiệt tốt hơn nước ở trên|Đáy ấm có nhiều bức xạ nhiệt hơn thân ấm|Dòng đối lưu làm toàn bộ nước nóng đều.
+2|Khi nhiệt độ của vật tăng thì các phân tử cấu tạo nên vật:|Chuyển động nhanh hơn|Chuyển động chậm hơn|Ngừng chuyển động|Tăng thêm số lượng|Nhiệt độ gắn với tốc độ chuyển động của phân tử.
+3|Phích nước giữ nhiệt có lớp chân không giữa hai thành để:|Ngăn dẫn nhiệt và đối lưu|Tăng dẫn nhiệt và đối lưu|Làm phích nhẹ hơn khi xách|Tăng bức xạ nhiệt ra ngoài|Chân không không có phân tử nên không dẫn nhiệt, không đối lưu.
+3|Vì sao máy điều hòa thường lắp ở trên cao trong phòng?|Vì khí lạnh nặng hơn sẽ đi xuống, tạo đối lưu|Vì khí lạnh nhẹ hơn sẽ bay lên sát trần nhà|Vì ở trên cao không khí dẫn nhiệt tốt hơn|Vì ở trên cao điện áp ổn định hơn ở dưới|Khí lạnh đi xuống, khí nóng đi lên nên cả phòng được làm mát.
+3|Mùa hè nên mặc áo sáng màu khi ra nắng vì:|Màu sáng hấp thụ tia nhiệt kém|Màu sáng hấp thụ tia nhiệt tốt|Màu sáng dẫn nhiệt rất nhanh|Màu sáng làm mồ hôi ra nhiều|Vật sáng màu phản xạ tia nhiệt nhiều nên ít nóng.`),
+T('no-vi-nhiet', 'Sự nở vì nhiệt', 'hiện tượng hoặc ứng dụng', [
+  'Hầu hết các chất nở ra khi nóng lên, co lại khi lạnh đi.',
+  'Chất rắn, chất lỏng khác nhau nở vì nhiệt khác nhau. Chất khí nở nhiều nhất, rồi đến chất lỏng, chất rắn nở ít nhất.',
+  'Sự nở vì nhiệt bị ngăn cản có thể gây ra lực rất lớn.'], `
+Băng kép = hai thanh kim loại khác nhau ghép chặt, cong đi khi nóng lên, dùng làm rơle nhiệt
+Nhiệt kế thủy tinh = dụng cụ dựa trên sự nở vì nhiệt của chất lỏng trong ống nhỏ
+Khe hở ở đầu nối đường ray = chỗ trống để thanh thép dài ra khi trời nóng
+Khinh khí cầu = bay lên nhờ khí trong vỏ được đốt nóng, nở ra và nhẹ hơn không khí ngoài`, `
+1|Với cùng thể tích ban đầu và cùng độ tăng nhiệt độ, chất nào nở vì nhiệt nhiều nhất?|Không khí|Nước|Sắt|Nhôm|Chất khí nở vì nhiệt nhiều hơn chất lỏng và chất rắn.
+2|Vì sao không nên đổ đầy ấm nước khi đun?|Vì nước nóng lên nở ra và tràn ra ngoài|Vì nước nóng lên co lại và cạn nhanh hơn|Vì ấm đầy thì nước không sôi được|Vì ấm đầy thì nhiệt không truyền được|Chất lỏng nở ra khi nóng lên.
+2|Quả bóng bàn bị móp (chưa thủng) nhúng vào nước nóng thì phồng lại vì:|Không khí trong bóng nóng lên, nở ra|Vỏ quả bóng nóng lên rồi co lại|Nước nóng thấm vào bên trong bóng|Không khí trong bóng bị đẩy ra ngoài|Khí nở ra đẩy vỏ bóng trở lại hình tròn.
+2|Dây điện ngoài trời thường được mắc hơi chùng vì:|Trời lạnh dây co lại, nếu căng quá sẽ đứt|Trời lạnh dây dài ra, nếu căng quá sẽ đứt|Dây chùng thì dẫn điện tốt hơn dây căng|Dây chùng thì gió không thổi vào được|Khi nhiệt độ giảm, dây kim loại ngắn lại.
+3|Nút thủy tinh bị kẹt trong cổ lọ thủy tinh. Cách nào nên làm để mở?|Hơ nóng nhẹ cổ lọ|Hơ nóng nhẹ cái nút|Làm lạnh cổ lọ|Hơ nóng đáy lọ|Cổ lọ nóng lên nở ra, nút lỏng và rút được.
+3|Băng kép đồng – thép khi bị hơ nóng cong về phía thanh thép. Vì sao?|Vì đồng nở vì nhiệt nhiều hơn thép|Vì thép nở vì nhiệt nhiều hơn đồng|Vì đồng nóng chảy trước thanh thép|Vì thép dẫn điện kém hơn thanh đồng|Thanh đồng dài hơn nằm ở phía ngoài cung tròn.
+3|Rót nước sôi vào cốc thủy tinh dày thì dễ vỡ hơn cốc mỏng vì:|Thành trong nở ra trước, thành ngoài chưa kịp nở|Thành ngoài nở ra trước, thành trong chưa kịp nở|Cốc dày làm nước nguội nhanh hơn cốc mỏng|Cốc dày có nhiều không khí bên trong hơn|Thủy tinh dẫn nhiệt kém nên hai mặt nở không đều, sinh ra lực làm vỡ cốc.`),
+T('co-the-nguoi', 'Khái quát cơ thể người. Hệ vận động', 'cơ quan hoặc bệnh', [
+  'Cơ thể người gồm đầu, cổ, thân, hai tay, hai chân; các hệ cơ quan phối hợp hoạt động thống nhất.',
+  'Hệ vận động gồm bộ xương và hệ cơ. Bộ xương nâng đỡ, bảo vệ; cơ bám vào xương, co dãn làm xương chuyển động quanh khớp.',
+  'Chất hữu cơ làm xương đàn hồi, chất khoáng (chủ yếu calcium, phosphorus) làm xương cứng chắc.'], `
+Khớp xương = nơi tiếp giáp giữa các đầu xương, giúp cơ thể cử động
+Cơ vân = bám vào xương, co dãn để tạo ra cử động
+Loãng xương = bệnh do thiếu calcium, vitamin D hoặc tuổi cao làm xương giòn, dễ gãy
+Cong vẹo cột sống = tật thường do ngồi học sai tư thế, mang vác lệch một bên
+Hệ cơ quan = tập hợp nhiều cơ quan cùng thực hiện một chức năng của cơ thể`, `
+1|Hệ vận động của người gồm những thành phần chính nào?|Bộ xương và hệ cơ|Tim và mạch máu|Phổi và khí quản|Não và tủy sống|Xương và cơ cùng tạo ra vận động.
+2|Vì sao trẻ em ngã ít bị gãy xương hơn người già?|Vì xương có tỉ lệ chất hữu cơ cao, đàn hồi hơn|Vì xương có tỉ lệ chất khoáng cao, giòn hơn|Vì trẻ em có ít xương hơn người già|Vì trẻ em có cơ thể nhẹ nên không ngã đau|Chất hữu cơ làm xương dẻo dai, đàn hồi.
+2|Tư thế ngồi học nào giúp phòng cong vẹo cột sống?|Lưng thẳng, hai vai ngang nhau, chân chạm sàn|Lưng cong, đầu cúi sát trang vở, chân co lên|Nghiêng người tựa một bên tay xuống bàn|Nằm sấp trên giường và kê vở lên gối|Ngồi thẳng giúp cột sống phát triển cân đối.
+2|Tập thể dục thường xuyên có tác dụng gì với hệ vận động?|Cơ nở nang, xương chắc, khớp linh hoạt|Cơ teo nhỏ lại, xương nhẹ và giòn hơn|Cơ hết mỏi nên không cần nghỉ ngơi|Khớp cứng lại nên không bị trật khớp|Luyện tập vừa sức giúp hệ vận động khỏe mạnh.
+3|Bạn em ngã, cẳng tay sưng, biến dạng, nghi gãy xương. Việc đúng là:|Cố định tay bằng nẹp, gọi người lớn đưa đi khám|Nắn cho xương thẳng lại rồi tiếp tục chơi|Xoa dầu nóng và kéo mạnh cánh tay|Bảo bạn cử động nhiều cho đỡ đau|Cố định để tránh tổn thương thêm; không tự nắn xương.
+3|Khi gập cẳng tay, hai nhóm cơ ở cánh tay hoạt động thế nào?|Cơ gấp co, cơ duỗi dãn|Cơ gấp dãn, cơ duỗi co|Cả hai nhóm cơ cùng co|Cả hai nhóm cơ cùng dãn|Các cơ phối hợp: cơ này co thì cơ đối diện dãn.
+3|Đang bơi bị chuột rút ở bắp chân, nên làm gì trước tiên?|Bình tĩnh, thả nổi, gọi người giúp|Bơi thật nhanh ra chỗ nước sâu|Đạp chân mạnh liên tục cho hết đau|Lặn xuống nước để xoa bóp chân|Giữ bình tĩnh và thả nổi giúp tránh đuối nước.`),
+T('tieu-hoa', 'Dinh dưỡng và tiêu hóa ở người', 'cơ quan tiêu hóa', [
+  'Dinh dưỡng là quá trình thu nhận, biến đổi và sử dụng chất dinh dưỡng để duy trì sự sống.',
+  'Ống tiêu hóa: khoang miệng, hầu, thực quản, dạ dày, ruột non, ruột già, hậu môn. Tuyến tiêu hóa: tuyến nước bọt, gan, tụy, tuyến vị, tuyến ruột.',
+  'Ruột non là nơi tiêu hóa hoàn toàn thức ăn và hấp thụ chất dinh dưỡng.',
+  'Vệ sinh an toàn thực phẩm: chọn thực phẩm rõ nguồn gốc, ăn chín uống sôi, bảo quản đúng cách.'], `
+Khoang miệng = nghiền nhỏ thức ăn, tinh bột chín bắt đầu được biến đổi
+Dạ dày = co bóp, trộn thức ăn với dịch vị, protein bắt đầu được biến đổi
+Ruột non = nơi hấp thụ phần lớn chất dinh dưỡng vào máu và bạch huyết
+Ruột già = hấp thụ lại nước, tạo phân
+Gan = tiết dịch mật giúp tiêu hóa lipid`, `
+1|Quá trình hấp thụ chất dinh dưỡng diễn ra chủ yếu ở đâu?|Ruột non|Dạ dày|Thực quản|Ruột già|Ruột non dài, có nhiều lông ruột nên diện tích hấp thụ rất lớn.
+2|Vì sao nhai cơm lâu trong miệng thấy có vị ngọt?|Vì enzyme trong nước bọt biến đổi một phần tinh bột thành đường|Vì răng nghiền cơm làm đường có sẵn trong gạo chảy ra ngoài|Vì lưỡi tiết ra một loại đường để giúp nuốt thức ăn|Vì cơm trộn với không khí tạo thành đường trong miệng|Enzyme amylase trong nước bọt biến tinh bột chín thành đường maltose.
+2|Biện pháp nào giúp phòng sâu răng?|Chải răng đúng cách sau khi ăn và trước khi ngủ|Ăn bánh kẹo ngọt ngay trước khi đi ngủ|Dùng tăm nhọn chọc vào các kẽ răng|Chỉ súc miệng bằng nước lạnh mỗi tuần|Chải răng loại bỏ thức ăn thừa và mảng bám.
+2|Đặc điểm nào giúp ruột non hấp thụ tốt chất dinh dưỡng?|Lớp niêm mạc có nhiều nếp gấp và lông ruột|Thành ruột rất dày và không có mạch máu|Có dịch vị acid mạnh để hòa tan thức ăn|Là đoạn ngắn nhất của ống tiêu hóa|Các nếp gấp, lông ruột làm tăng diện tích tiếp xúc.
+3|Hộp sữa bị phồng nắp dù chưa quá hạn sử dụng. Em nên:|Không uống vì có thể sữa đã bị hỏng|Uống ngay vì vẫn còn hạn sử dụng|Đun sôi lại rồi uống bình thường|Để vào tủ lạnh một ngày rồi uống|Phồng nắp là dấu hiệu vi sinh vật hoạt động sinh khí.
+3|Vì sao không nên vừa ăn vừa cười đùa?|Thức ăn có thể lọt vào khí quản gây sặc, nghẹt thở|Thức ăn sẽ không được dạ dày tiêu hóa nữa|Nước bọt sẽ không được tiết ra trong bữa ăn|Ruột non sẽ ngừng hấp thụ chất dinh dưỡng|Khi cười nói, nắp thanh quản có thể không đậy kín đường thở.
+3|Sau bữa liên hoan, nhiều bạn cùng đau bụng, nôn, đi ngoài. Việc cần làm là:|Báo người lớn, đến cơ sở y tế, giữ lại mẫu thức ăn|Tự mua thuốc cầm tiêu chảy cho cả lớp uống|Vứt hết thức ăn còn lại và không nói với ai|Ăn thêm nhiều đồ ngọt cho nhanh lại sức|Nghi ngộ độc thực phẩm cần được khám sớm; mẫu thức ăn giúp tìm nguyên nhân.`),
+T('tuan-hoan', 'Máu và hệ tuần hoàn', 'thành phần hoặc cấu trúc', [
+  'Máu gồm huyết tương và các tế bào máu: hồng cầu, bạch cầu, tiểu cầu.',
+  'Miễn dịch là khả năng cơ thể nhận diện và chống lại mầm bệnh. Vaccine giúp tạo miễn dịch chủ động.',
+  'Có bốn nhóm máu chính thuộc hệ ABO: A, B, AB, O. Khi truyền máu phải xét nghiệm để chọn máu phù hợp.',
+  'Hệ tuần hoàn gồm tim và hệ mạch (động mạch, tĩnh mạch, mao mạch).'], `
+Hồng cầu = vận chuyển oxygen và một phần carbon dioxide
+Bạch cầu = bảo vệ cơ thể, chống lại mầm bệnh
+Tiểu cầu = giúp làm đông máu khi bị thương
+Huyết tương = phần lỏng của máu, vận chuyển chất dinh dưỡng, chất thải
+Động mạch = mạch dẫn máu từ tim đi đến các cơ quan
+Mao mạch = mạch rất nhỏ, thành mỏng, nơi trao đổi chất với tế bào`, `
+2|Vì sao tiêm vaccine phòng được bệnh?|Vì vaccine kích thích cơ thể tạo ra kháng thể và ghi nhớ mầm bệnh|Vì vaccine tiêu diệt ngay mọi vi khuẩn đang có trong cơ thể|Vì vaccine làm máu loãng nên mầm bệnh không sống được|Vì vaccine cung cấp thêm hồng cầu để cơ thể khỏe hơn|Vaccine tạo miễn dịch chủ động nhân tạo.
+2|Người có nhóm máu O có thể nhận máu từ người thuộc nhóm nào trong hệ ABO?|Nhóm O|Nhóm A|Nhóm B|Nhóm AB|Huyết tương nhóm O có kháng thể chống A và B nên chỉ nhận được máu nhóm O.
+2|Nửa trái của tim đẩy máu đi đâu?|Đến các cơ quan trong toàn cơ thể|Chỉ đến hai lá phổi để lấy oxygen|Chỉ đến gan để lọc các chất độc|Quay ngược về nửa phải của tim|Tâm thất trái đẩy máu giàu oxygen vào động mạch chủ đi khắp cơ thể.
+3|Bị đứt tay chảy máu nhẹ, cách xử lí nào đúng?|Rửa sạch, ấn chặt vết thương và băng lại bằng gạc sạch|Rắc đất hoặc thuốc lá vào vết thương để cầm máu|Để vết thương hở và tiếp tục chơi ngoài sân|Buộc thật chặt cả cánh tay suốt một ngày|Ấn chặt giúp cầm máu; giữ sạch để tránh nhiễm trùng.
+3|Việc nào giúp bảo vệ tim mạch?|Ăn ít muối, vận động đều, không hút thuốc|Ăn thật mặn để tăng huyết áp cho khỏe|Thức khuya và uống nhiều nước tăng lực|Ngồi yên cả ngày để tim được nghỉ ngơi|Ăn mặn, thuốc lá, ít vận động làm tăng nguy cơ bệnh tim mạch.`, 'tim8'),
+T('ho-hap', 'Hệ hô hấp ở người', 'bộ phận của hệ hô hấp', [
+  'Hệ hô hấp gồm đường dẫn khí (mũi, họng, thanh quản, khí quản, phế quản) và hai lá phổi.',
+  'Trao đổi khí ở phổi: oxygen từ phế nang vào máu, carbon dioxide từ máu ra phế nang. Trao đổi khí ở tế bào thì ngược lại.',
+  'Khói thuốc lá, bụi, vi sinh vật gây hại cho đường hô hấp.'], `
+Mũi = lọc bụi, làm ấm và ẩm không khí nhờ lông nhỏ, chất nhầy, mao mạch
+Thanh quản = có nắp đậy khi nuốt thức ăn, có dây thanh để phát âm
+Khí quản = ống dẫn khí có các vòng sụn, nối xuống phế quản
+Phế nang = túi khí rất nhỏ trong phổi, nơi trao đổi khí với máu
+Cơ hoành = co dãn làm thay đổi thể tích lồng ngực khi hít vào, thở ra`, `
+2|Ở phổi, các khí khuếch tán theo chiều nào?|Oxygen vào máu, carbon dioxide ra phế nang|Oxygen ra phế nang, carbon dioxide vào máu|Cả hai khí cùng đi từ phế nang vào máu|Cả hai khí cùng đi từ máu ra phế nang|Khí đi từ nơi nồng độ cao sang nơi nồng độ thấp.
+2|Vì sao nên thở bằng mũi hơn thở bằng miệng?|Vì mũi lọc bụi, làm ấm và ẩm không khí|Vì mũi lấy được nhiều carbon dioxide hơn|Vì miệng không dẫn được không khí vào phổi|Vì thở bằng miệng làm tim ngừng đập|Không khí qua mũi sạch và ấm hơn khi vào phổi.
+2|Khói thuốc lá gây hại thế nào cho phổi?|Làm tê liệt lông rung, chứa chất gây ung thư|Làm phế nang to ra nên thở khỏe hơn|Làm sạch bụi bẩn bám trong khí quản|Làm máu nhận được nhiều oxygen hơn|Khói thuốc có nicotine, carbon monoxide và nhiều chất gây ung thư, hại cả người hít phải.
+3|Có người ngất trong phòng kín đang đốt than. Việc đầu tiên cần làm là:|Mở cửa thoáng, đưa nạn nhân ra nơi thoáng khí, gọi cấp cứu|Đóng kín cửa lại để giữ ấm cho nạn nhân khỏi bị cảm lạnh|Cho nạn nhân uống nước nóng ngay tại chỗ rồi chờ tỉnh lại|Đốt thêm than để căn phòng ấm lên rồi mới gọi người giúp|Đốt than trong phòng kín sinh khí carbon monoxide rất độc; người cứu phải giữ an toàn cho mình.
+3|Vì sao khi chạy nhanh ta thở gấp hơn?|Vì cơ cần nhiều oxygen và thải nhiều carbon dioxide|Vì phổi nhỏ lại nên phải thở nhiều lần hơn|Vì không khí ngoài trời ít oxygen hơn trong nhà|Vì tim ngừng đập nên phổi phải làm việc thay|Hoạt động mạnh làm tế bào hô hấp nhiều hơn.`, 'tho8'),
+T('bai-tiet', 'Hệ bài tiết. Điều hòa môi trường trong', 'cơ quan hoặc khái niệm', [
+  'Bài tiết là quá trình loại bỏ chất thải, chất dư thừa ra khỏi cơ thể, do thận, da, phổi, gan thực hiện.',
+  'Hệ bài tiết nước tiểu: thận, ống dẫn nước tiểu, bóng đái, ống đái. Đơn vị chức năng của thận là nephron.',
+  'Môi trường trong gồm máu, nước mô, bạch huyết; cân bằng môi trường trong giúp tế bào hoạt động bình thường.'], `
+Thận = lọc máu, tạo thành nước tiểu
+Bóng đái = chứa nước tiểu trước khi thải ra ngoài
+Nephron = đơn vị cấu tạo và chức năng của thận
+Môi trường trong = gồm máu, nước mô và bạch huyết
+Chạy thận nhân tạo = dùng máy lọc máu thay cho cơ quan đã bị suy`, `
+1|Cơ quan nào đóng vai trò chính trong việc tạo thành nước tiểu?|Thận|Gan|Phổi|Da|Thận lọc máu và tạo nước tiểu.
+2|Thói quen nào tốt cho thận?|Uống đủ nước, không nhịn tiểu, không ăn quá mặn|Uống thật ít nước để thận đỡ phải làm việc|Nhịn tiểu thật lâu để bóng đái chứa được nhiều|Ăn thật mặn để cơ thể giữ được nhiều nước|Các thói quen này giúp phòng sỏi thận và viêm đường tiết niệu.
+2|Vì sao nhịn tiểu thường xuyên lại có hại?|Dễ gây viêm đường tiết niệu và tạo sỏi|Làm máu không đi được qua hai quả thận|Làm phổi phải bài tiết thay cho bóng đái|Làm cơ thể mất nước rất nhanh qua da|Nước tiểu ứ lại lâu tạo điều kiện cho vi khuẩn và kết tinh sỏi.
+2|Da tham gia bài tiết bằng cách nào?|Tiết mồ hôi|Tạo nước tiểu|Thở ra khí|Tiết dịch mật|Mồ hôi mang theo nước, muối và một ít chất thải.
+3|Kết quả xét nghiệm cho thấy lượng đường trong máu cao hơn bình thường nhiều lần đo. Người đó nên:|Đi khám để bác sĩ tìm nguyên nhân và hướng dẫn|Bỏ qua vì chỉ số nào cao cũng là khỏe mạnh|Tự mua thuốc của người khác về uống thử|Uống nước ngọt để cơ thể quen với đường|Đường huyết cao kéo dài là dấu hiệu cần khám; chỉ bác sĩ mới kết luận được bệnh.
+3|Sau khi chơi thể thao ra nhiều mồ hôi, cơ thể cần gì để cân bằng môi trường trong?|Bù nước và một ít muối khoáng|Nhịn uống nước cho đến tối|Uống thật nhiều nước ngọt có ga|Ăn ngay thật nhiều đồ mặn|Mồ hôi làm mất nước và muối khoáng.
+3|Người bị suy thận nặng phải chạy thận nhân tạo để:|Lọc bớt chất thải ra khỏi máu|Đưa thêm oxygen vào trong máu|Bơm máu đi thay cho quả tim|Giúp dạ dày tiêu hóa thức ăn|Máy làm thay việc lọc máu của thận.`),
+T('than-kinh', 'Hệ thần kinh và các giác quan', 'bộ phận hoặc tật, bệnh', [
+  'Hệ thần kinh gồm bộ phận trung ương (não, tủy sống) và bộ phận ngoại biên (dây thần kinh, hạch thần kinh).',
+  'Mắt là cơ quan thị giác, tai là cơ quan thính giác.',
+  'Bảo vệ hệ thần kinh: ngủ đủ giấc, không dùng chất gây nghiện; bảo vệ mắt: đủ ánh sáng, giữ khoảng cách.'], `
+Não và tủy sống = bộ phận trung ương của hệ thần kinh
+Màng lưới (võng mạc) = nơi có tế bào cảm nhận ánh sáng, hình ảnh hiện lên ở đây
+Màng nhĩ = màng mỏng ngăn giữa tai ngoài và tai giữa, rung lên khi có âm thanh
+Tật cận thị = nhìn rõ vật ở gần, không nhìn rõ vật ở xa
+Tật viễn thị = nhìn rõ vật ở xa, không nhìn rõ vật ở gần`, `
+1|Người bị cận thị cần đeo loại kính nào?|Kính phân kì|Kính hội tụ|Kính râm|Kính lúp|Kính cận là thấu kính phân kì, độ phù hợp do cơ sở đo mắt xác định.
+2|Thói quen nào dễ gây cận thị ở học sinh?|Nhìn màn hình gần, liên tục nhiều giờ|Ra ngoài trời chơi vào buổi sáng|Cho mắt nghỉ sau mỗi 20 phút học|Ngồi học nơi có đủ ánh sáng|Mắt phải điều tiết liên tục khi nhìn gần quá lâu.
+2|Vì sao không nên dùng vật nhọn ngoáy tai?|Có thể làm thủng màng nhĩ, gây viêm tai|Có thể làm tai tiết ra nhiều nước mắt|Có thể làm lưỡi mất cảm giác về vị|Có thể làm âm thanh nghe to hơn|Màng nhĩ mỏng, dễ bị tổn thương.
+2|Rượu, ma túy gây hại cho hệ thần kinh vì:|Làm rối loạn hoạt động của não, dễ gây nghiện|Làm não to ra nên ghi nhớ nhiều hơn|Làm dây thần kinh dài ra theo thời gian|Làm giảm nhu cầu ngủ mà không gây hại|Chất gây nghiện phá hủy sức khỏe, trí nhớ và khả năng kiểm soát hành vi.
+3|Bạn em chép bài sai vì không nhìn rõ chữ trên bảng nhưng đọc sách gần vẫn rõ. Lời khuyên đúng là:|Đi đo mắt vì có thể bạn bị cận thị|Mượn tạm kính của bạn khác để đeo|Dụi mắt thật mạnh cho nhìn rõ hơn|Ngồi xuống cuối lớp để tập nhìn xa|Đây là dấu hiệu thường gặp của cận thị, cần đo mắt để biết chắc.
+3|Người lái xe đã uống rượu bia dễ gây tai nạn vì:|Phản xạ chậm, khó giữ thăng bằng và phán đoán sai|Mắt nhìn được xa hơn nên hay bị phân tâm|Cơ bắp khỏe hơn nên thường lái xe quá nhanh|Tai nghe rõ hơn nên dễ giật mình khi có còi|Rượu tác động lên não, làm chậm phản ứng.
+3|Để ghi nhớ bài tốt trong mùa thi, cách nào hợp lí?|Học xen kẽ nghỉ ngơi và ngủ đủ giấc|Thức trắng nhiều đêm liền để học hết bài|Uống nhiều cà phê thay cho giấc ngủ|Học liên tục cả ngày, không nghỉ phút nào|Giấc ngủ giúp não phục hồi và củng cố trí nhớ.`),
+T('noi-tiet-da', 'Hệ nội tiết. Da và điều hòa thân nhiệt', 'tuyến nội tiết hoặc bộ phận', [
+  'Tuyến nội tiết tiết hormone đi thẳng vào máu, tham gia điều hòa hoạt động của cơ thể.',
+  'Da gồm ba lớp: lớp biểu bì, lớp bì, lớp mỡ dưới da. Da bảo vệ cơ thể, cảm nhận, bài tiết mồ hôi, điều hòa thân nhiệt.',
+  'Thân nhiệt người bình thường khoảng 36,3 đến 37,3 °C.'], `
+Tuyến yên = nằm ở nền sọ, tiết hormone điều khiển nhiều tuyến khác và hormone tăng trưởng
+Tuyến giáp = nằm ở cổ, thiếu iodine có thể bị phình to gây bướu cổ
+Tuyến tụy = tiết insulin và glucagon để điều hòa lượng đường trong máu
+Lớp biểu bì = lớp ngoài cùng của da, có tầng sừng bảo vệ
+Tuyến mồ hôi = nằm ở lớp bì, giúp làm mát cơ thể khi trời nóng`, `
+1|Bệnh bướu cổ thường liên quan đến việc thiếu chất nào trong khẩu phần ăn?|Iodine|Calcium|Sắt|Vitamin C|Thiếu iodine, tuyến giáp phình to; vì thế nên dùng muối iodine.
+2|Khi trời nóng, cơ thể điều hòa thân nhiệt bằng cách nào?|Dãn mạch máu dưới da và tiết mồ hôi|Co mạch máu dưới da và run cơ|Dựng lông và tăng sinh nhiệt|Ngừng tiết mồ hôi để giữ nước|Mồ hôi bay hơi và máu ra da nhiều giúp tỏa nhiệt.
+2|Khi trời lạnh, ta thường run lên. Hiện tượng này giúp:|Tăng sinh nhiệt nhờ co cơ|Tăng tỏa nhiệt qua mồ hôi|Giảm hoạt động của hệ cơ|Làm lạnh máu trong mạch|Cơ co liên tục sinh ra nhiệt làm ấm cơ thể.
+2|Bệnh đái tháo đường liên quan đến rối loạn của hormone nào?|Insulin|Hormone tăng trưởng|Hormone tuyến giáp|Adrenalin|Thiếu insulin hoặc insulin hoạt động kém làm đường huyết tăng cao.
+3|Một bạn bị say nắng: da nóng đỏ, chóng mặt. Việc cần làm ngay là:|Đưa vào chỗ mát, nới quần áo, chườm mát, gọi người lớn|Đắp chăn kín để bạn ra mồ hôi cho nhanh khỏi|Bảo bạn chạy thêm vài vòng cho cơ thể quen nắng|Dội nước đá thật lạnh lên người rồi để bạn nằm đó|Cần hạ nhiệt từ từ và đưa đi cấp cứu nếu nặng.
+3|Bị bỏng nhẹ do nước nóng, bước sơ cứu đầu tiên là:|Xả nước mát, sạch lên vết bỏng khoảng 15 đến 20 phút|Bôi kem đánh răng hoặc nước mắm lên vết bỏng|Chườm trực tiếp cục đá lạnh lên vết bỏng thật lâu|Chọc vỡ các bọng nước rồi băng kín lại ngay|Nước mát làm giảm nhiệt và hạn chế tổn thương.
+3|Bạn M nổi mụn tuổi dậy thì, hay nặn mụn bằng tay. Lời khuyên nào đúng?|Không nặn, giữ da sạch, đi khám nếu mụn nhiều|Nặn thật sạch mỗi ngày để mụn nhanh hết|Rửa mặt bằng cồn nhiều lần trong một ngày|Bôi thuốc của người khác vì ai dùng cũng giống nhau|Nặn mụn dễ gây viêm, nhiễm trùng và để lại sẹo.`),
+T('sinh-san', 'Sinh sản ở người và bảo vệ sức khỏe tuổi vị thành niên', 'khái niệm hoặc cơ quan', [
+  'Hệ sinh dục có chức năng sản sinh tế bào sinh dục, tiết hormone sinh dục và thực hiện quá trình sinh sản.',
+  'Thụ tinh là sự kết hợp giữa tinh trùng và trứng tạo thành hợp tử. Phôi thai phát triển trong tử cung.',
+  'Tuổi dậy thì có nhiều thay đổi về cơ thể và tâm lí; đó là điều bình thường.',
+  'Khi có thắc mắc hoặc lo lắng, nên hỏi cha mẹ, thầy cô hoặc nhân viên y tế.'], `
+Buồng trứng = cơ quan sản sinh trứng và hormone sinh dục nữ
+Tinh hoàn = cơ quan sản sinh tinh trùng và hormone sinh dục nam
+Tử cung = nơi phôi thai làm tổ và phát triển đến khi chào đời
+Thụ tinh = tinh trùng kết hợp với trứng tạo thành hợp tử
+Dậy thì = giai đoạn cơ thể trẻ em phát triển nhanh, dần trưởng thành về sinh dục`, `
+1|Biểu hiện nào thường gặp ở cả nam và nữ khi dậy thì?|Lớn nhanh, mồ hôi nhiều hơn, có thể nổi mụn|Răng sữa mọc lại một lần nữa trong miệng|Chiều cao giảm dần theo từng tháng tuổi|Xương ngừng phát triển ngay từ lúc bắt đầu|Hormone sinh dục làm cơ thể thay đổi nhanh.
+2|Thai nhi nhận chất dinh dưỡng và oxygen từ mẹ qua đâu?|Nhau thai và dây rốn|Dạ dày của thai nhi|Phổi của thai nhi|Da của người mẹ|Máu mẹ và máu con trao đổi chất qua nhau thai.
+2|Cách giữ vệ sinh đúng ở tuổi dậy thì là:|Tắm rửa, thay đồ lót sạch hằng ngày|Dùng chung khăn và đồ lót với bạn|Kiêng tắm vào những ngày thấy mệt|Mặc quần áo thật chật và ẩm ướt|Giữ cơ thể sạch, khô thoáng giúp phòng viêm nhiễm.
+2|Vì sao mang thai ở tuổi vị thành niên có nhiều nguy cơ?|Vì cơ thể chưa phát triển đầy đủ, ảnh hưởng sức khỏe và học tập|Vì ở tuổi này cơ thể đã ngừng phát triển nên rất khó thay đổi|Vì ở tuổi này pháp luật bắt buộc phải nghỉ học một thời gian|Vì ở tuổi này cơ thể không cần thêm chất dinh dưỡng nào nữa|Đây là lí do cần hiểu biết đúng và được người lớn tin cậy hướng dẫn.
+3|Bạn em lo lắng vì cơ thể thay đổi khác các bạn cùng lớp. Lời khuyên tốt nhất là:|Mỗi người dậy thì sớm muộn khác nhau, nên hỏi cha mẹ hoặc bác sĩ|Cứ giấu kín chuyện này vì nói ra sẽ bị mọi người cười chê|Tìm thuốc trên mạng để làm chậm hoặc làm nhanh quá trình dậy thì|Ai khác các bạn trong lớp thì chắc chắn là đang mắc bệnh nặng|Thời điểm dậy thì khác nhau là bình thường; lo lắng thì nên hỏi người có chuyên môn.
+3|Có người gửi tin nhắn khiến em khó chịu về cơ thể mình. Em nên:|Không trả lời, giữ lại tin nhắn và báo người lớn tin cậy|Trả lời thật lịch sự để người đó khỏi giận mình|Xóa ngay tin nhắn và không kể chuyện này cho ai|Chuyển tiếp tin nhắn cho các bạn khác cùng đọc|Lưu bằng chứng và báo cha mẹ, thầy cô hoặc gọi 111.
+3|Nguồn thông tin nào đáng tin nhất về sức khỏe tuổi dậy thì?|Sách giáo khoa, bác sĩ, thầy cô, trang của cơ quan y tế|Lời đồn của các bạn trong nhóm trò chuyện|Quảng cáo thuốc trên mạng có nhiều lượt thích|Bình luận của người lạ trong các diễn đàn|Nên dựa vào nguồn chính thống, có chuyên môn.`),
+T('moi-truong', 'Môi trường và các nhân tố sinh thái', 'khái niệm', [
+  'Môi trường sống bao gồm tất cả những gì bao quanh sinh vật. Có bốn loại: môi trường nước, trong đất, trên cạn, sinh vật.',
+  'Nhân tố sinh thái gồm nhân tố vô sinh (ánh sáng, nhiệt độ, độ ẩm…) và nhân tố hữu sinh (các sinh vật, con người).',
+  'Giới hạn sinh thái là khoảng giá trị của một nhân tố mà sinh vật có thể tồn tại và phát triển.'], `
+Nhân tố vô sinh = ánh sáng, nhiệt độ, độ ẩm, gió tác động lên sinh vật
+Nhân tố hữu sinh = các sinh vật khác và con người tác động lên sinh vật
+Giới hạn sinh thái = khoảng giá trị của một nhân tố mà sinh vật còn sống được
+Khoảng thuận lợi = khoảng giá trị mà ở đó sinh vật phát triển tốt nhất
+Môi trường sinh vật = cơ thể của loài này là nơi sống của loài khác, ví dụ giun đũa trong ruột người`, `
+2|Giun đất sống chủ yếu trong môi trường nào?|Môi trường trong đất|Môi trường nước|Môi trường trên cạn|Môi trường sinh vật|Giun đất đào hang, sống trong lòng đất.
+2|Yếu tố nào sau đây là nhân tố hữu sinh đối với cây lúa?|Sâu đục thân|Ánh sáng|Nhiệt độ|Lượng mưa|Sâu là sinh vật; ba yếu tố còn lại là vô sinh.
+2|Cây ưa bóng thường có đặc điểm nào?|Sống dưới tán cây khác, lá mỏng, màu xanh sẫm|Sống nơi quang đãng, lá dày, màu xanh nhạt|Sống nơi khô hạn, lá biến đổi thành gai nhọn|Sống ngoài biển khơi, không có rễ và thân|Lá sẫm màu giúp hấp thụ ánh sáng yếu.
+3|Cá rô phi ở Việt Nam sống được từ 5,6 đến 42 °C. Khi nhiệt độ nước xuống 4 °C thì:|Cá sẽ chết vì vượt ra ngoài giới hạn sinh thái|Cá phát triển tốt nhất vì nước mát hơn|Cá vẫn sống bình thường như ở 30 °C|Cá lớn nhanh gấp đôi so với lúc trước|4 °C thấp hơn giới hạn dưới 5,6 °C.
+3|Người trồng thanh long thắp đèn ban đêm vào mùa đông để:|Kéo dài thời gian chiếu sáng, kích thích ra hoa trái vụ|Xua đuổi tất cả các loài côn trùng thụ phấn cho cây|Làm đất nóng lên để rễ cây hút nước nhanh hơn|Giữ cho hoa không nở để quả to và ngọt hơn|Thanh long ra hoa theo độ dài ngày; ánh sáng là nhân tố sinh thái.
+3|Trồng xen cây ưa sáng với cây ưa bóng có lợi ích gì?|Tận dụng được ánh sáng và đất trồng|Làm cho cả hai loài cùng thiếu nước|Làm sâu bệnh lây lan nhanh hơn|Giảm số loài cây trên một mảnh đất|Mỗi loài sử dụng ánh sáng ở tầng khác nhau.`),
+T('quan-the', 'Quần thể và quần xã sinh vật', 'khái niệm sinh thái', [
+  'Quần thể là tập hợp các cá thể cùng loài, sống trong một khu vực, vào một thời điểm, có khả năng sinh sản tạo thế hệ mới.',
+  'Đặc trưng của quần thể: kích thước, mật độ, tỉ lệ giới tính, nhóm tuổi, kiểu phân bố.',
+  'Quần xã là tập hợp các quần thể thuộc nhiều loài khác nhau sống trong một không gian, gắn bó với nhau.'], `
+Quần thể = tập hợp cá thể cùng loài sống trong một khu vực, có thể sinh sản ra thế hệ mới
+Quần xã = tập hợp nhiều quần thể khác loài cùng sống trong một không gian
+Mật độ cá thể = số lượng cá thể tính trên một đơn vị diện tích hoặc thể tích
+Loài ưu thế = loài có số lượng nhiều hoặc hoạt động mạnh, ảnh hưởng lớn đến các loài khác
+Loài đặc trưng = loài chỉ có ở một quần xã nhất định hoặc có nhiều hơn hẳn nơi khác`, `
+2|Tập hợp nào sau đây là một quần thể sinh vật?|Các cây thông nhựa trên một đồi thông|Các con cá trong một hồ tự nhiên|Các loài chim trong một khu rừng|Các cây cỏ trên một cánh đồng|Chỉ các cây thông nhựa là cùng một loài.
+2|Tập hợp nào sau đây là một quần xã sinh vật?|Các loài sinh vật trong một ao nuôi|Đàn trâu rừng trên một đồng cỏ|Các cây lúa trong một thửa ruộng|Đàn ong mật sống trong một tổ|Ao có nhiều loài khác nhau cùng sống.`, 'matdosinhvat'),
+T('he-sinh-thai', 'Hệ sinh thái và sinh quyển', 'thành phần hoặc khái niệm', [
+  'Hệ sinh thái gồm quần xã sinh vật và môi trường sống (phần vô sinh) của quần xã.',
+  'Thành phần hữu sinh: sinh vật sản xuất, sinh vật tiêu thụ, sinh vật phân giải.',
+  'Chuỗi thức ăn là dãy các loài có quan hệ dinh dưỡng; nhiều chuỗi có mắt xích chung tạo thành lưới thức ăn.',
+  'Sinh quyển gồm toàn bộ sinh vật và các nhân tố vô sinh trên Trái Đất.'], `
+Sinh vật sản xuất = tự tổng hợp chất hữu cơ, chủ yếu là cây xanh, tảo
+Sinh vật tiêu thụ = động vật ăn thực vật hoặc ăn động vật khác
+Sinh vật phân giải = vi khuẩn, nấm phân giải xác sinh vật thành chất vô cơ
+Lưới thức ăn = nhiều chuỗi thức ăn có chung các mắt xích
+Sinh quyển = toàn bộ sinh vật cùng môi trường vô sinh trên Trái Đất
+Khu sinh học = hệ sinh thái lớn đặc trưng cho khí hậu một vùng, ví dụ rừng mưa nhiệt đới`, `
+2|Chuỗi thức ăn nào viết đúng?|Lúa → chuột → rắn → đại bàng|Chuột → lúa → rắn → đại bàng|Đại bàng → rắn → chuột → lúa|Lúa → rắn → chuột → đại bàng|Mũi tên chỉ từ sinh vật bị ăn đến sinh vật ăn nó, bắt đầu bằng cây xanh.
+2|Trong hệ sinh thái, năng lượng thay đổi thế nào qua các bậc dinh dưỡng?|Giảm dần qua mỗi bậc|Tăng dần qua mỗi bậc|Giữ nguyên ở mọi bậc|Chỉ tăng ở bậc cuối|Phần lớn năng lượng bị mất qua hô hấp, tỏa nhiệt, chất thải.
+2|Bể cá cảnh có cây thủy sinh, cá, ốc, vi khuẩn là:|Một hệ sinh thái nhân tạo|Một quần thể sinh vật|Một sinh quyển thu nhỏ hoàn toàn khép kín|Một khu sinh học tự nhiên|Có quần xã và môi trường sống, do con người tạo ra.
+3|Trong chuỗi: cỏ → châu chấu → ếch → rắn, nếu ếch bị bắt hết thì trước mắt:|Châu chấu tăng, rắn giảm|Châu chấu giảm, rắn tăng|Châu chấu và rắn cùng tăng|Cỏ và rắn cùng tăng nhanh|Châu chấu không còn bị ếch ăn; rắn thiếu thức ăn.
+3|Điều gì xảy ra nếu hệ sinh thái không còn sinh vật phân giải?|Xác sinh vật tích tụ, đất nghèo dần chất khoáng|Cây xanh lớn nhanh vì có nhiều chất khoáng hơn|Động vật ăn cỏ tăng nhanh vì có nhiều cỏ hơn|Năng lượng truyền qua các bậc nhiều hơn trước|Vòng tuần hoàn vật chất bị gián đoạn.
+3|Trong ao nuôi cá mè, cá chép, cá trắm cùng lúc, người nuôi muốn:|Tận dụng các nguồn thức ăn ở các tầng nước khác nhau|Để các loài cá cạnh tranh nhau cho cá khỏe mạnh hơn|Làm cho nước ao nhanh cạn để dễ thu hoạch cá|Giảm lượng oxygen hòa tan có trong nước ao|Mỗi loài ăn loại thức ăn và sống ở tầng nước khác nhau.`),
+T('can-bang', 'Cân bằng tự nhiên và bảo vệ môi trường', 'khái niệm', [
+  'Cân bằng tự nhiên là trạng thái ổn định của các cấp độ tổ chức sống, thích nghi cao với môi trường.',
+  'Khống chế sinh học là số lượng cá thể của loài này bị kìm hãm ở mức nhất định do quan hệ với loài khác.',
+  'Ô nhiễm môi trường là hiện tượng môi trường tự nhiên bị bẩn, thay đổi tính chất, gây hại cho con người và sinh vật.',
+  'Bảo vệ môi trường: giảm chất thải, trồng rừng, dùng năng lượng sạch, bảo vệ đa dạng sinh học.'], `
+Khống chế sinh học = số lượng loài này bị kìm hãm bởi loài khác ở mức nhất định
+Ô nhiễm môi trường = môi trường bị bẩn, tính chất thay đổi, gây hại cho sinh vật
+Biến đổi khí hậu = khí hậu thay đổi so với trung bình nhiều năm, Trái Đất nóng lên
+Thiên địch = sinh vật tự nhiên tiêu diệt sâu hại, ví dụ bọ rùa ăn rệp
+Khu bảo tồn = nơi giữ gìn các loài và hệ sinh thái trong tự nhiên`, `
+2|Nguyên nhân chủ yếu làm mất cân bằng tự nhiên hiện nay là:|Hoạt động của con người như phá rừng, xả thải|Số lượng cây xanh trên Trái Đất tăng quá nhanh|Các loài sinh vật tự di chuyển đến nơi ở mới|Mặt Trăng làm thay đổi mực nước biển hằng ngày|Con người khai thác quá mức và gây ô nhiễm.
+2|Dùng ong mắt đỏ để diệt trứng sâu đục thân là biện pháp:|Sử dụng thiên địch|Sử dụng hóa chất|Sử dụng giống mới|Sử dụng bẫy đèn|Ong mắt đỏ đẻ trứng vào trứng sâu, làm trứng sâu không nở được.
+2|Khí nào thải ra từ xe cộ, nhà máy góp phần chính làm Trái Đất nóng lên?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen|Carbon dioxide là khí nhà kính.
+3|Phun quá nhiều thuốc trừ sâu có thể làm sâu hại bùng phát trở lại vì:|Thiên địch bị chết và sâu trở nên kháng thuốc|Thuốc làm cây lúa mọc nhanh nên sâu không ăn|Thuốc làm đất tơi xốp nên sâu dễ đào hang|Thiên địch tăng nhanh nên ăn hết cả cây lúa|Mất thiên địch, sâu kháng thuốc sinh sôi mạnh.
+3|Việc nào của học sinh giúp giảm khí nhà kính thiết thực nhất?|Đi bộ, đi xe đạp đến trường khi có thể|Đốt lá khô và rác ở sân trường mỗi tuần|Để máy tính bật qua đêm ở phòng tin học|Dùng cốc nhựa một lần rồi bỏ vào thùng rác|Giảm dùng xe chạy xăng thì giảm khí thải.
+3|Pin cũ đã hỏng nên xử lí thế nào?|Bỏ vào điểm thu gom pin và rác điện tử|Vứt chung với rác thải nhà bếp hằng ngày|Đốt cùng giấy vụn để khỏi tốn chỗ chứa|Chôn xuống vườn rau ở phía sau nhà|Pin chứa kim loại nặng gây độc cho đất và nước.`)
+]; }, 8);
+
+/* Lịch sử và Địa lí 8, học kỳ 2 */
+VoToan.themMon('lsdl', function (T) { return [
+T('khkt', 'Khoa học, kĩ thuật, văn học, nghệ thuật thế kỉ XVIII – XIX', 'thành tựu hoặc nhân vật', [
+  'Khoa học tự nhiên: Niu-tơn (vạn vật hấp dẫn), Lô-mô-nô-xốp (bảo toàn vật chất và năng lượng), Đác-uyn (tiến hóa).',
+  'Kĩ thuật: máy hơi nước, tàu thủy, xe lửa, điện tín, động cơ đốt trong làm thay đổi sản xuất và giao thông.',
+  'Văn học, nghệ thuật phát triển rực rỡ, phản ánh đời sống xã hội, bênh vực người nghèo khổ.'], `
+Niu-tơn = nhà khoa học Anh tìm ra định luật vạn vật hấp dẫn
+Đác-uyn = nhà khoa học Anh đưa ra thuyết tiến hóa của sinh vật
+Bét-tô-ven = nhà soạn nhạc thiên tài người Đức, nổi tiếng với các bản giao hưởng
+Vích-to Huy-gô = nhà văn Pháp, tác giả bộ tiểu thuyết Những người khốn khổ
+Giêm Oát = người cải tiến máy hơi nước, mở đường cho sản xuất cơ khí hóa`, `
+2|Máy hơi nước được sử dụng rộng rãi có tác động lớn nhất nào?|Thúc đẩy sản xuất bằng máy và giao thông phát triển|Làm cho nghề thủ công ở mọi nước phát triển nhanh hơn|Làm giảm số lượng nhà máy ở các thành phố lớn|Chấm dứt hoàn toàn việc khai thác than đá|Máy móc thay lao động chân tay, tàu thủy và xe lửa ra đời.
+2|Thuyết tiến hóa của Đác-uyn đã giải thích điều gì?|Nguồn gốc và sự biến đổi của các loài sinh vật|Vì sao các vật có khối lượng hút lẫn nhau|Vì sao năng lượng không tự sinh ra, mất đi|Cách tạo ra dòng điện trong dây dẫn kim loại|Các loài biến đổi qua chọn lọc tự nhiên.
+2|Văn học hiện thực thế kỉ XIX thường phản ánh nội dung nào?|Mặt trái của xã hội tư bản và số phận người nghèo|Cuộc sống của các vị thần trên đỉnh núi|Những chuyến bay vào vũ trụ của con người|Cách trồng lúa nước của cư dân phương Đông|Các nhà văn phê phán bất công, cảm thông với người cùng khổ.
+3|Vì sao thế kỉ XIX được gọi là “thế kỉ của sắt, máy móc và động cơ hơi nước”?|Vì sản xuất, giao thông dựa nhiều vào máy và kim loại|Vì con người lần đầu tiên biết luyện sắt làm công cụ|Vì mọi gia đình đều có máy hơi nước để đun nấu|Vì sắt được dùng làm tiền thay cho vàng và bạc|Cách mạng công nghiệp tạo ra nền sản xuất cơ khí.
+3|Ý nghĩa của sự phát triển khoa học xã hội thế kỉ XVIII – XIX là:|Thúc đẩy đấu tranh chống bất công, xây dựng xã hội mới|Giúp nhà vua củng cố quyền lực tuyệt đối của mình|Khiến con người tin rằng xã hội không thể thay đổi|Làm cho các cuộc cách mạng tư sản không xảy ra|Các tư tưởng tiến bộ phê phán xã hội cũ, mở đường cho thay đổi.
+3|Thành tựu nào giúp thông tin truyền đi nhanh giữa các thành phố vào giữa thế kỉ XIX?|Máy điện tín|Máy kéo sợi|Đầu máy xe lửa|Máy gặt đập|Điện tín truyền tin bằng tín hiệu điện (mã Moóc-xơ).`),
+T('tq-nhat', 'Trung Quốc và Nhật Bản nửa sau thế kỉ XIX – đầu thế kỉ XX', 'nhân vật hoặc sự kiện', [
+  'Sau Chiến tranh thuốc phiện (1840 – 1842), Trung Quốc từng bước bị các nước đế quốc xâu xé, trở thành nước nửa thuộc địa, nửa phong kiến.',
+  'Cách mạng Tân Hợi (1911) do Tôn Trung Sơn và Trung Quốc Đồng minh hội lãnh đạo, lật đổ triều Mãn Thanh.',
+  'Cuộc Duy tân Minh Trị (từ năm 1868) đưa Nhật Bản phát triển theo con đường tư bản chủ nghĩa, giữ được độc lập.'], `
+Tôn Trung Sơn = lãnh đạo Trung Quốc Đồng minh hội, đại diện phong trào cách mạng dân chủ tư sản
+Cách mạng Tân Hợi = nổ ra năm 1911, lật đổ chế độ phong kiến Mãn Thanh
+Thiên hoàng Minh Trị = người tiến hành cải cách nhiều mặt ở Nhật Bản từ năm 1868
+Điều ước Nam Kinh = kí năm 1842, buộc nhà Thanh mở cửa biển và bồi thường cho Anh`, `
+1|Cuộc Duy tân Minh Trị diễn ra ở nước nào?|Nhật Bản|Trung Quốc|Triều Tiên|Xiêm|Thiên hoàng Minh Trị thực hiện cải cách ở Nhật Bản.
+2|Cải cách nào của Minh Trị giúp nâng cao dân trí?|Giáo dục bắt buộc, chú trọng khoa học kĩ thuật|Cấm học sinh ra nước ngoài du học, buôn bán|Khôi phục chế độ đẳng cấp võ sĩ thời Mạc phủ|Đóng cửa trường học để tiết kiệm tiền cho quân đội|Nhật Bản coi giáo dục là chìa khóa hiện đại hóa, cử học sinh giỏi đi du học phương Tây.
+2|Kết quả của Cách mạng Tân Hợi là:|Lật đổ triều Mãn Thanh, lập Trung Hoa Dân quốc|Đánh đuổi hết các nước đế quốc khỏi Trung Quốc|Khôi phục quyền lực tuyệt đối của hoàng đế|Đưa Trung Quốc thành thuộc địa của Nhật Bản|Chế độ quân chủ tồn tại hơn 2 000 năm bị xóa bỏ.
+3|Hạn chế của Cách mạng Tân Hợi là:|Chưa giải quyết ruộng đất cho nông dân, chưa đánh đổ đế quốc|Không lật đổ được triều đình phong kiến Mãn Thanh|Không có tổ chức hay cá nhân nào đứng ra lãnh đạo|Chỉ diễn ra ở một ngôi làng nhỏ rồi kết thúc|Cách mạng không động chạm đến giai cấp địa chủ, đế quốc.
+3|Vì sao Nhật Bản giữ được độc lập trong khi nhiều nước châu Á thành thuộc địa?|Vì cải cách kịp thời, đất nước mạnh lên|Vì các nước phương Tây không biết đến Nhật|Vì Nhật Bản không có quan hệ với nước ngoài|Vì Nhật Bản được Trung Quốc bảo vệ bằng quân đội|Duy tân Minh Trị tăng cường sức mạnh kinh tế, quân sự.
+3|Biểu hiện nào cho thấy Nhật Bản chuyển sang giai đoạn đế quốc chủ nghĩa cuối thế kỉ XIX?|Các công ty độc quyền ra đời, gây chiến tranh xâm lược|Trao trả độc lập cho các nước láng giềng ở châu Á|Giải tán quân đội và cắt giảm ngân sách quốc phòng|Trở lại chính sách đóng cửa như thời Mạc phủ|Các công ty như Mít-xưi, Mít-su-bi-si chi phối kinh tế; Nhật gây chiến với Trung Quốc, Nga.`),
+T('an-do-dna', 'Ấn Độ và Đông Nam Á nửa sau thế kỉ XIX – đầu thế kỉ XX', 'sự kiện hoặc tổ chức', [
+  'Ấn Độ bị thực dân Anh cai trị trực tiếp; nhân dân đấu tranh, tiêu biểu là khởi nghĩa Xi-pay (1857 – 1859) và phong trào của Đảng Quốc đại.',
+  'Hầu hết các nước Đông Nam Á trở thành thuộc địa của thực dân phương Tây; Xiêm giữ được độc lập nhờ cải cách và ngoại giao khôn khéo.'], `
+Khởi nghĩa Xi-pay = cuộc nổi dậy của binh lính người Ấn trong quân đội Anh (1857 – 1859)
+Đảng Quốc đại = chính đảng đầu tiên của giai cấp tư sản Ấn Độ, thành lập năm 1885
+Cách mạng năm 1896 – 1898 ở Phi-líp-pin = cuộc đấu tranh chống thực dân Tây Ban Nha
+Cải cách của Ra-ma V = giúp Xiêm giữ được độc lập trước thực dân phương Tây`, `
+1|Nước nào ở Đông Nam Á giữ được độc lập vào cuối thế kỉ XIX?|Xiêm (Thái Lan)|Miến Điện|Mã Lai|Cam-pu-chia|Xiêm cải cách và có chính sách ngoại giao mềm dẻo.
+2|Vì sao các nước phương Tây đẩy mạnh xâm lược Đông Nam Á?|Vì khu vực giàu tài nguyên, có vị trí quan trọng|Vì khu vực có khí hậu lạnh giống châu Âu|Vì khu vực không có người dân sinh sống|Vì các nước Đông Nam Á mời họ đến cai trị|Phương Tây cần nguyên liệu, thị trường, nhân công và đường hàng hải.
+2|Chính sách cai trị của Anh ở Ấn Độ gây hậu quả nào?|Nhân dân đói khổ, thủ công nghiệp suy sụp|Ấn Độ trở thành nước công nghiệp giàu nhất|Người Ấn được tự bầu ra chính phủ riêng|Mâu thuẫn giữa các tôn giáo được xóa bỏ|Anh vơ vét tài nguyên, chia rẽ dân tộc, tôn giáo.
+2|Nguyên nhân sâu xa của khởi nghĩa Xi-pay là:|Mâu thuẫn giữa nhân dân Ấn Độ với thực dân Anh|Mâu thuẫn giữa nông dân với thợ thủ công Ấn Độ|Mâu thuẫn giữa các hoàng tử tranh giành ngôi vua|Mâu thuẫn giữa Ấn Độ với các nước láng giềng|Ách thống trị của Anh làm bùng nổ cuộc nổi dậy.
+3|Điểm chung của phong trào giải phóng dân tộc ở Đông Nam Á cuối thế kỉ XIX là:|Diễn ra sôi nổi, nhưng phần lớn thất bại|Đều giành được độc lập hoàn toàn ngay|Đều do giai cấp công nhân đứng ra lãnh đạo|Đều diễn ra bằng thương lượng hòa bình|Thiếu tổ chức, đường lối thống nhất nên phần lớn bị đàn áp.
+3|Bài học từ Xiêm và Nhật Bản cho các nước châu Á lúc bấy giờ là:|Cần cải cách để tăng sức mạnh, giữ độc lập|Cần đóng cửa hoàn toàn với bên ngoài|Cần chờ nước lớn khác đến giúp đỡ mình|Cần nhường đất để được sống yên ổn lâu dài|Cải cách kịp thời giúp đất nước mạnh lên.
+3|Chính sách “chia để trị” của thực dân nhằm mục đích gì?|Làm suy yếu khối đoàn kết để dễ cai trị|Giúp các dân tộc phát triển bình đẳng hơn|Chia đều ruộng đất cho nông dân nghèo|Chia đất nước thành nhiều vùng du lịch|Gây chia rẽ giữa các dân tộc, tôn giáo để dễ thống trị.`),
+T('nha-nguyen', 'Việt Nam nửa đầu thế kỉ XIX (thời Nguyễn)', 'nhân vật hoặc khái niệm', [
+  'Năm 1802, Nguyễn Ánh lên ngôi, lấy niên hiệu Gia Long, đóng đô ở Phú Xuân (Huế).',
+  'Thời Minh Mạng cải cách hành chính, chia cả nước thành 30 tỉnh và 1 phủ Thừa Thiên.',
+  'Nhà Nguyễn tiếp tục thực thi chủ quyền ở quần đảo Hoàng Sa và Trường Sa.',
+  'Văn hóa có nhiều thành tựu: Truyện Kiều của Nguyễn Du, Đại Nam nhất thống chí, quần thể cố đô Huế.'], `
+Gia Long = niên hiệu của Nguyễn Ánh, vua đầu tiên của triều Nguyễn
+Minh Mạng = vị vua tiến hành cải cách hành chính, chia cả nước thành các tỉnh
+Hoàng Việt luật lệ = bộ luật của triều Nguyễn, còn gọi là Luật Gia Long
+Đội Hoàng Sa = lực lượng ra các đảo thu lượm sản vật, đo đạc, thực thi chủ quyền biển
+Truyện Kiều = kiệt tác bằng chữ Nôm của Nguyễn Du`, `
+1|Triều Nguyễn đóng đô ở đâu?|Phú Xuân (Huế)|Thăng Long (Hà Nội)|Gia Định|Hoa Lư|Nguyễn Ánh chọn Phú Xuân làm kinh đô.
+2|Cải cách hành chính của vua Minh Mạng có điểm nổi bật nào?|Chia cả nước thành 30 tỉnh và 1 phủ Thừa Thiên|Chia cả nước thành Đàng Trong và Đàng Ngoài|Bỏ hết các đơn vị hành chính ở địa phương|Trao toàn quyền cho hai Tổng trấn đứng đầu|Bỏ Bắc Thành, Gia Định Thành, thống nhất đơn vị tỉnh.
+2|Việc làm nào của nhà Nguyễn khẳng định chủ quyền biển đảo?|Cho lập miếu, dựng bia, trồng cây, vẽ bản đồ ở Hoàng Sa|Cấm mọi người dân đánh bắt cá trên biển Đông|Giao các đảo xa bờ cho thương nhân nước ngoài|Chuyển toàn bộ dân ven biển vào sâu trong núi|Các hoạt động liên tục, có tổ chức của nhà nước.
+2|Chính sách ngoại thương của nhà Nguyễn có hạn chế là:|Hạn chế buôn bán với các nước phương Tây|Mở rộng buôn bán tự do với mọi nước châu Âu|Bắt thương nhân nước ngoài phải ở lại lâu dài|Chỉ buôn bán với các nước ở châu Mỹ|Nhà nước nắm độc quyền ngoại thương, khước từ quan hệ với phương Tây.
+3|Vì sao nửa đầu thế kỉ XIX nổ ra nhiều cuộc khởi nghĩa nông dân?|Vì đời sống khổ cực: sưu thuế nặng, thiên tai, tham quan|Vì nông dân muốn được đi buôn bán ở nước ngoài|Vì triều đình chia quá nhiều ruộng đất cho nông dân|Vì nông dân không đồng ý dời đô ra Thăng Long|Mâu thuẫn xã hội gay gắt dẫn đến các cuộc nổi dậy.
+3|Di sản nào ở Huế gắn với triều Nguyễn được UNESCO ghi danh là Di sản văn hóa thế giới?|Quần thể di tích cố đô Huế|Thánh địa Mỹ Sơn|Thành nhà Hồ|Hoàng thành Thăng Long|Quần thể gồm kinh thành, lăng tẩm, đền miếu triều Nguyễn, được ghi danh năm 1993.
+3|Bản đồ Đại Nam nhất thống toàn đồ (thời Minh Mạng) có giá trị gì với hiện nay?|Là tư liệu chứng minh chủ quyền với Hoàng Sa, Trường Sa|Là bản đồ dùng để dẫn đường cho tàu biển hiện đại|Là bản đồ đầu tiên của thế giới có vẽ châu Mỹ|Là bằng chứng về ranh giới với vương quốc Phù Nam|Bản đồ ghi tên “Hoàng Sa”, “Vạn lí Trường Sa” thuộc lãnh thổ nước ta.`),
+T('chong-phap', 'Kháng chiến chống Pháp từ năm 1858 đến năm 1884', 'nhân vật hoặc sự kiện', [
+  'Ngày 1/9/1858, liên quân Pháp – Tây Ban Nha nổ súng tấn công bán đảo Sơn Trà (Đà Nẵng), mở đầu cuộc xâm lược.',
+  'Triều đình lần lượt kí các hiệp ước: Nhâm Tuất (1862), Giáp Tuất (1874), Hác-măng (1883), Pa-tơ-nốt (1884).',
+  'Nhân dân ta kiên quyết chống Pháp ngay từ đầu. Một số quan lại, sĩ phu đề nghị cải cách nhưng phần lớn không được thực hiện.'], `
+Nguyễn Tri Phương = chỉ huy quân dân chống Pháp ở Đà Nẵng, Gia Định, sau hi sinh khi giữ thành Hà Nội
+Trương Định = được nhân dân tôn là Bình Tây Đại nguyên soái
+Nguyễn Trung Trực = chỉ huy đốt cháy tàu Hi vọng của Pháp trên sông Vàm Cỏ Đông
+Hoàng Diệu = Tổng đốc tuẫn tiết khi thành Hà Nội thất thủ năm 1882
+Nguyễn Trường Tộ = người gửi nhiều bản điều trần đề nghị cải cách đất nước`, `
+1|Thực dân Pháp nổ súng mở đầu cuộc xâm lược Việt Nam ở đâu?|Đà Nẵng|Gia Định|Hà Nội|Huế|Ngày 1/9/1858, liên quân tấn công bán đảo Sơn Trà, Đà Nẵng.
+2|Hiệp ước nào đánh dấu Việt Nam mất độc lập, Pháp cơ bản hoàn thành xâm lược?|Hiệp ước Pa-tơ-nốt (1884)|Hiệp ước Nhâm Tuất (1862)|Hiệp ước Giáp Tuất (1874)|Điều ước Nam Kinh (1842)|Sau Hiệp ước Pa-tơ-nốt, nước ta thành nước thuộc địa nửa phong kiến.
+2|Theo Hiệp ước Nhâm Tuất (1862), triều đình nhượng cho Pháp:|Ba tỉnh miền Đông Nam Kỳ và đảo Côn Lôn|Toàn bộ sáu tỉnh Nam Kỳ và cả Bắc Kỳ|Kinh thành Huế và các tỉnh Trung Kỳ|Các tỉnh biên giới phía Bắc và Hải Phòng|Đó là Gia Định, Định Tường, Biên Hòa và đảo Côn Lôn.
+2|Hai chiến thắng ở Cầu Giấy (1873 và 1883) có ý nghĩa gì?|Cổ vũ tinh thần chống Pháp của nhân dân cả nước|Buộc quân Pháp rút hết về nước ngay lập tức|Giúp triều đình lấy lại toàn bộ Nam Kỳ|Mở đầu phong trào cải cách của các sĩ phu|Hai chỉ huy Pháp là Gác-ni-ê và Ri-vi-e bị tiêu diệt.
+3|Vì sao phần lớn đề nghị cải cách cuối thế kỉ XIX không được thực hiện?|Vì triều đình bảo thủ, đất nước đang bị xâm lược|Vì các đề nghị đều do người Pháp soạn thảo ra|Vì nhân dân cả nước không cần thay đổi gì cả|Vì các đề nghị đã được thực hiện từ trước đó|Triều Nguyễn thiếu quyết tâm, khước từ hoặc cải cách nửa vời.
+3|Thái độ của triều đình Huế so với nhân dân trong kháng chiến chống Pháp là:|Triều đình dao động, thỏa hiệp; nhân dân kiên quyết chống giặc|Triều đình kiên quyết đánh đến cùng; nhân dân muốn thỏa hiệp|Cả triều đình và nhân dân đều muốn hòa hoãn ngay từ đầu|Cả triều đình và nhân dân không quan tâm đến quân Pháp|Triều đình kí nhiều hiệp ước nhượng bộ, nhân dân vẫn đứng lên kháng chiến.
+3|Câu nói “Bao giờ người Tây nhổ hết cỏ nước Nam thì mới hết người Nam đánh Tây” của Nguyễn Trung Trực thể hiện:|Ý chí chống giặc bền bỉ của nhân dân ta|Nỗi lo quân Pháp phá hoại ruộng đồng|Mong muốn được hòa giải với quân Pháp|Sự ngạc nhiên trước sức mạnh của Pháp|Cuộc kháng chiến của nhân dân không bao giờ dừng.`),
+T('can-vuong', 'Phong trào chống Pháp trong những năm 1885 – 1896', 'cuộc khởi nghĩa hoặc nhân vật', [
+  'Tháng 7/1885, sau cuộc phản công ở kinh thành Huế, Tôn Thất Thuyết lấy danh nghĩa vua Hàm Nghi ra Chiếu Cần vương.',
+  'Các cuộc khởi nghĩa tiêu biểu: Ba Đình, Bãi Sậy, Hương Khê.',
+  'Khởi nghĩa Yên Thế (1884 – 1913) do Hoàng Hoa Thám lãnh đạo là phong trào tự vệ của nông dân.'], `
+Tôn Thất Thuyết = đại diện phe chủ chiến, lấy danh nghĩa vua Hàm Nghi ra Chiếu Cần vương
+Khởi nghĩa Hương Khê = do Phan Đình Phùng lãnh đạo, Cao Thắng chế tạo súng trường
+Khởi nghĩa Bãi Sậy = do Nguyễn Thiện Thuật lãnh đạo ở vùng lau sậy Hưng Yên
+Khởi nghĩa Ba Đình = xây dựng căn cứ kiên cố ở Nga Sơn, Thanh Hóa
+Khởi nghĩa Yên Thế = phong trào nông dân do Hoàng Hoa Thám (Đề Thám) lãnh đạo`, `
+1|“Cần vương” có nghĩa là:|Giúp vua cứu nước|Cần có vua mới|Vua chăm chỉ|Chống lại nhà vua|Phong trào kêu gọi văn thân, sĩ phu, nhân dân giúp vua.
+2|Mục tiêu của phong trào Cần vương là:|Đánh Pháp, khôi phục nền độc lập và chế độ quân chủ|Đánh Pháp, thành lập nước cộng hòa dân chủ mới|Đánh đổ vua Hàm Nghi để đưa người khác lên thay|Đòi quyền tự trị cho riêng vùng Yên Thế|Phong trào theo ý thức hệ phong kiến.
+2|Khởi nghĩa nào tiêu biểu nhất trong phong trào Cần vương?|Khởi nghĩa Hương Khê|Khởi nghĩa Yên Thế|Khởi nghĩa Ba Đình|Khởi nghĩa Bãi Sậy|Hương Khê có quy mô lớn, kéo dài hơn 10 năm, tổ chức chặt chẽ, tự chế tạo vũ khí.
+2|Điểm khác nhau cơ bản giữa khởi nghĩa Yên Thế và phong trào Cần vương là:|Yên Thế nhằm bảo vệ cuộc sống, không theo Chiếu Cần vương|Yên Thế do vua Hàm Nghi trực tiếp lãnh đạo ở kinh thành|Yên Thế diễn ra ở Nam Kỳ, còn Cần vương ở Trung Kỳ|Yên Thế chống quân Thanh, còn Cần vương chống Pháp|Yên Thế là phong trào tự vệ của nông dân.
+3|Nguyên nhân chủ yếu khiến phong trào Cần vương thất bại là:|Thiếu đường lối đúng và sự lãnh đạo thống nhất|Nhân dân không ủng hộ các cuộc khởi nghĩa|Nghĩa quân không có căn cứ để chiến đấu|Quân Pháp ít người nên tránh giao chiến|Các cuộc khởi nghĩa rời rạc, ngọn cờ phong kiến đã lỗi thời.
+3|Việc Cao Thắng chế tạo thành công súng trường theo mẫu Pháp cho thấy:|Sự sáng tạo, tự lực của nghĩa quân Hương Khê|Nghĩa quân được nhà Thanh giúp vũ khí hiện đại|Quân Pháp tặng súng cho nghĩa quân để đàm phán|Nghề luyện kim của nước ta khi đó dẫn đầu thế giới|Nghĩa quân tự tìm cách nâng cao sức chiến đấu.
+3|Sắp xếp đúng thứ tự thời gian:|Pháp đánh Đà Nẵng, Hiệp ước Pa-tơ-nốt, Chiếu Cần vương|Chiếu Cần vương, Pháp đánh Đà Nẵng, Hiệp ước Pa-tơ-nốt|Hiệp ước Pa-tơ-nốt, Pháp đánh Đà Nẵng, Chiếu Cần vương|Pháp đánh Đà Nẵng, Chiếu Cần vương, Hiệp ước Pa-tơ-nốt|Năm 1858, năm 1884, năm 1885.`),
+T('dau-tk20', 'Phong trào yêu nước chống Pháp từ đầu thế kỉ XX đến năm 1917', 'nhân vật hoặc phong trào', [
+  'Cuộc khai thác thuộc địa lần thứ nhất (1897 – 1914) làm kinh tế, xã hội Việt Nam biến đổi: xuất hiện công nhân, tư sản, tiểu tư sản thành thị.',
+  'Phan Bội Châu chủ trương bạo động, lập Hội Duy tân, tổ chức phong trào Đông du. Phan Châu Trinh chủ trương cải cách, nâng cao dân trí.',
+  'Ngày 5/6/1911, Nguyễn Tất Thành rời bến Nhà Rồng ra đi tìm đường cứu nước.'], `
+Phan Bội Châu = lập Hội Duy tân, tổ chức đưa thanh niên sang Nhật Bản học tập
+Phan Châu Trinh = chủ trương cải cách, khai dân trí, chấn dân khí, hậu dân sinh
+Phong trào Đông du = đưa thanh niên Việt Nam sang Nhật Bản học tập, chuẩn bị lực lượng cứu nước
+Đông Kinh nghĩa thục = trường học dạy theo lối mới ở Hà Nội năm 1907
+Nguyễn Tất Thành = rời bến Nhà Rồng năm 1911 để tìm đường cứu nước`, `
+1|Nguyễn Tất Thành ra đi tìm đường cứu nước vào năm nào?|Năm 1911|Năm 1905|Năm 1917|Năm 1897|Ngày 5/6/1911, Người rời bến cảng Nhà Rồng.
+2|Tầng lớp, giai cấp mới nào ra đời do cuộc khai thác thuộc địa lần thứ nhất?|Công nhân, tư sản, tiểu tư sản thành thị|Địa chủ phong kiến và nông dân làm ruộng|Quý tộc và nô tì phục vụ trong triều đình|Võ sĩ và tăng lữ trong các ngôi chùa lớn|Nhà máy, hầm mỏ, đô thị phát triển tạo ra các lực lượng xã hội mới.
+2|Điểm khác nhau trong chủ trương của Phan Bội Châu và Phan Châu Trinh là:|Phan Bội Châu theo bạo động, Phan Châu Trinh theo cải cách|Phan Bội Châu theo cải cách, Phan Châu Trinh theo bạo động|Phan Bội Châu dựa vào nông dân, Phan Châu Trinh dựa vào vua|Cả hai đều chủ trương nhờ nhà Thanh đem quân sang giúp|Hai ông cùng yêu nước nhưng chọn con đường khác nhau.
+2|Mục đích của cuộc khai thác thuộc địa lần thứ nhất là:|Vơ vét tài nguyên, bóc lột nhân công, mở thị trường|Giúp Việt Nam trở thành một nước công nghiệp mạnh|Chia ruộng đất của địa chủ cho nông dân nghèo|Khôi phục các làng nghề thủ công truyền thống|Pháp tìm lợi nhuận cho chính quốc.
+3|Vì sao Nguyễn Tất Thành không đi theo con đường của các bậc tiền bối?|Vì nhận thấy các con đường ấy chưa thể đưa đến thành công|Vì không khâm phục tinh thần yêu nước của các cụ|Vì chỉ muốn sang phương Tây để học một nghề|Vì các bậc tiền bối không cho Người tham gia|Người khâm phục các cụ nhưng thấy cách làm chưa phù hợp nên tìm con đường mới.
+3|Điểm mới của phong trào yêu nước đầu thế kỉ XX so với cuối thế kỉ XIX là:|Gắn cứu nước với cải biến xã hội, tiếp thu tư tưởng mới|Chỉ nhằm khôi phục lại chế độ phong kiến như trước|Hoàn toàn dùng khởi nghĩa vũ trang ở vùng rừng núi|Không có sự tham gia của các sĩ phu yêu nước|Các sĩ phu tiến bộ tiếp thu tư tưởng dân chủ tư sản.
+3|Khẩu hiệu “khai dân trí” của Phan Châu Trinh được hiểu là:|Nâng cao hiểu biết, bỏ hủ tục, học lối mới|Khai phá đất hoang để mở rộng ruộng đồng|Kê khai số dân trong mỗi làng để thu thuế|Khai mỏ để phát triển ngành công nghiệp|Dân có hiểu biết thì mới tự cường được.`),
+T('khi-hau-vn', 'Tài nguyên khí hậu, tài nguyên nước và biến đổi khí hậu ở Việt Nam', 'khái niệm hoặc tài nguyên', [
+  'Khí hậu nhiệt đới ẩm gió mùa cho phép trồng trọt quanh năm, đa dạng cây trồng; nhưng nhiều thiên tai, sâu bệnh.',
+  'Sử dụng tổng hợp tài nguyên nước ở lưu vực sông: thủy điện, thủy lợi, giao thông, nuôi trồng thủy sản, du lịch.',
+  'Biến đổi khí hậu ở nước ta: nhiệt độ tăng, mưa thất thường, bão mạnh, lũ lớn hơn, mùa cạn kiệt nước, nước biển dâng.'], `
+Tài nguyên khí hậu = nhiệt, ánh sáng, lượng mưa, gió phục vụ sản xuất và đời sống
+Sử dụng tổng hợp tài nguyên nước = khai thác một dòng sông cho nhiều mục đích cùng lúc
+Giảm nhẹ biến đổi khí hậu = cắt giảm khí nhà kính, dùng năng lượng tái tạo, trồng rừng
+Thích ứng với biến đổi khí hậu = đổi giống cây, xây đê, thay lịch mùa vụ cho phù hợp
+Mùa cạn = thời kì mực nước sông xuống thấp, dễ thiếu nước`, `
+2|Khí hậu phân hóa theo độ cao và theo mùa giúp nông nghiệp nước ta:|Có sản phẩm đa dạng, cả cây nhiệt đới và ôn đới|Chỉ trồng được duy nhất một vụ lúa trong cả năm|Không bao giờ bị thiên tai và sâu bệnh gây hại|Giống hệt nền nông nghiệp của các nước xứ lạnh|Vùng núi cao, mùa đông lạnh trồng được rau quả ôn đới.
+2|Địa điểm nào phát triển du lịch nhờ khí hậu mát mẻ trên núi?|Sa Pa, Đà Lạt|Cần Thơ, Cà Mau|Nam Định, Thái Bình|Hải Phòng, Vũng Tàu|Các vùng núi cao trên 1 000 m có khí hậu mát quanh năm.
+2|Hành động nào là giảm nhẹ biến đổi khí hậu?|Lắp điện mặt trời thay cho điện từ than|Chuyển sang giống lúa chịu được mặn|Xây nhà tránh lũ ở vùng hay ngập lụt|Thay đổi lịch gieo trồng theo mùa mưa|Giảm nhẹ là giảm khí nhà kính; các ý khác là thích ứng.
+3|Một hồ thủy điện vừa phát điện, vừa cấp nước tưới, vừa chống lũ. Đây là ví dụ về:|Sử dụng tổng hợp tài nguyên nước|Khai thác quá mức tài nguyên nước|Gây ô nhiễm nguồn nước ngọt|Giảm nhẹ hiệu ứng nhà kính|Một nguồn nước phục vụ nhiều mục đích.
+3|Đồng bằng sông Cửu Long mùa khô bị xâm nhập mặn sâu hơn. Giải pháp thích ứng nào phù hợp?|Trữ nước ngọt, chuyển một phần đất sang nuôi tôm|Khoan thật nhiều giếng để lấy nước ngầm tưới lúa|Phá rừng ngập mặn để mở rộng diện tích trồng lúa|Trồng ba vụ lúa liên tục trên mọi thửa ruộng|Thay đổi cách sản xuất phù hợp với nước mặn, lợ.
+3|Vì sao mưa lớn ở vùng núi dễ gây lũ quét khi rừng bị chặt phá?|Vì nước chảy tràn nhanh, đất không được giữ lại|Vì đất trống hút được nhiều nước hơn đất có rừng|Vì không còn rừng thì mưa sẽ kéo dài quanh năm|Vì rừng bị chặt làm cho lòng sông sâu thêm ra|Rừng làm chậm dòng chảy và giữ đất.`),
+T('tho-nhuong', 'Thổ nhưỡng và sinh vật Việt Nam', 'nhóm đất hoặc hệ sinh thái', [
+  'Ba nhóm đất chính: đất feralit (khoảng 65% diện tích), đất phù sa (khoảng 24%), đất mùn trên núi (khoảng 11%).',
+  'Sinh vật nước ta đa dạng về thành phần loài, gen và hệ sinh thái, nhưng đang bị suy giảm.',
+  'Chống thoái hóa đất: bảo vệ và trồng rừng, làm ruộng bậc thang, bón phân hữu cơ, củng cố đê biển.'], `
+Đất feralit = phân bố ở đồi núi, màu đỏ vàng, chứa nhiều oxide sắt, nhôm, hợp cây công nghiệp
+Đất phù sa = phân bố ở đồng bằng, màu mỡ, hợp trồng lúa, rau màu
+Đất mùn trên núi = ở độ cao khoảng 1 600 m trở lên, hợp trồng rừng phòng hộ
+Rừng ngập mặn = phân bố ở bãi triều, cửa sông ven biển, có cây sú, vẹt, đước
+Vườn quốc gia = nơi bảo tồn hệ sinh thái tự nhiên và các loài quý hiếm`, `
+1|Nhóm đất nào chiếm diện tích lớn nhất ở nước ta?|Đất feralit|Đất phù sa|Đất mùn trên núi|Đất cát biển|Nước ta nhiều đồi núi thấp, đất feralit chiếm khoảng 65%.
+2|Đất đỏ badan ở Tây Nguyên thích hợp nhất với loại cây nào?|Cà phê, cao su, hồ tiêu|Lúa nước, đay, cói|Rau muống, sen, súng|Đước, vẹt, sú, bần|Đất badan tơi xốp, tầng dày, hợp cây công nghiệp lâu năm.
+2|Nguyên nhân tự nhiên làm đất ở đồi núi nước ta dễ bị xói mòn là:|Địa hình dốc, mưa lớn tập trung theo mùa|Địa hình bằng phẳng, mưa ít quanh năm|Khí hậu lạnh khô, có băng tuyết dày phủ|Sông ngòi ít nước, chảy rất chậm quanh năm|Mưa lớn trên sườn dốc cuốn trôi lớp đất mặt.
+2|Biểu hiện nào cho thấy đa dạng sinh học nước ta bị suy giảm?|Nhiều loài có nguy cơ tuyệt chủng, rừng nguyên sinh còn ít|Nhiều loài mới được phát hiện ở các vườn quốc gia|Diện tích rừng trồng tăng lên trong những năm qua|Số khu bảo tồn thiên nhiên được lập ngày càng nhiều|Mất nơi sống và săn bắt làm nhiều loài bị đe dọa.
+3|Biện pháp nào chống xói mòn đất trên sườn dốc hiệu quả?|Làm ruộng bậc thang, trồng cây theo đường đồng mức|Cày xới dọc theo sườn dốc trước mùa mưa lũ|Đốt sạch cây cỏ để lấy tro bón cho nương rẫy|Phun thuốc diệt cỏ thường xuyên để đất thoáng|Ruộng bậc thang làm chậm dòng chảy, giữ đất.
+3|Vai trò quan trọng của rừng ngập mặn ven biển là:|Chắn sóng, giữ đất, là nơi sinh sống của nhiều loài|Làm nước biển ngọt hơn để tưới cho đồng lúa|Cung cấp gỗ quý hiếm để đóng tàu biển cỡ lớn|Ngăn không cho phù sa lắng đọng ở cửa sông|Rừng ngập mặn bảo vệ bờ biển, là bãi đẻ của tôm cá.
+3|Đất phù sa ngoài đê sông Hồng được bồi đắp hằng năm, đất trong đê thì không. Hệ quả là:|Đất trong đê dễ bạc màu, cần bón phân, cải tạo|Đất trong đê luôn màu mỡ hơn đất ở ngoài đê|Đất ngoài đê không trồng được loại cây nào cả|Đất trong đê biến thành đất feralit đỏ vàng|Đất trong đê không được bù phù sa, canh tác lâu nên bạc màu.`),
+T('bien-dong', 'Biển Đông, vùng biển đảo và chủ quyền của Việt Nam', 'khái niệm về vùng biển', [
+  'Biển Đông là biển lớn, tương đối kín, thuộc Thái Bình Dương. Vùng biển Việt Nam rộng khoảng 1 triệu km².',
+  'Theo Luật Biển Việt Nam năm 2012, vùng biển nước ta gồm: nội thủy, lãnh hải, vùng tiếp giáp lãnh hải, vùng đặc quyền kinh tế, thềm lục địa.',
+  'Quần đảo Hoàng Sa và quần đảo Trường Sa thuộc chủ quyền của Việt Nam.',
+  'Biển đảo giàu tài nguyên: hải sản, dầu khí, muối, du lịch, giao thông; cần khai thác đi đôi với bảo vệ môi trường.'], `
+Nội thủy = vùng nước tiếp giáp với bờ biển, ở phía trong đường cơ sở
+Lãnh hải = vùng biển rộng 12 hải lí tính từ đường cơ sở, ranh giới ngoài là biên giới quốc gia trên biển
+Vùng tiếp giáp lãnh hải = vùng biển nằm liền kề phía ngoài lãnh hải, rộng 12 hải lí
+Vùng đặc quyền kinh tế = hợp với lãnh hải thành vùng biển rộng 200 hải lí tính từ đường cơ sở
+Đường cơ sở = đường nối các điểm, đảo ven bờ dùng để tính chiều rộng các vùng biển`, `
+1|Biển Đông là một bộ phận của đại dương nào?|Thái Bình Dương|Ấn Độ Dương|Đại Tây Dương|Bắc Băng Dương|Biển Đông nằm ở rìa phía tây Thái Bình Dương.
+2|Trong vùng đặc quyền kinh tế, Việt Nam có quyền nào?|Thăm dò, khai thác, bảo tồn tài nguyên|Cấm mọi tàu thuyền nước ngoài đi lại qua|Coi đây như đất liền và xây dựng thành phố|Bán vùng biển này cho nước khác quản lí|Nước ven biển có quyền chủ quyền về kinh tế; các nước khác vẫn được tự do hàng hải.
+2|Hoạt động nào gây ô nhiễm môi trường biển nghiêm trọng?|Tràn dầu, xả nước thải và rác nhựa|Nuôi rong biển ở các vịnh kín gió|Trồng rừng ngập mặn ở vùng cửa sông|Phát triển du lịch lặn ngắm san hô có quản lí|Dầu, chất thải, rác nhựa làm chết sinh vật biển.
+2|Khí hậu vùng biển đảo nước ta có đặc điểm nào so với đất liền?|Mùa hạ mát hơn, mùa đông ấm hơn đất liền|Mùa hạ nóng hơn, mùa đông lạnh hơn đất liền|Lạnh quanh năm và có băng trôi trên mặt biển|Không có gió mùa và không bao giờ có bão|Biển điều hòa nhiệt độ nên biên độ nhiệt nhỏ hơn.
+3|Vì sao đánh bắt cá bằng thuốc nổ bị nghiêm cấm?|Vì hủy diệt sinh vật và môi trường sống dưới biển|Vì làm cho nước biển trở nên mặn hơn trước đây|Vì đánh bắt theo cách này chỉ được rất ít cá|Vì tiếng nổ làm cho thủy triều thay đổi bất thường|Thuốc nổ giết cả cá con, phá rạn san hô, nguy hiểm cho người.
+3|Việc làm nào của học sinh góp phần bảo vệ chủ quyền biển đảo?|Tìm hiểu, tuyên truyền thông tin đúng về biển đảo|Chia sẻ mọi tin về biển đảo mà không cần kiểm chứng|Dùng bản đồ thiếu Hoàng Sa, Trường Sa để trang trí|Cho rằng việc này chỉ là trách nhiệm của bộ đội|Hiểu biết đúng và lan tỏa thông tin chính xác là việc vừa sức.
+3|Một điểm cách đường cơ sở 20 hải lí (1 hải lí = 1 852 m) thuộc vùng nào?|Vùng tiếp giáp lãnh hải|Vùng nội thủy|Vùng lãnh hải|Vùng đất liền ven biển|Lãnh hải đến 12 hải lí, vùng tiếp giáp từ 12 đến 24 hải lí.`),
+T('chau-tho', 'Chủ đề: Văn minh châu thổ sông Hồng và sông Cửu Long', 'khái niệm hoặc đặc điểm', [
+  'Châu thổ sông Hồng và châu thổ sông Cửu Long được bồi đắp bởi phù sa sông, là nơi hình thành các nền văn minh nông nghiệp lúa nước.',
+  'Ở châu thổ sông Hồng, người Việt đắp đê trị thủy từ rất sớm. Ở châu thổ sông Cửu Long, cư dân đào kênh rạch, sống chung với lũ.',
+  'Chế độ nước sông có hai mùa: mùa lũ và mùa cạn.'], `
+Châu thổ sông Hồng = đồng bằng ở phía Bắc có hệ thống đê ngăn lũ lâu đời
+Châu thổ sông Cửu Long = đồng bằng ở phía Nam có mạng lưới kênh rạch chằng chịt
+Văn minh Sông Hồng = nền văn minh gắn với thời Văn Lang – Âu Lạc, trống đồng Đông Sơn
+Văn hóa Óc Eo = nền văn hóa cổ ở Nam Bộ, gắn với vương quốc Phù Nam
+Phù sa = vật liệu mịn do sông mang theo, bồi đắp nên đồng bằng`, `
+2|Vì sao cư dân châu thổ sông Hồng phải đắp đê từ sớm?|Vì lũ sông Hồng lên nhanh, dễ gây lụt lớn|Vì sông Hồng không bao giờ có nước lũ về|Vì muốn ngăn thuyền buôn đi lại trên sông|Vì cần giữ nước biển lại để làm muối ăn|Lũ sông Hồng lên nhanh, xuống chậm nên cần đê bảo vệ.
+2|Lũ ở sông Cửu Long có đặc điểm nào?|Lên chậm, rút chậm, kéo dài nhiều tháng|Lên rất nhanh và rút hết trong vài giờ|Chỉ xảy ra vào giữa mùa khô hằng năm|Không mang theo phù sa và nguồn thủy sản|Nhờ Biển Hồ (Cam-pu-chia) điều tiết, lũ lên và xuống từ từ.
+2|Lũ về đem lại lợi ích gì cho đồng bằng sông Cửu Long?|Phù sa, nguồn cá tôm, rửa phèn mặn|Làm khô các cánh đồng lúa rất nhanh|Đưa nước biển mặn vào sâu trong đồng|Giảm bớt lượng nước ngọt trong mùa mưa|Người dân gọi là “mùa nước nổi” đem lại nhiều nguồn lợi.
+3|Điểm giống nhau của hai châu thổ là:|Đất phù sa màu mỡ, nền nông nghiệp lúa nước|Đều có hệ thống đê sông dài hàng nghìn ki-lô-mét|Đều do sông Mê Công bồi đắp phù sa hằng năm|Đều có mùa đông lạnh kéo dài ba, bốn tháng|Cả hai đều là vùng trồng lúa lớn nhất cả nước.
+3|Việc xây nhiều đập ở thượng nguồn sông Mê Công có thể gây ra:|Giảm phù sa, tăng xâm nhập mặn ở hạ lưu|Tăng phù sa và mở rộng nhanh đồng bằng|Làm lũ lớn hơn nhiều lần vào mùa khô|Không ảnh hưởng gì đến vùng hạ lưu sông|Phù sa và nước bị giữ lại ở các hồ chứa.
+3|Nhà nổi, chợ nổi ở miền Tây Nam Bộ thể hiện điều gì?|Con người thích ứng với môi trường sông nước|Người dân không có đất để xây dựng nhà cửa|Vùng này luôn bị ngập sâu suốt cả mười hai tháng|Người dân không biết trồng lúa trên ruộng cạn|Lối sống gắn bó, hài hòa với sông rạch.`)
+]; }, 8);
+
+/* Tin học 8, học kỳ 2 */
+VoToan.themMon('tin', function (T) { return [
+T('dau-trang', 'Tạo đầu trang, chân trang cho văn bản', 'khái niệm hoặc lệnh', [
+  'Đầu trang (header) và chân trang (footer) là phần riêng biệt ở trên cùng, dưới cùng của trang, lặp lại trên mọi trang.',
+  'Trong Word: Insert, chọn Header, Footer hoặc Page Number để đánh số trang.',
+  'Thông tin ngắn gọn: tên tác giả, tiêu đề, số trang, ngày tháng, biểu tượng.'], `
+Header = phần nằm ở trên cùng của trang văn bản, lặp lại ở mọi trang
+Footer = phần nằm ở dưới cùng của trang văn bản, lặp lại ở mọi trang
+Page Number = lệnh dùng để đánh số trang tự động
+Thẻ Insert = nơi chứa các lệnh chèn đầu trang, chân trang, hình ảnh`, `
+1|Để đánh số trang trong Word, em chọn thẻ nào?|Insert|Home|Review|View|Insert, chọn Page Number, rồi chọn vị trí.
+2|Vì sao nên đánh số trang bằng lệnh thay vì gõ tay từng trang?|Vì số trang tự cập nhật khi thêm, bớt trang|Vì gõ tay thì số trang không hiện khi in ra|Vì lệnh giúp giảm số trang của văn bản|Vì gõ tay thì văn bản sẽ bị xóa mất chữ|Phần mềm tự tính lại số trang.
+2|Thông tin nào phù hợp để đặt ở đầu trang của báo cáo?|Tên báo cáo và tên nhóm thực hiện|Toàn bộ phần kết luận của báo cáo|Bảng số liệu lớn nhất của báo cáo|Một đoạn văn dài nửa trang giấy|Đầu trang chỉ nên ghi thông tin ngắn, cần nhắc lại.
+2|Muốn sửa nội dung chân trang đã tạo, cách nhanh là:|Nháy đúp chuột vào vùng chân trang|Xóa toàn bộ văn bản rồi gõ lại từ đầu|Nháy chuột phải vào thanh tiêu đề|Nhấn tổ hợp phím Ctrl + S hai lần|Nháy đúp sẽ mở chế độ chỉnh sửa chân trang.
+3|Báo cáo có trang bìa, em không muốn trang bìa có số trang. Nên chọn:|Different First Page (trang đầu khác)|Different Odd and Even Pages|Remove Page Numbers|Page Color|Tùy chọn này cho trang đầu có đầu trang, chân trang riêng.
+3|Em gõ tên lớp vào chân trang của trang 1. Ở trang 5, chân trang sẽ:|Cũng có tên lớp vì chân trang lặp lại|Để trống vì chỉ mới gõ ở trang một|Hiện tên lớp nhưng bị đảo ngược chữ|Báo lỗi và yêu cầu gõ lại tên lớp|Chân trang áp dụng cho mọi trang (nếu không đặt khác).
+3|In tài liệu 20 trang, bị rơi và lẫn thứ tự. Thông tin nào giúp sắp lại nhanh nhất?|Số trang ở chân trang|Tên tác giả ở đầu trang|Biểu tượng của trường|Ngày tháng tạo tài liệu|Số trang cho biết thứ tự của từng tờ.`),
+T('trang-chieu', 'Định dạng nâng cao và bản mẫu cho trang chiếu', 'khái niệm', [
+  'Màu sắc, cỡ chữ trên trang chiếu phải hài hòa, dễ đọc: tiêu đề thường 40 đến 50, nội dung 18 đến 32; mỗi trang một ý chính.',
+  'Bản mẫu (template) là tập hợp trang chiếu được thiết kế sẵn về màu sắc, phông chữ, bố cục.',
+  'Có thể đưa đường dẫn đến video, tài liệu hoặc trang khác vào bài trình chiếu.'], `
+Bản mẫu = tập hợp trang chiếu thiết kế sẵn về bố cục, màu sắc, phông chữ
+Đường dẫn = liên kết từ chữ, hình trên trang chiếu đến video, tệp hoặc trang khác
+Độ tương phản = sự khác biệt rõ giữa màu chữ và màu nền giúp dễ đọc
+Hiệu ứng chuyển trang = cách trang chiếu mới xuất hiện thay cho trang cũ`, `
+2|Trang chiếu nào dễ đọc nhất?|Chữ xanh đậm trên nền trắng, cỡ 28|Chữ vàng nhạt trên nền trắng, cỡ 28|Chữ đỏ trên nền tím đậm, cỡ 28|Chữ trắng trên nền trắng ngà, cỡ 28|Màu chữ và nền cần tương phản rõ.
+2|Lợi ích của việc dùng bản mẫu là:|Tiết kiệm thời gian, hình thức thống nhất|Không cần chuẩn bị nội dung bài nói|Nội dung tự động chính xác hoàn toàn|Bài trình chiếu không cần chỉnh sửa gì|Người dùng vẫn phải tự soạn nội dung phù hợp.
+2|Nội dung trên mỗi trang chiếu nên:|Ngắn gọn, tập trung vào một ý chính|Ghi hết mọi câu mà người nói sẽ đọc|Dùng nhiều phông chữ khác nhau cho vui|Chứa càng nhiều hình ảnh càng tốt|Người nghe cần nắm ý nhanh, không đọc cả đoạn dài.
+3|Bạn em dùng 10 hiệu ứng khác nhau trên một trang chiếu. Em góp ý:|Nên giảm bớt, chỉ giữ hiệu ứng giúp làm rõ ý|Nên thêm âm thanh cho mỗi hiệu ứng ấy|Nên tăng thời gian mỗi hiệu ứng lên 1 phút|Nên đổi mỗi chữ thành một màu khác nhau|Quá nhiều hiệu ứng làm người xem mất tập trung.
+3|Muốn khi nháy vào chữ “Video” thì mở một đoạn phim trên mạng, em dùng:|Insert, chọn Link (Hyperlink)|Design, chọn Themes|Home, chọn Font Color|View, chọn Slide Sorter|Chức năng tạo liên kết gắn địa chỉ với chữ hoặc hình.
+3|Bài trình chiếu cần chiếu ở hội trường lớn. Điều chỉnh nào phù hợp?|Tăng cỡ chữ, giảm lượng chữ mỗi trang|Giảm cỡ chữ để ghi được nhiều nội dung|Dùng nền tối và chữ màu tối cho dịu mắt|Bỏ hết tiêu đề của các trang cho gọn|Người ngồi xa cần chữ to, ít và rõ.`),
+T('chinh-anh', 'Phần mềm chỉnh sửa ảnh', 'thao tác chỉnh sửa ảnh', [
+  'Phần mềm chỉnh sửa ảnh giúp xoay, cắt, đổi kích thước, thêm chữ, vẽ, tạo hiệu ứng cho ảnh số.',
+  'Kích thước ảnh tính bằng điểm ảnh (pixel). Khi đổi kích thước nên giữ nguyên tỉ lệ để ảnh không bị méo.',
+  'Chỉnh sửa ảnh phải trung thực, tôn trọng hình ảnh và quyền riêng tư của người khác.'], `
+Cắt ảnh (Crop) = giữ lại phần cần thiết, bỏ phần thừa ở rìa
+Xoay ảnh (Rotate) = đổi hướng của ảnh bị nghiêng hoặc nằm ngang
+Thay đổi kích thước (Resize) = làm tăng hoặc giảm số điểm ảnh theo chiều rộng, chiều cao
+Thêm văn bản = ghi chú thích, tiêu đề lên ảnh
+Tạo hiệu ứng = thay đổi sắc thái như làm mờ nền, chuyển đen trắng`, `
+2|Ảnh chụp nhóm có thùng rác ở mép phải. Nên dùng thao tác nào để bỏ đi nhanh nhất?|Cắt ảnh|Xoay ảnh|Thêm văn bản|Tạo hiệu ứng|Cắt bỏ phần rìa có vật không mong muốn.
+2|Khi đổi kích thước ảnh, để ảnh không bị méo cần:|Giữ nguyên tỉ lệ chiều rộng và chiều cao|Chỉ tăng chiều rộng, giữ nguyên chiều cao|Chỉ giảm chiều cao, giữ nguyên chiều rộng|Xoay ảnh 90 độ trước khi đổi kích thước|Khóa tỉ lệ giúp hai chiều thay đổi cùng mức.
+2|Vì sao nên lưu ảnh đã sửa thành một tệp mới?|Để vẫn giữ được ảnh gốc khi cần dùng lại|Để ảnh gốc tự động được sửa đẹp hơn|Để ảnh mới có kích thước lớn gấp đôi|Để phần mềm chạy nhanh hơn lần sau|Ảnh gốc còn nguyên thì có thể chỉnh lại.
+3|Bạn M ghép mặt bạn khác vào ảnh xấu rồi đăng lên nhóm lớp để đùa. Nhận xét nào đúng?|Sai, vì xúc phạm bạn và vi phạm quyền hình ảnh|Bình thường, vì chỉ là đùa vui trong nhóm lớp|Đúng, vì phần mềm cho phép ghép ảnh tự do|Không sao nếu xóa ảnh ngay sau một ngày|Hình ảnh cá nhân được pháp luật bảo vệ; đùa cợt có thể thành bắt nạt.`, 'anh8'),
+T('thuat-toan-ct', 'Từ thuật toán đến chương trình', 'khái niệm', [
+  'Để máy tính giải quyết bài toán: xác định bài toán, xây dựng thuật toán, viết chương trình, chạy thử và sửa lỗi.',
+  'Chương trình là mô tả thuật toán bằng ngôn ngữ lập trình để máy tính “hiểu” và thực hiện.',
+  'Kịch bản trong Scratch là một chương trình mô tả một thuật toán.'], `
+Thuật toán = dãy hữu hạn các bước rõ ràng để giải quyết một bài toán
+Chương trình = thuật toán được viết bằng ngôn ngữ lập trình
+Đầu vào = dữ liệu cần có trước khi giải bài toán
+Đầu ra = kết quả phải tìm của bài toán
+Kịch bản Scratch = dãy khối lệnh ghép lại để điều khiển nhân vật`, `
+2|Bài toán: tính tiền mua n quyển vở, mỗi quyển giá a đồng. Đầu vào là:|n và a|n · a|Số tiền phải trả|Quyển vở|Cần biết số vở và giá một quyển.
+2|Vì sao phải mô tả thuật toán trước khi viết chương trình?|Để hiểu rõ các bước, tránh sai sót khi lập trình|Để máy tính không cần chạy chương trình nữa|Để chương trình có nhiều dòng lệnh hơn|Để không phải kiểm tra lại kết quả sau này|Thuật toán là bản thiết kế của chương trình.
+2|Trong Scratch, khối lệnh nào thường dùng để bắt đầu chương trình?|Khi bấm vào lá cờ xanh|Lặp lại 10 lần|Dừng tất cả|Nói “Xin chào”|Nháy lá cờ xanh để chạy kịch bản.
+3|Bài toán: tìm số lớn nhất trong ba số a, b, c. Bước nào hợp lí?|Đặt max = a, so sánh với b rồi với c, cập nhật max|Cộng a, b, c lại rồi chia cho 3 để được số max|Đặt max = 0 rồi thông báo max, không so sánh gì|Sắp xếp tên ba số theo bảng chữ cái rồi lấy c|So sánh lần lượt và giữ lại số lớn hơn.
+3|Thuật toán nào có thể không bao giờ kết thúc?|Lặp: tăng x thêm 1 cho đến khi x nhỏ hơn 0, bắt đầu từ x = 1|Lặp 10 lần: tăng x thêm 1, sau đó thông báo x|Nếu x lớn hơn 0 thì thông báo “dương”, nếu không thì kết thúc|Nhập x, tính y = 2 · x, thông báo giá trị của y|x bắt đầu từ 1 và chỉ tăng nên không bao giờ nhỏ hơn 0.
+3|Sắp xếp đúng các bước để giải bài toán bằng máy tính:|Xác định bài toán, tìm thuật toán, viết chương trình, chạy thử|Viết chương trình, xác định bài toán, chạy thử, tìm thuật toán|Chạy thử, viết chương trình, tìm thuật toán, xác định bài toán|Tìm thuật toán, chạy thử, xác định bài toán, viết chương trình|Phải hiểu bài toán trước rồi mới lập trình.`),
+T('bieu-dien', 'Biểu diễn dữ liệu trong chương trình', 'khái niệm', [
+  'Trong Scratch có ba kiểu dữ liệu cơ bản: số, xâu kí tự, lôgic (đúng, sai).',
+  'Biến là vùng nhớ được đặt tên để lưu giá trị; giá trị của biến có thể thay đổi khi chạy chương trình. Hằng có giá trị không đổi.',
+  'Biểu thức kết hợp biến, hằng, phép toán để tính ra giá trị mới.'], `
+Biến = vùng nhớ có tên, giá trị có thể thay đổi khi chương trình chạy
+Hằng = đại lượng có giá trị không đổi trong suốt quá trình chạy
+Kiểu lôgic = kiểu dữ liệu chỉ có hai giá trị đúng hoặc sai
+Kiểu xâu kí tự = kiểu dữ liệu gồm chữ cái, chữ số, kí hiệu ghép lại, ví dụ “Lớp 8A”
+Biểu thức = kết hợp các giá trị và phép toán để tính ra một giá trị mới`, `
+2|Kết quả so sánh “7 lớn hơn 10” thuộc kiểu dữ liệu nào?|Kiểu lôgic|Kiểu số|Kiểu xâu kí tự|Kiểu hình ảnh|Phép so sánh cho kết quả đúng hoặc sai (ở đây là sai).
+2|Đặt tên biến nào giúp chương trình dễ hiểu nhất khi lưu điểm trung bình?|diem_trung_binh|x|abc123|bien_so_mot|Tên biến nên gợi ý nghĩa của dữ liệu.
+2|Số điện thoại nên lưu ở kiểu nào để giữ được số 0 ở đầu?|Xâu kí tự|Số|Lôgic|Màu sắc|Lưu kiểu số sẽ mất chữ số 0 đứng đầu.`, 'bien8'),
+T('dieu-khien', 'Cấu trúc điều khiển trong chương trình', 'khối lệnh hoặc cấu trúc', [
+  'Ba cấu trúc: tuần tự, rẽ nhánh (nếu… thì…; nếu… thì… nếu không thì…), lặp (lặp với số lần định trước, lặp có điều kiện, lặp liên tục).',
+  'Vẽ đa giác đều n cạnh: lặp n lần, mỗi lần đi một cạnh rồi xoay 360 : n độ.'], `
+Khối “lặp lại n” = thực hiện các lệnh bên trong với số lần biết trước
+Khối “lặp lại cho đến khi” = thực hiện nhiều lần tới lúc điều kiện trở thành đúng
+Khối “liên tục” = lặp mãi không dừng cho tới khi tắt chương trình
+Khối “nếu … thì” = chỉ thực hiện lệnh bên trong khi điều kiện đúng
+Khối “nếu … thì … nếu không thì” = chọn một trong hai nhóm lệnh tùy theo điều kiện`, `
+2|“Nếu số dư bằng 0 thì nói Số chẵn, nếu không thì nói Số lẻ” dùng cấu trúc nào?|Rẽ nhánh dạng đủ|Rẽ nhánh dạng thiếu|Lặp với số lần biết trước|Lặp liên tục|Có việc làm cho cả hai trường hợp.
+2|Trò chơi đoán số cho người chơi đoán đến khi đúng thì dừng. Nên dùng:|Lặp lại cho đến khi đoán đúng|Lặp lại đúng 3 lần|Nếu … thì … một lần duy nhất|Chỉ dùng cấu trúc tuần tự|Không biết trước số lần đoán.`, 'scratch8'),
+T('go-loi', 'Gỡ lỗi chương trình', 'loại lỗi hoặc cách tìm lỗi', [
+  'Lỗi cú pháp: viết lệnh sai quy tắc của ngôn ngữ, chương trình không chạy được.',
+  'Lỗi lôgic: chương trình chạy được nhưng kết quả không như mong muốn.',
+  'Tìm lỗi: chạy thử với nhiều bộ dữ liệu, chạy từng lệnh, theo dõi giá trị của biến.'], `
+Lỗi cú pháp = viết sai quy tắc ngôn ngữ nên chương trình không chạy
+Lỗi lôgic = chương trình chạy được nhưng cho kết quả sai
+Chạy từng lệnh = thực hiện chậm từng bước để xem lệnh nào gây sai
+Theo dõi giá trị của biến = hiển thị biến trên sân khấu để xem nó thay đổi ra sao`, `
+2|Chương trình tính chu vi hình chữ nhật dùng công thức (dài + rộng) và cho kết quả sai. Đây là:|Lỗi lôgic|Lỗi cú pháp|Lỗi phần cứng|Không có lỗi|Thiếu nhân 2, chương trình vẫn chạy nhưng sai kết quả.
+2|Vì sao lập trình trên Scratch ít gặp lỗi cú pháp?|Vì các khối lệnh có sẵn, chỉ ghép được đúng khớp|Vì chương trình Scratch không bao giờ có lỗi nào|Vì Scratch tự viết toàn bộ chương trình cho em|Vì Scratch không cho phép chạy chương trình sai|Không phải gõ lệnh nên tránh được lỗi viết sai.
+2|Kiểm thử chương trình xếp loại điểm, bộ dữ liệu nào giúp phát hiện lỗi tốt nhất?|Thử cả giá trị biên như 4,9; 5; 7,9; 8|Chỉ thử một điểm duy nhất là điểm 10|Chỉ thử lại nhiều lần cùng một điểm 7|Không cần thử nếu chương trình chạy được|Lỗi hay xảy ra ở giá trị ranh giới giữa hai loại.
+3|Nhân vật cần vẽ hình vuông nhưng chỉ vẽ được ba cạnh. Lỗi có thể là:|Lặp lại 3 lần thay vì 4 lần|Xoay 90 độ sau mỗi cạnh|Bắt đầu bằng khối đặt bút|Đi cùng một số bước mỗi cạnh|Hình vuông có 4 cạnh nên phải lặp 4 lần.
+3|Chương trình: đặt tổng = 0; lặp 5 lần: đặt tổng = 0, thay đổi tổng thêm 2. Kết quả là 2 thay vì 10 vì:|Lệnh “đặt tổng = 0” nằm bên trong vòng lặp|Vòng lặp chạy thiếu mất bốn lần so với yêu cầu|Biến tổng không thể lưu số lớn hơn số 2|Lệnh thay đổi biến phải đặt trước vòng lặp|Mỗi lần lặp tổng bị đặt lại về 0.
+3|Bạn em bực vì chương trình sai và muốn xóa hết. Lời khuyên hợp lí:|Chạy từng phần để khoanh vùng chỗ sai rồi sửa|Chạy lại nhiều lần, chắc chắn sẽ tự đúng thôi|Đổi màu nhân vật rồi chạy lại từ đầu xem sao|Chép chương trình của bạn khác rồi nộp cho xong|Tìm lỗi có hệ thống là kĩ năng quan trọng của người lập trình.`),
+T('nghe-tin', 'Tin học với nghề nghiệp', 'nghề nghiệp', [
+  'Tin học được ứng dụng trong hầu hết các ngành nghề, giúp tăng hiệu quả công việc.',
+  'Một số nghề thuộc lĩnh vực tin học: lập trình viên, quản trị mạng, chuyên viên phân tích dữ liệu, thiết kế đồ họa, an toàn thông tin.',
+  'Mọi giới đều có thể làm tốt nghề tin học; không nên phân biệt giới trong chọn nghề.'], `
+Lập trình viên = viết, kiểm thử và bảo trì chương trình máy tính
+Quản trị mạng = bảo đảm hệ thống mạng của cơ quan hoạt động ổn định
+Nhà thiết kế đồ họa = dùng phần mềm tạo hình ảnh cho quảng cáo, ấn phẩm
+Chuyên viên an toàn thông tin = phòng chống tấn công, bảo vệ dữ liệu của tổ chức
+Chuyên viên phân tích dữ liệu = xử lí số liệu lớn để tìm ra quy luật, hỗ trợ ra quyết định`, `
+2|Bác sĩ ứng dụng tin học vào công việc nào?|Lưu bệnh án điện tử, đọc ảnh chụp trên máy|Trồng và chăm sóc cây trong vườn thuốc|Đi bộ thăm từng phòng bệnh mỗi buổi sáng|Rửa tay trước khi khám cho người bệnh|Phần mềm giúp quản lí bệnh án và hình ảnh y khoa.
+2|Quan niệm “con gái không hợp với nghề lập trình” là:|Sai, vì năng lực và đam mê mới quyết định|Đúng, vì máy tính chỉ dành cho con trai|Đúng, vì lập trình cần nhiều sức khỏe cơ bắp|Sai, vì con trai không học được lập trình|Người viết chương trình đầu tiên, Ada Lovelace, là phụ nữ.
+2|Người nông dân dùng điện thoại điều khiển tưới cây và theo dõi độ ẩm. Điều này cho thấy:|Tin học giúp tăng hiệu quả sản xuất nông nghiệp|Nghề nông không còn cần đến người lao động nữa|Điện thoại chỉ dùng để gọi điện và nhắn tin|Cây trồng có thể phát triển mà không cần nước|Ứng dụng tin học có mặt ở mọi ngành nghề.
+3|Bạn em giỏi Toán, thích tìm quy luật trong số liệu. Nghề phù hợp có thể là:|Phân tích dữ liệu|Diễn viên múa|Hướng dẫn viên du lịch|Đầu bếp nhà hàng|Nghề này cần tư duy toán và kĩ năng xử lí dữ liệu.
+3|Để chuẩn bị cho nghề liên quan đến tin học, học sinh lớp 8 nên:|Học tốt Toán, Tin, ngoại ngữ và tự làm dự án nhỏ|Chơi trò chơi điện tử càng nhiều càng tốt mỗi ngày|Bỏ các môn khác để chỉ tập trung học một môn Tin|Đợi đến khi tốt nghiệp phổ thông rồi mới bắt đầu|Nền tảng kiến thức và thực hành sớm rất có ích.
+3|Trường em bị lộ dữ liệu học sinh do tài khoản dùng mật khẩu 123456. Người có chuyên môn xử lí là:|Chuyên viên an toàn thông tin|Nhà thiết kế đồ họa|Biên tập viên video|Nhân viên bán máy tính|Nghề này chuyên bảo vệ hệ thống và dữ liệu.`)
+]; }, 8);
+
+/* Công nghệ 8, học kỳ 2 */
+VoToan.themMon('cn', function (T) { return [
+T('tai-nan-dien', 'Tai nạn điện và biện pháp an toàn điện', 'nguyên nhân hoặc dụng cụ an toàn', [
+  'Nguyên nhân tai nạn điện: chạm trực tiếp vào vật mang điện, tiếp xúc gián tiếp với thiết bị rò điện, vi phạm khoảng cách an toàn lưới điện, đến gần chỗ dây điện đứt.',
+  'An toàn khi sử dụng: dùng thiết bị chống giật, nối đất vỏ kim loại, bọc cách điện, không dùng đồ hỏng.',
+  'An toàn khi sửa chữa: cắt nguồn điện, treo biển báo, dùng dụng cụ bảo hộ, dụng cụ cách điện, bút thử điện.'], `
+Bút thử điện = dụng cụ kiểm tra xem vật có mang điện hay không
+Găng tay cao su = dụng cụ bảo hộ cách điện cho người sửa điện
+Aptomat chống giật = tự động ngắt điện khi có dòng điện rò
+Nối đất vỏ thiết bị = dẫn dòng điện rò từ vỏ kim loại xuống đất
+Vi phạm khoảng cách an toàn = đến quá gần đường dây cao áp, trạm biến áp`, `
+1|Trước khi sửa chữa thiết bị điện, việc đầu tiên phải làm là:|Cắt nguồn điện|Đeo khẩu trang|Lau thiết bị bằng khăn ướt|Mở vỏ thiết bị|Cắt nguồn điện là nguyên tắc quan trọng nhất.
+2|Máy giặt bị rò điện ra vỏ, người chạm vào vỏ máy bị giật. Đây là:|Tiếp xúc gián tiếp với vật mang điện|Tiếp xúc trực tiếp với dây dẫn hở|Vi phạm khoảng cách với lưới cao áp|Đến gần chỗ dây điện đứt rơi xuống đất|Vỏ máy bình thường không mang điện, chỉ mang điện khi bị rò.
+2|Thấy dây điện cao áp đứt rơi xuống ruộng, em phải:|Đứng xa, ngăn người khác lại gần, báo điện lực|Lại gần xem dây có còn mang điện hay không|Dùng cành tre tươi khều dây điện sang bên|Chạy thật nhanh ngang qua chỗ dây bị đứt|Quanh chỗ dây chạm đất có điện áp bước nguy hiểm.
+2|Việc nào KHÔNG an toàn điện?|Dùng dây đồng nối tắt cầu chì|Lắp aptomat chống giật|Bọc lại chỗ dây hở bằng băng cách điện|Rút phích điện bằng cách cầm thân phích|Nối tắt làm mạch mất bảo vệ, dễ cháy.
+3|Nhà vừa bị ngập nước, ổ điện dưới thấp bị ướt. Thứ tự đúng là:|Ngắt aptomat tổng, chờ khô, nhờ thợ kiểm tra rồi mới dùng|Bật thử từng thiết bị xem cái nào còn hoạt động được|Dùng máy sấy tóc cắm vào ổ đó để sấy cho nhanh khô|Lau ổ điện bằng khăn ẩm rồi cắm lại như bình thường|Nước làm rò điện, chập cháy nên phải ngắt điện trước.
+3|Vì sao người thợ điện đi ủng cao su và đứng trên thảm cách điện?|Để dòng điện không đi qua người xuống đất|Để chân không bị lạnh khi làm việc lâu|Để dòng điện đi qua người nhanh hơn|Để bút thử điện sáng rõ hơn khi kiểm tra|Cao su cách điện, ngắt đường đi của dòng điện xuống đất.
+3|Thả diều gần đường dây điện nguy hiểm vì:|Dây diều vướng vào có thể truyền điện và gây chập|Đường dây điện làm cho diều không có đủ gió|Dây diều làm cho đường dây điện nhẹ hơn trước|Đường dây điện sẽ làm con diều phai mất màu|Dây ẩm hoặc có kim loại dẫn điện, gây giật và sự cố lưới điện.`),
+T('so-cuu', 'Sơ cứu người bị tai nạn điện', 'bước sơ cứu', [
+  'Hai bước chính: tách nạn nhân ra khỏi nguồn điện, sau đó sơ cứu và gọi cấp cứu 115 (hoặc đưa đến cơ sở y tế gần nhất).',
+  'Tuyệt đối không chạm tay trần vào nạn nhân khi họ còn tiếp xúc với nguồn điện.',
+  'Nếu nạn nhân không thở, tim ngừng đập: ép tim ngoài lồng ngực và hô hấp nhân tạo (người đã được hướng dẫn thực hiện).',
+  'Học sinh cần gọi người lớn ngay, chỉ làm việc trong khả năng và giữ an toàn cho mình.'], `
+Tách nạn nhân khỏi nguồn điện = ngắt cầu dao hoặc dùng vật khô cách điện gạt dây điện ra
+Kiểm tra nạn nhân = xem còn tỉnh, còn thở và tim còn đập không
+Ép tim ngoài lồng ngực = ấn mạnh, đều vào giữa ngực khi tim ngừng đập
+Hô hấp nhân tạo = thổi khí vào phổi khi nạn nhân không tự thở được
+Gọi cấp cứu 115 = nhờ nhân viên y tế đến hỗ trợ càng sớm càng tốt`, `
+2|Vật nào dùng được để gạt dây điện ra khỏi nạn nhân (điện hạ áp)?|Sào tre hoặc gậy gỗ khô|Thanh sắt dài|Cành cây còn tươi|Ống nhôm phơi đồ|Vật khô, không dẫn điện mới an toàn.
+2|Vì sao phải cắt nguồn điện trước khi chạm vào nạn nhân?|Vì dòng điện có thể truyền sang người cứu|Vì nạn nhân sẽ bị lạnh khi mất điện|Vì đèn sáng làm nạn nhân bị chói mắt|Vì cắt điện giúp nạn nhân tỉnh lại ngay|Cơ thể người dẫn điện.
+2|Nạn nhân đã được tách khỏi nguồn điện và còn tỉnh. Nên làm gì?|Đặt nằm nơi thoáng, theo dõi, gọi nhân viên y tế|Cho nạn nhân tự đi xe về nhà để nghỉ ngơi|Cho nạn nhân uống rượu để làm ấm cơ thể|Bắt nạn nhân đứng dậy đi lại cho khỏe hơn|Điện giật có thể gây rối loạn tim muộn nên cần theo dõi, khám.
+3|Em một mình ở nhà, thấy em nhỏ bị điện giật dính vào quạt. Làm gì đầu tiên?|Ngắt cầu dao hoặc rút phích điện của quạt|Nắm chân em kéo thật mạnh ra khỏi quạt|Dội nước vào quạt để quạt ngừng chạy|Chạy sang nhà hàng xóm rồi mới ngắt điện|Ngắt nguồn điện ngay là cách cứu nhanh và an toàn, đồng thời gọi to nhờ giúp.
+3|Sắp xếp đúng thứ tự:|Ngắt điện, tách nạn nhân, kiểm tra, sơ cứu và gọi 115|Kiểm tra, sơ cứu và gọi 115, ngắt điện, tách nạn nhân|Tách nạn nhân, ngắt điện, gọi 115 và sơ cứu, kiểm tra|Sơ cứu, tách nạn nhân, kiểm tra, ngắt điện và gọi 115|An toàn cho người cứu luôn đặt lên trước.
+3|Khi nào thì ngừng ép tim cho nạn nhân?|Khi nạn nhân thở lại hoặc nhân viên y tế đến thay|Sau khi đã ép được đúng 10 cái theo quy định|Khi người xung quanh nói là không còn cần thiết|Khi tay hơi mỏi dù chưa có người nào đến giúp|Cần làm liên tục, thay người nếu mệt.`),
+T('mach-dien', 'Khái quát về mạch điện', 'thành phần của mạch điện', [
+  'Mạch điện là tập hợp các bộ phận mang điện được nối với nhau bằng dây dẫn, tạo thành mạch kín để dòng điện chạy qua.',
+  'Các thành phần: nguồn điện; bộ phận truyền dẫn, đóng cắt, điều khiển, bảo vệ; phụ tải (tải tiêu thụ điện).'], `
+Nguồn điện = tạo ra điện năng, ví dụ pin, acquy, máy phát điện
+Dây dẫn = nối các bộ phận, truyền dòng điện trong mạch
+Thiết bị đóng cắt = bật, tắt mạch điện, ví dụ công tắc, cầu dao
+Thiết bị bảo vệ = tự ngắt mạch khi có sự cố, ví dụ cầu chì, aptomat
+Phụ tải = biến đổi điện năng thành quang năng, nhiệt năng, cơ năng`, `
+2|Trong mạch điện chiếu sáng, bóng đèn là:|Phụ tải|Nguồn điện|Thiết bị bảo vệ|Thiết bị đóng cắt|Bóng đèn tiêu thụ điện, biến thành ánh sáng.
+2|Thiết bị nào vừa đóng cắt vừa bảo vệ mạch điện?|Aptomat|Bóng đèn|Pin|Dây dẫn|Aptomat tự ngắt khi quá tải, ngắn mạch.
+2|Trong sơ đồ, công tắc thường mắc thế nào với bóng đèn mà nó điều khiển?|Nối tiếp với bóng đèn|Song song với bóng đèn|Không nối với bóng đèn|Nối giữa hai cực nguồn|Mở công tắc thì mạch qua đèn bị hở.
+3|Hai đèn mắc song song, một đèn hỏng (dây tóc đứt). Đèn còn lại sẽ:|Vẫn sáng bình thường|Tắt theo đèn bị hỏng|Sáng rồi tắt liên tục|Cháy hỏng ngay sau đó|Mỗi đèn nằm trên một nhánh riêng.
+3|Muốn bật, tắt riêng từng đèn trong ba phòng, mạch nên thiết kế:|Ba đèn song song, mỗi đèn nối tiếp một công tắc|Ba đèn nối tiếp, dùng chung một công tắc duy nhất|Ba công tắc nối tiếp nhau rồi nối với cả ba đèn|Ba đèn song song, chỉ có một công tắc ở mạch chính|Mỗi nhánh có công tắc riêng thì điều khiển độc lập.
+3|Mạch gồm pin 3 V và bóng đèn 1,5 V. Điều gì dễ xảy ra?|Đèn sáng quá mức và nhanh cháy hỏng|Đèn sáng bình thường và dùng được rất lâu|Đèn không sáng vì hiệu điện thế quá nhỏ|Pin tự giảm hiệu điện thế xuống cho phù hợp|Hiệu điện thế nguồn lớn hơn giá trị định mức của đèn.`),
+T('cam-bien', 'Cảm biến, mô đun cảm biến và mạch điều khiển', 'loại cảm biến hoặc bộ phận', [
+  'Cảm biến biến đổi các đại lượng như nhiệt độ, ánh sáng, độ ẩm, hồng ngoại thành tín hiệu điện.',
+  'Mô đun cảm biến gồm cảm biến và mạch điện tử cơ bản để tạo tín hiệu điều khiển.',
+  'Mạch điều khiển dùng mô đun cảm biến: khi đại lượng vượt mức đặt trước thì mô đun đóng hoặc cắt mạch của phụ tải.'], `
+Cảm biến nhiệt độ = dùng trong điều hòa, nồi cơm điện, báo nóng lạnh
+Cảm biến ánh sáng = dùng trong đèn đường tự bật khi trời tối
+Cảm biến độ ẩm = dùng trong máy hút ẩm, hệ thống tưới cây tự động
+Cảm biến hồng ngoại = phát hiện người chuyển động, dùng cho đèn hành lang
+Mô đun cảm biến = gồm cảm biến và mạch điện tử tạo tín hiệu điều khiển`, `
+2|Đèn cầu thang tự sáng khi có người đi qua thường dùng:|Cảm biến hồng ngoại|Cảm biến độ ẩm|Cảm biến nhiệt độ nước|Cảm biến áp suất lốp xe|Cảm biến phát hiện tia hồng ngoại từ cơ thể người chuyển động.
+2|Mô đun cảm biến khác cảm biến đơn lẻ ở chỗ:|Có thêm mạch điện tử để tạo tín hiệu điều khiển|Không cần nguồn điện khi hoạt động trong mạch|Chỉ dùng để trang trí cho mạch điện đẹp hơn|Không phát hiện được sự thay đổi của môi trường|Mô đun có thể nối trực tiếp với mạch điều khiển.
+2|Trong mạch đèn tự động bật khi trời tối, phụ tải là:|Bóng đèn|Cảm biến ánh sáng|Nguồn điện|Dây dẫn điện|Phụ tải là phần tiêu thụ điện để tạo ánh sáng.
+3|Đèn đường tự động lại sáng cả ban ngày. Nguyên nhân nào hợp lí?|Cảm biến ánh sáng bị che khuất, bám bẩn|Trời nắng gắt làm cho bóng đèn nóng lên|Dây dẫn điện của đèn dài hơn bình thường|Nguồn điện có hiệu điện thế quá ổn định|Cảm biến không nhận được ánh sáng nên hiểu là trời tối.
+3|Trồng nấm cần giữ độ ẩm cao. Mạch tự động phù hợp là:|Cảm biến độ ẩm điều khiển máy phun sương|Cảm biến ánh sáng điều khiển quạt sưởi|Cảm biến hồng ngoại điều khiển chuông cửa|Cảm biến nhiệt độ điều khiển bóng đèn màu|Khi độ ẩm thấp hơn mức đặt, máy phun sương bật.
+3|Mức đặt của mô đun nhiệt độ là 30 °C, khi vượt mức thì bật quạt. Nhiệt độ đo được 28 °C thì quạt:|Không chạy|Chạy nhanh|Chạy chậm|Chạy rồi tắt liên tục|28 °C chưa vượt mức 30 °C.`),
+T('nghe-dien', 'Ngành nghề trong lĩnh vực kĩ thuật điện', 'nghề nghiệp', [
+  'Kĩ sư điện, kĩ sư điện tử: thiết kế, nghiên cứu, chỉ đạo thi công. Kĩ thuật viên: hỗ trợ kĩ thuật, vận hành, bảo trì. Thợ điện: lắp đặt, sửa chữa.',
+  'Phẩm chất cần có: cẩn thận, chính xác, tuân thủ an toàn, thích tìm hiểu kĩ thuật.'], `
+Kĩ sư điện = thiết kế, chỉ đạo xây dựng, vận hành hệ thống điện
+Kĩ sư điện tử = nghiên cứu, thiết kế mạch và thiết bị điện tử
+Kĩ thuật viên kĩ thuật điện = hỗ trợ kĩ thuật, vận hành, bảo trì thiết bị điện
+Thợ lắp ráp thiết bị điện = lắp các bộ phận thành thiết bị hoàn chỉnh theo quy trình
+Thợ lắp đặt đường dây điện = kéo dây, sửa chữa đường dây trên cột, trong công trình`, `
+2|Phẩm chất nào quan trọng nhất với người làm nghề điện?|Cẩn thận, tuân thủ quy tắc an toàn|Có giọng nói hay, thích biểu diễn|Có khả năng ngoại giao với nước ngoài|Biết chơi thành thạo một nhạc cụ|Sai sót nhỏ có thể gây tai nạn.
+2|Muốn trở thành kĩ sư điện, sau trung học phổ thông thường cần học:|Ngành kĩ thuật điện ở trường đại học|Ngành sư phạm mầm non ở cao đẳng|Lớp học nấu ăn ngắn hạn ba tháng|Ngành luật kinh tế ở trường đại học|Kĩ sư được đào tạo trình độ đại học.
+2|Công việc nào thuộc về thợ điện?|Lắp đặt và sửa chữa hệ thống điện trong nhà|Thiết kế thời trang cho các buổi trình diễn|Nghiên cứu giống lúa mới cho vùng đất mặn|Viết phần mềm trò chơi cho điện thoại|Thợ điện trực tiếp lắp đặt, sửa chữa.
+3|Bạn Hùng thích Vật lí, khéo tay nhưng sợ độ cao. Nghề nào phù hợp hơn cả?|Thợ lắp ráp thiết bị điện tử trong xưởng|Thợ sửa đường dây điện trên cột cao|Thợ lau kính bên ngoài nhà cao tầng|Phi công lái máy bay chở khách|Công việc trong xưởng cần khéo tay, không phải trèo cao.
+3|Học sinh lớp 8 có thể làm gì để tìm hiểu nghề kĩ thuật điện?|Học tốt Toán, KHTN, Công nghệ; tham quan cơ sở sản xuất|Tự sửa điện trong nhà mà không cần người lớn hướng dẫn|Bỏ các môn xã hội vì nghề này không cần đến chúng|Chờ đến khi vào đại học rồi mới bắt đầu tìm hiểu|Chuẩn bị kiến thức và trải nghiệm an toàn.
+3|Vì sao nhu cầu về nhân lực kĩ thuật điện, điện tử ngày càng tăng?|Vì sản xuất, đời sống dùng nhiều thiết bị tự động|Vì mọi người chuyển sang dùng đèn dầu trở lại|Vì các nhà máy ngừng sử dụng máy móc hiện đại|Vì điện năng không còn cần thiết trong gia đình|Tự động hóa và năng lượng mới cần nhiều nhân lực.`),
+T('thiet-ke', 'Thiết kế kĩ thuật', 'bước thiết kế hoặc khái niệm', [
+  'Thiết kế kĩ thuật là quá trình sáng tạo để đưa ra giải pháp kĩ thuật, đáp ứng nhu cầu của con người.',
+  'Các bước cơ bản: hình thành ý tưởng (xác định vấn đề, tiêu chí); tiến hành thiết kế (thu thập thông tin, đề xuất và lựa chọn giải pháp, lập bản vẽ); đánh giá phương án (làm mẫu, thử nghiệm); lập hồ sơ kĩ thuật.',
+  'Thiết kế thường phải lặp lại, điều chỉnh sau khi thử nghiệm.'], `
+Hình thành ý tưởng = xác định vấn đề cần giải quyết và tiêu chí của sản phẩm
+Tiến hành thiết kế = thu thập thông tin, đề xuất giải pháp, lập bản vẽ
+Đánh giá phương án = làm vật mẫu, thử nghiệm và điều chỉnh
+Lập hồ sơ kĩ thuật = hoàn thiện bản vẽ, thuyết minh, hướng dẫn chế tạo, sử dụng
+Tiêu chí của sản phẩm = những yêu cầu mà sản phẩm phải đạt, dùng để đánh giá`, `
+2|Vai trò của thiết kế kĩ thuật là:|Phát triển sản phẩm và công nghệ|Làm tăng giá của mọi sản phẩm|Thay thế hoàn toàn người sử dụng|Giữ nguyên các sản phẩm đã có|Thiết kế tạo ra sản phẩm mới, cải tiến sản phẩm cũ.
+2|Nhóm em làm giá sách, thử đặt 20 quyển thì giá bị cong. Bước tiếp theo nên là:|Điều chỉnh thiết kế rồi thử nghiệm lại|Lập hồ sơ kĩ thuật và kết thúc dự án|Sơn thêm màu cho giá sách đẹp hơn|Đổi tiêu chí: giá chỉ đựng một quyển|Thử nghiệm phát hiện lỗi thì quay lại sửa thiết kế.
+2|Tiêu chí nào đánh giá được rõ ràng nhất cho chiếc đèn học?|Sáng được ít nhất 5 giờ sau mỗi lần sạc|Đèn phải thật đẹp và thật hiện đại|Đèn làm cho mọi người đều yêu thích|Đèn phải tốt hơn các loại đèn khác|Tiêu chí nên đo đếm được.
+3|Thiết kế hệ thống tưới cây tự động, bộ phận nào quyết định lúc bơm chạy?|Mô đun cảm biến độ ẩm đất|Ống dẫn nước mềm|Chậu trồng cây cảnh|Thùng chứa nước sạch|Đất khô dưới mức đặt thì mô đun đóng mạch cho bơm chạy.
+3|Hệ thống tưới tự động làm cây bị úng nước. Cách điều chỉnh hợp lí:|Hạ mức độ ẩm đặt để bơm tắt sớm hơn|Nâng mức độ ẩm đặt để bơm chạy lâu hơn|Thay bóng đèn trong mạch bằng loại to hơn|Bỏ cảm biến để bơm chạy liên tục cả ngày|Đất đạt độ ẩm vừa đủ thì bơm phải tắt.
+3|Vì sao cần tìm hiểu người dùng trước khi thiết kế?|Để sản phẩm giải quyết đúng nhu cầu thực tế|Để người dùng tự làm sản phẩm thay cho mình|Để không cần phải thử nghiệm sản phẩm nữa|Để sản phẩm chỉ bán được cho một người|Thiết kế tốt bắt đầu từ nhu cầu của người sử dụng.`)
+]; }, 8);
+
+/* Giáo dục công dân 8, học kỳ 2 */
+VoToan.themMon('gdcd', function (T) { return [
+T('muc-tieu', 'Xác định mục tiêu cá nhân', 'loại mục tiêu hoặc yêu cầu', [
+  'Mục tiêu cá nhân là những kết quả cụ thể mà mỗi người mong muốn đạt được trong một khoảng thời gian nhất định.',
+  'Mục tiêu tốt cần: cụ thể, đo lường được, khả thi, thực tế, có thời hạn.',
+  'Cách thực hiện: xác định mục tiêu, liệt kê việc cần làm, xác định thuận lợi khó khăn, lập kế hoạch, cam kết, đánh giá và điều chỉnh.'], `
+Mục tiêu ngắn hạn = kết quả cần đạt trong thời gian ngắn, ví dụ một tuần, một tháng
+Mục tiêu dài hạn = kết quả cần đạt trong nhiều năm, ví dụ trở thành bác sĩ
+Tính cụ thể = nêu rõ điều muốn đạt được, không chung chung
+Tính khả thi = phù hợp với khả năng và điều kiện, có thể đạt được
+Có thời hạn = ghi rõ khi nào phải hoàn thành`, `
+1|Mục tiêu cá nhân là:|Kết quả cụ thể ta muốn đạt trong một thời gian|Ước muốn thoáng qua không cần thực hiện|Việc mà người khác bắt buộc ta phải làm|Những điều ta đã đạt được trong quá khứ|Mục tiêu gắn với kết quả cụ thể và thời gian.
+2|Mục tiêu nào được viết tốt nhất?|Đọc xong 2 cuốn sách trước ngày 30/4|Cố gắng đọc thật nhiều sách hơn nữa|Đọc hết mọi sách trong thư viện tuần này|Trở thành người thích đọc sách hơn|Cụ thể, đo được, khả thi, có thời hạn.
+2|Lợi ích của việc xác định mục tiêu cá nhân là:|Có định hướng, động lực và sử dụng thời gian tốt|Không cần cố gắng mà vẫn đạt được điều mình muốn|Không bao giờ gặp khó khăn trong học tập nữa|Được người khác làm thay những việc khó cho mình|Mục tiêu giúp tập trung nỗ lực đúng hướng.
+2|Sau một tháng, em nhận ra mục tiêu đặt quá cao. Nên:|Điều chỉnh mục tiêu cho phù hợp rồi tiếp tục|Bỏ hẳn, từ nay không đặt mục tiêu nữa|Giữ nguyên và thức trắng đêm để kịp hạn|Nói dối mọi người là mình đã đạt được rồi|Đánh giá, điều chỉnh là một bước của quá trình thực hiện.
+3|Bạn Lan muốn tăng điểm Tiếng Anh từ 6 lên 8 cuối học kì. Việc cần làm trước tiên là:|Xác định phần còn yếu và lập kế hoạch học hằng tuần|Mua thật nhiều sách tham khảo rồi để trên giá sách|Đợi gần đến ngày thi rồi học dồn trong ba ngày liền|Nhờ bạn ngồi bên cạnh cho chép bài khi kiểm tra|Biết điểm yếu mới có việc cụ thể để cải thiện.
+3|Bạn Nam đặt mục tiêu giống hệt bạn thân dù sở thích khác nhau. Em góp ý:|Mục tiêu nên xuất phát từ khả năng, mong muốn của mình|Có bạn cùng mục tiêu nên chắc chắn sẽ thành công|Nên lấy mục tiêu của người giỏi nhất lớp cho nhanh|Không cần suy nghĩ vì mục tiêu của ai cũng như nhau|Mục tiêu phù hợp với bản thân mới có động lực lâu dài.
+3|Cách chia mục tiêu lớn thành các việc nhỏ có tác dụng gì?|Dễ thực hiện và theo dõi được tiến bộ|Làm cho mục tiêu khó hoàn thành hơn|Giúp quên đi mục tiêu ban đầu của mình|Khiến thời gian thực hiện dài thêm nhiều năm|Hoàn thành từng việc nhỏ tạo động lực đi tiếp.`),
+T('bao-luc-gd', 'Phòng, chống bạo lực gia đình', 'hình thức bạo lực hoặc nơi giúp đỡ', [
+  'Bạo lực gia đình là hành vi cố ý của thành viên gia đình gây tổn hại hoặc có khả năng gây tổn hại về thể chất, tinh thần, kinh tế… đối với thành viên khác.',
+  'Pháp luật nghiêm cấm bạo lực gia đình (Luật Phòng, chống bạo lực gia đình năm 2022).',
+  'Khi có nguy cơ hoặc bị bạo lực: tìm nơi an toàn, nói với người tin cậy, gọi 111 (bảo vệ trẻ em) hoặc báo công an. Người bị bạo lực không có lỗi.'], `
+Bạo lực thể chất = đánh đập, hành hạ, xâm hại sức khỏe của thành viên gia đình
+Bạo lực tinh thần = chửi mắng, lăng mạ, đe dọa, cô lập gây tổn thương tâm lí
+Bạo lực kinh tế = chiếm đoạt tài sản, ép buộc lao động quá sức, kiểm soát thu nhập
+Tổng đài 111 = nơi tiếp nhận thông tin và hỗ trợ khi trẻ em gặp nguy hiểm`, `
+2|Hành vi nào là bạo lực tinh thần?|Thường xuyên mắng nhiếc, hạ thấp con|Nhắc con hoàn thành bài tập đúng giờ|Yêu cầu con về nhà trước giờ quy định|Góp ý khi con chưa dọn phòng của mình|Lăng mạ, hạ nhục lặp lại gây tổn thương tâm lí.
+2|Hậu quả của bạo lực gia đình đối với trẻ em là:|Tổn thương thể chất, tâm lí, ảnh hưởng học tập|Trở nên mạnh mẽ và học giỏi hơn trước đây|Không có hậu quả gì nếu người ngoài không biết|Chỉ ảnh hưởng trong một ngày rồi tự hết ngay|Trẻ có thể sợ hãi, trầm buồn, mất an toàn.
+2|Quan niệm “chuyện nhà người ta, không nên can thiệp” khi thấy bạo lực gia đình là:|Sai, vì đó là hành vi vi phạm pháp luật|Đúng, vì mỗi gia đình có cách dạy riêng|Đúng, vì can thiệp sẽ bị xử phạt nặng|Sai, vì hàng xóm phải tự mình đánh trả|Mọi người có trách nhiệm phát hiện, báo tin để ngăn chặn.
+3|Bạn em kể hay bị đánh ở nhà và dặn giữ bí mật. Em nên:|Lắng nghe, động viên và cùng bạn nói với thầy cô, 111|Giữ kín vì đã hứa và mong mọi chuyện sẽ tự qua đi|Kể cho cả lớp nghe để mọi người cùng thương bạn|Khuyên bạn bỏ nhà đi thật xa mà không báo cho ai|Sự an toàn của bạn quan trọng hơn lời hứa giữ bí mật.
+3|Trong nhà đang có người lớn cãi nhau rất to, có nguy cơ đánh nhau. Em nên:|Tránh xa, đến chỗ an toàn rồi gọi người giúp|Xông vào giữa để ngăn hai người lại ngay|Lấy vật nhọn cầm trên tay để tự bảo vệ mình|Quay phim lại rồi đăng ngay lên mạng xã hội|Ưu tiên an toàn của mình, gọi người thân, hàng xóm hoặc công an.
+3|Cách nào giúp phòng ngừa bạo lực trong gia đình?|Tôn trọng, chia sẻ và bình tĩnh khi có mâu thuẫn|Im lặng chịu đựng để gia đình luôn được yên ấm|Dùng lời lẽ nặng hơn để người kia phải im lặng|Cấm các thành viên nói ra điều mình không hài lòng|Giao tiếp tôn trọng, kiểm soát cảm xúc giúp ngăn xung đột.
+1|Câu nào đúng về người bị bạo lực gia đình?|Người đó không có lỗi và có quyền được giúp đỡ|Người đó có lỗi nên phải chịu đựng một mình|Người đó không được phép kể với người ngoài|Người đó phải tự giải quyết, pháp luật không bảo vệ|Người bị bạo lực được pháp luật bảo vệ, hỗ trợ.`),
+T('chi-tieu', 'Lập kế hoạch chi tiêu', 'khái niệm hoặc bước lập kế hoạch', [
+  'Lập kế hoạch chi tiêu là xác định các khoản cần chi dựa trên nguồn thu hiện có, giúp cân bằng tài chính, tiết kiệm, tránh lãng phí.',
+  'Các bước: xác định mục tiêu và thời hạn; xác định các khoản thu; lập danh sách khoản chi; phân bổ tiền (thiết yếu trước); thực hiện và điều chỉnh.'], `
+Khoản chi thiết yếu = tiền ăn, ở, đi lại, đồ dùng học tập cần có
+Khoản chi không thiết yếu = tiền cho sở thích, giải trí, có thể cắt giảm
+Khoản thu = tiền nhận được như tiền tiêu vặt, tiền mừng tuổi, tiền thưởng
+Khoản tiết kiệm = phần tiền để dành cho mục tiêu hoặc lúc cần
+Quỹ dự phòng = tiền để riêng cho việc bất ngờ như ốm đau, hỏng xe`, `
+1|Khi lập kế hoạch chi tiêu, khoản nào cần được ưu tiên trước?|Khoản chi thiết yếu|Khoản mua trò chơi|Khoản mua quà lưu niệm|Khoản xem phim|Nhu cầu thiết yếu phải được bảo đảm trước.
+2|Trước khi mua một món đồ, câu hỏi nào giúp em chi tiêu hợp lí nhất?|Mình có thật sự cần món đồ này không?|Các bạn trong lớp có ai mua món này chưa?|Món đồ này có màu mà mình thích không?|Mua xong có thể khoe với những ai được?|Phân biệt “cần” và “muốn” giúp tránh lãng phí.
+2|Cách mua sắm nào tiết kiệm mà vẫn hợp lí?|Lập danh sách, so sánh giá trước khi mua|Mua ngay mọi món đồ đang được giảm giá|Mua món đắt nhất vì chắc chắn là tốt nhất|Vay tiền bạn để mua sớm món mình thích|Có danh sách và so sánh giá giúp mua đúng thứ cần.`, 'chitieu8'),
+T('vu-khi', 'Phòng ngừa tai nạn vũ khí, cháy, nổ và các chất độc hại', 'nguy cơ hoặc cách phòng', [
+  'Tai nạn vũ khí, cháy, nổ, chất độc hại gây thương tật, chết người, thiệt hại tài sản, ô nhiễm môi trường.',
+  'Pháp luật cấm sản xuất, tàng trữ, mua bán, sử dụng trái phép vũ khí, vật liệu nổ, chất độc hại; cấm cưa, đục bom mìn.',
+  'Thấy vật lạ nghi bom mìn: không chạm vào, tránh xa, đánh dấu, báo người lớn, công an. Khi có cháy: báo động, thoát ra, gọi 114.'], `
+Nổ khí gas = nguy cơ khi rò rỉ mà bật lửa hoặc bật công tắc điện
+Ngộ độc hóa chất = nguy cơ khi để thuốc trừ sâu lẫn với đồ ăn, nước uống
+Bom mìn còn sót lại = vật nguy hiểm trong lòng đất, không được đào, cưa, ném
+Cháy do điện = nguy cơ khi quá tải, dây hở, để vật dễ cháy gần ổ điện
+Bình chữa cháy = dụng cụ dập đám cháy nhỏ lúc mới bắt đầu`, `
+1|Số điện thoại báo cháy là:|114|111|115|112|114 là số của lực lượng cảnh sát phòng cháy chữa cháy và cứu nạn cứu hộ.
+2|Ngửi thấy mùi gas trong bếp, việc đúng là:|Mở cửa, khóa van gas, không bật công tắc điện|Bật quạt điện hết cỡ để đẩy khí gas ra ngoài|Bật bếp lên để kiểm tra xem gas rò ở chỗ nào|Bật đèn sáng rồi gọi điện ngay trong nhà bếp|Tia lửa điện có thể làm khí gas phát nổ.
+2|Thấy một vật bằng kim loại lạ giống quả đạn khi làm vườn, em phải:|Không chạm vào, tránh xa và báo người lớn|Nhặt mang về nhà cất vào nơi thật kín đáo|Ném xuống ao để không ai nhìn thấy nữa|Gõ nhẹ vào để xem nó còn nguy hiểm không|Bom mìn cũ vẫn có thể phát nổ.
+2|Hành vi nào vi phạm pháp luật?|Mua thuốc nổ trên mạng để tự làm pháo|Mua bình chữa cháy đặt trong nhà mình|Tham gia tập huấn phòng cháy ở trường|Báo công an khi thấy người bán vũ khí|Mua bán, chế tạo pháo nổ, vật liệu nổ trái phép bị nghiêm cấm.
+3|Nhà cao tầng có cháy, hành lang nhiều khói. Cách thoát nạn đúng là:|Cúi thấp, che mũi bằng khăn ướt, đi thang bộ|Đi thang máy cho nhanh xuống tầng dưới cùng|Đứng thẳng chạy thật nhanh qua đám khói dày|Trốn vào tủ quần áo và đóng kín cửa tủ lại|Khói bay lên cao; thang máy có thể kẹt khi mất điện.
+3|Rủ nhau xem cách làm pháo trên mạng, một bạn muốn làm thử. Em nên:|Từ chối, khuyên bạn dừng lại và báo người lớn|Đứng xa quay phim lại để đăng cho mọi người xem|Cùng làm nhưng chỉ làm một quả thật nhỏ thôi|Im lặng ra về vì đó không phải là việc của mình|Rất nguy hiểm và vi phạm pháp luật; cần ngăn lại kịp thời.
+3|Để phòng ngộ độc trong gia đình, cách cất hóa chất tẩy rửa đúng là:|Để riêng, giữ nguyên nhãn, xa tầm tay trẻ em|Rót sang chai nước ngọt cũ cho gọn tủ bếp|Để chung với gia vị cho tiện khi nấu nướng|Bóc nhãn đi vì cả nhà đều đã biết là gì rồi|Nhãn rõ và để riêng giúp tránh nhầm lẫn.`),
+T('lao-dong', 'Quyền và nghĩa vụ lao động của công dân', 'khái niệm hoặc quy định', [
+  'Lao động tạo ra của cải vật chất, tinh thần, là nhân tố quyết định sự tồn tại và phát triển của xã hội.',
+  'Công dân có quyền làm việc, lựa chọn nghề nghiệp, việc làm; có nghĩa vụ lao động để nuôi sống bản thân, gia đình, góp phần xây dựng đất nước.',
+  'Pháp luật cấm cưỡng bức lao động, phân biệt đối xử, sử dụng lao động dưới độ tuổi tối thiểu trái quy định.',
+  'Bộ luật Lao động năm 2019: độ tuổi lao động tối thiểu là đủ 15 tuổi; người lao động chưa thành niên là người chưa đủ 18 tuổi.'], `
+Quyền lao động = được làm việc, tự do chọn việc làm và nghề nghiệp
+Nghĩa vụ lao động = phải làm việc để nuôi sống bản thân, gia đình, góp phần xây dựng đất nước
+Hợp đồng lao động = thỏa thuận về việc làm, tiền lương, quyền và nghĩa vụ của hai bên
+Lao động chưa thành niên = người lao động chưa đủ 18 tuổi
+Cưỡng bức lao động = dùng vũ lực, đe dọa hoặc thủ đoạn ép người khác làm việc trái ý muốn`, `
+1|Theo Bộ luật Lao động năm 2019, độ tuổi lao động tối thiểu là:|Đủ 15 tuổi|Đủ 13 tuổi|Đủ 18 tuổi|Đủ 20 tuổi|Dưới 15 tuổi chỉ được làm một số việc nhẹ theo quy định.
+2|Người lao động có nghĩa vụ nào?|Thực hiện đúng hợp đồng, chấp hành kỉ luật|Làm mọi việc kể cả việc trái pháp luật|Làm thêm giờ mà không được trả lương|Nộp lại toàn bộ tiền lương cho công ty|Hai bên phải thực hiện đúng thỏa thuận và pháp luật.
+2|Hành vi nào của chủ cơ sở sản xuất vi phạm pháp luật?|Giữ bản chính căn cước của người lao động|Kí hợp đồng lao động trước khi giao việc|Trang bị đồ bảo hộ cho người lao động|Trả lương đúng hạn theo thỏa thuận|Pháp luật cấm giữ bản chính giấy tờ tùy thân của người lao động.
+2|Ý nghĩa của lao động đối với mỗi người là:|Có thu nhập, phát triển năng lực, được tôn trọng|Chỉ là gánh nặng, càng tránh được càng tốt|Chỉ dành cho những người có gia cảnh khó khăn|Không liên quan gì đến sự phát triển xã hội|Lao động giúp con người hoàn thiện mình và có ích.
+3|Anh K, 16 tuổi, được nhận vào làm việc dưới hầm mỏ. Việc này:|Sai, vì là việc nặng nhọc, nguy hiểm cấm với người dưới 18|Đúng, vì anh K đã qua độ tuổi lao động tối thiểu là đủ 15|Đúng, nếu anh K viết cam kết tự nguyện làm công việc này|Sai, vì người dưới 18 tuổi không được làm bất cứ việc gì|Người chưa thành niên không được làm công việc trong hầm mỏ.
+3|Bạn T nói: “Nhà mình đủ tiền nên sau này mình không cần làm việc.” Em thấy:|Chưa đúng, vì lao động còn là nghĩa vụ và giá trị sống|Đúng, vì lao động chỉ dành cho những người thiếu tiền|Đúng, vì pháp luật không nói gì đến nghĩa vụ lao động|Chưa đúng, vì ai cũng phải làm một nghề giống nhau|Lao động là quyền và nghĩa vụ của công dân.
+3|Học sinh lớp 8 rèn luyện ý thức lao động bằng cách nào?|Tự giác học tập, làm việc nhà vừa sức|Nghỉ học để đi làm kiếm thật nhiều tiền|Chờ người lớn nhắc nhở mới bắt đầu làm|Chỉ làm những việc nào được trả tiền công|Học tập và việc nhà là lao động phù hợp lứa tuổi.`)
+]; }, 8);
+
+/* Chương trình học kỳ 2 lớp 8 của các môn ngoài Toán, bộ Kết nối tri thức (bộ dùng chung cả nước từ năm học 2026–2027). */
+(function (root) {
+  'use strict';
+  const E = root.VoToan, S = function (mon, ch) { E.themSach(mon, 'kntt', ch, 8); }, M = function (mon, l) { E.themMach(mon, l, 8); };
+  S('van', [
+    ['Bài 6. Chân dung cuộc sống', [['Đọc: Mắt sói; Lặng lẽ Sa Pa; Chiếc lá cuối cùng', 'truyen'], ['Đọc: Bếp lửa', 'tho-tu-do'], ['Thực hành tiếng Việt: trợ từ, thán từ', 'tro-tu-than-tu'], ['Viết: phân tích một tác phẩm truyện', 'viet-phan-tich'], ['Nói và nghe: giới thiệu một cuốn truyện', 'sach-8']]],
+    ['Bài 7. Tin yêu và ước vọng', [['Đọc: Đồng chí; Lá đỏ', 'tho-tu-do'], ['Đọc: Những ngôi sao xa xôi; Bài thơ về tiểu đội xe không kính', 'chien-tranh'], ['Thực hành tiếng Việt: nghĩa của từ, biện pháp tu từ', 'nghia-tu-8'], ['Viết: tập làm thơ tự do; đoạn văn cảm nghĩ về bài thơ', 'viet-tho']]],
+    ['Bài 8. Nhà văn và trang viết', [['Đọc: Nhà thơ của quê hương làng cảnh Việt Nam; Đọc văn – cuộc chơi tìm ý nghĩa', 'nghi-luan-van-hoc'], ['Đọc: Xe đêm', 'truyen'], ['Thực hành tiếng Việt: thành phần biệt lập', 'biet-lap'], ['Viết: phân tích một tác phẩm truyện', 'viet-phan-tich nghi-luan-van-hoc']]],
+    ['Bài 9. Hôm nay và ngày mai', [['Đọc: Miền châu thổ sông Cửu Long…; Choáng ngợp và đau đớn…; Diễn từ của thủ lĩnh da đỏ Xi-át-tơn', 'thong-tin-8'], ['Thực hành tiếng Việt: kiểu câu, câu khẳng định, câu phủ định', 'kieu-cau'], ['Viết: văn bản thuyết minh; văn bản kiến nghị', 'viet-thuyet-minh-8']]],
+    ['Bài 10. Sách – người bạn đồng hành', [['Thách thức đầu tiên: đọc sách', 'sach-8'], ['Thách thức thứ hai: viết về sách', 'sach-8 viet-phan-tich']]]
+  ]);
+  M('van', [['Đọc truyện', 'truyen chien-tranh'], ['Đọc thơ', 'tho-tu-do'], ['Nghị luận, thông tin', 'nghi-luan-van-hoc thong-tin-8 sach-8'], ['Tiếng Việt', 'tro-tu-than-tu biet-lap kieu-cau nghia-tu-8'], ['Viết', 'viet-phan-tich viet-tho viet-thuyet-minh-8']]);
+
+  S('khtn', [
+    ['Chương V. Điện', [['Bài 20. Hiện tượng nhiễm điện do cọ xát', 'nhiem-dien'], ['Bài 21. Dòng điện, nguồn điện', 'dong-dien'], ['Bài 22. Mạch điện đơn giản', 'dong-dien'], ['Bài 23. Tác dụng của dòng điện', 'tac-dung-dong-dien'], ['Bài 24. Cường độ dòng điện và hiệu điện thế', 'cuong-do'], ['Bài 25. Thực hành đo cường độ dòng điện và hiệu điện thế', 'cuong-do']]],
+    ['Chương VI. Nhiệt', [['Bài 26. Năng lượng nhiệt và nội năng', 'nhiet'], ['Bài 27. Thực hành đo năng lượng nhiệt bằng joulemeter', 'nhiet'], ['Bài 28. Sự truyền nhiệt', 'nhiet'], ['Bài 29. Sự nở vì nhiệt', 'no-vi-nhiet']]],
+    ['Chương VII. Sinh học cơ thể người', [['Bài 30. Khái quát về cơ thể người', 'co-the-nguoi'], ['Bài 31. Hệ vận động ở người', 'co-the-nguoi'], ['Bài 32. Dinh dưỡng và tiêu hóa ở người', 'tieu-hoa'], ['Bài 33. Máu và hệ tuần hoàn của cơ thể người', 'tuan-hoan'], ['Bài 34. Hệ hô hấp ở người', 'ho-hap'], ['Bài 35. Hệ bài tiết ở người', 'bai-tiet'], ['Bài 36. Điều hòa môi trường trong của cơ thể người', 'bai-tiet'], ['Bài 37. Hệ thần kinh và các giác quan ở người', 'than-kinh'], ['Bài 38. Hệ nội tiết ở người', 'noi-tiet-da'], ['Bài 39. Da và điều hòa thân nhiệt ở người', 'noi-tiet-da'], ['Bài 40. Sinh sản ở người', 'sinh-san']]],
+    ['Chương VIII. Sinh vật và môi trường', [['Bài 41. Môi trường và các nhân tố sinh thái', 'moi-truong'], ['Bài 42. Quần thể sinh vật', 'quan-the'], ['Bài 43. Quần xã sinh vật', 'quan-the'], ['Bài 44. Hệ sinh thái', 'he-sinh-thai'], ['Bài 45. Sinh quyển', 'he-sinh-thai'], ['Bài 46. Cân bằng tự nhiên', 'can-bang'], ['Bài 47. Bảo vệ môi trường', 'can-bang']]]
+  ]);
+  M('khtn', [['Điện', 'nhiem-dien dong-dien tac-dung-dong-dien cuong-do'], ['Nhiệt', 'nhiet no-vi-nhiet'], ['Dinh dưỡng, tuần hoàn, hô hấp', 'co-the-nguoi tieu-hoa tuan-hoan ho-hap bai-tiet'], ['Thần kinh, nội tiết, sinh sản', 'than-kinh noi-tiet-da sinh-san'], ['Sinh vật và môi trường', 'moi-truong quan-the he-sinh-thai can-bang']]);
+
+  S('lsdl', [
+    ['Lịch sử, chương 5. Khoa học, kĩ thuật, văn học, nghệ thuật thế kỉ XVIII – XIX', [['Bài 13. Sự phát triển của khoa học, kĩ thuật, văn học, nghệ thuật trong các thế kỉ XVIII – XIX', 'khkt']]],
+    ['Lịch sử, chương 6. Châu Á từ nửa sau thế kỉ XIX đến đầu thế kỉ XX', [['Bài 14. Trung Quốc và Nhật Bản', 'tq-nhat'], ['Bài 15. Ấn Độ và Đông Nam Á', 'an-do-dna']]],
+    ['Lịch sử, chương 7. Việt Nam từ thế kỉ XIX đến đầu thế kỉ XX', [['Bài 16. Việt Nam dưới thời Nguyễn (nửa đầu thế kỉ XIX)', 'nha-nguyen'], ['Bài 17. Cuộc kháng chiến chống thực dân Pháp xâm lược từ năm 1858 đến cuối thế kỉ XIX', 'chong-phap'], ['Bài 18. Phong trào chống Pháp trong những năm 1885 – 1896', 'can-vuong'], ['Bài 19. Phong trào yêu nước chống Pháp ở Việt Nam từ đầu thế kỉ XX đến năm 1917', 'dau-tk20']]],
+    ['Địa lí, chương 2. Khí hậu và thủy văn Việt Nam', [['Bài 7. Vai trò của tài nguyên khí hậu và tài nguyên nước', 'khi-hau-vn'], ['Bài 8. Tác động của biến đổi khí hậu đối với khí hậu và thủy văn Việt Nam', 'khi-hau-vn']]],
+    ['Địa lí, chương 3. Thổ nhưỡng và sinh vật Việt Nam', [['Bài 9. Thổ nhưỡng Việt Nam', 'tho-nhuong'], ['Bài 10. Sinh vật Việt Nam', 'tho-nhuong']]],
+    ['Địa lí, chương 4. Biển đảo Việt Nam', [['Bài 11. Phạm vi Biển Đông. Vùng biển đảo và đặc điểm tự nhiên vùng biển đảo Việt Nam', 'bien-dong'], ['Bài 12. Môi trường và tài nguyên biển đảo Việt Nam', 'bien-dong']]],
+    ['Chủ đề chung. Lịch sử và Địa lí', [['Chủ đề 1. Văn minh châu thổ sông Hồng và sông Cửu Long', 'chau-tho'], ['Chủ đề 2. Bảo vệ chủ quyền, các quyền và lợi ích hợp pháp của Việt Nam ở Biển Đông', 'bien-dong nha-nguyen']]]
+  ]);
+  M('lsdl', [['Lịch sử thế giới', 'khkt tq-nhat an-do-dna'], ['Việt Nam thế kỉ XIX', 'nha-nguyen chong-phap can-vuong'], ['Việt Nam đầu thế kỉ XX', 'dau-tk20'], ['Khí hậu, đất, sinh vật', 'khi-hau-vn tho-nhuong'], ['Biển đảo', 'bien-dong'], ['Văn minh châu thổ', 'chau-tho']]);
+
+  S('tin', [
+    ['Chủ đề 4. Ứng dụng tin học (soạn thảo văn bản và trình chiếu nâng cao)', [['Bài 9a. Tạo đầu trang, chân trang cho văn bản', 'dau-trang'], ['Bài 10a. Định dạng nâng cao cho trang chiếu', 'trang-chieu'], ['Bài 11a. Sử dụng bản mẫu tạo bài trình chiếu', 'trang-chieu']]],
+    ['Chủ đề 4 (lựa chọn). Làm quen với phần mềm chỉnh sửa ảnh', [['Bài 8b. Phần mềm chỉnh sửa ảnh', 'chinh-anh'], ['Bài 9b. Thay đổi khung hình, kích thước ảnh', 'chinh-anh'], ['Bài 10b. Thêm văn bản, tạo hiệu ứng cho ảnh', 'chinh-anh']]],
+    ['Chủ đề 5. Giải quyết vấn đề với sự trợ giúp của máy tính', [['Bài 12. Từ thuật toán đến chương trình', 'thuat-toan-ct'], ['Bài 13. Biểu diễn dữ liệu', 'bieu-dien'], ['Bài 14. Cấu trúc điều khiển', 'dieu-khien'], ['Bài 15. Gỡ lỗi', 'go-loi']]],
+    ['Chủ đề 6. Hướng nghiệp với tin học', [['Bài 16. Tin học với nghề nghiệp', 'nghe-tin']]]
+  ]);
+  M('tin', [['Văn bản, trình chiếu', 'dau-trang trang-chieu'], ['Chỉnh sửa ảnh', 'chinh-anh'], ['Lập trình', 'thuat-toan-ct bieu-dien dieu-khien go-loi'], ['Hướng nghiệp', 'nghe-tin']]);
+
+  S('cn', [
+    ['Chương 3. An toàn điện', [['Bài 11. Tai nạn điện', 'tai-nan-dien'], ['Bài 12. Biện pháp an toàn điện', 'tai-nan-dien'], ['Bài 13. Sơ cứu người bị tai nạn điện', 'so-cuu']]],
+    ['Chương 4. Kĩ thuật điện', [['Bài 14. Khái quát về mạch điện', 'mach-dien'], ['Bài 15. Cảm biến và mô đun cảm biến', 'cam-bien'], ['Bài 16. Mạch điện điều khiển sử dụng mô đun cảm biến', 'cam-bien mach-dien'], ['Bài 17. Ngành nghề trong lĩnh vực kĩ thuật điện', 'nghe-dien']]],
+    ['Chương 5. Thiết kế kĩ thuật', [['Bài 18. Giới thiệu về thiết kế kĩ thuật', 'thiet-ke'], ['Bài 19. Các bước cơ bản trong thiết kế kĩ thuật', 'thiet-ke'], ['Bài 20. Dự án: Thiết kế hệ thống tưới cây tự động', 'thiet-ke cam-bien']]]
+  ]);
+  M('cn', [['An toàn điện', 'tai-nan-dien so-cuu'], ['Mạch điện, cảm biến', 'mach-dien cam-bien'], ['Ngành nghề', 'nghe-dien'], ['Thiết kế kĩ thuật', 'thiet-ke']]);
+
+  S('gdcd', [
+    ['Bài 6. Xác định mục tiêu cá nhân', [['Mục tiêu cá nhân', 'muc-tieu']]],
+    ['Bài 7. Phòng, chống bạo lực gia đình', [['Nhận biết và phòng, chống bạo lực gia đình', 'bao-luc-gd']]],
+    ['Bài 8. Lập kế hoạch chi tiêu', [['Các bước lập kế hoạch chi tiêu', 'chi-tieu']]],
+    ['Bài 9. Phòng ngừa tai nạn vũ khí, cháy, nổ và các chất độc hại', [['Nguy cơ và cách phòng ngừa', 'vu-khi']]],
+    ['Bài 10. Quyền và nghĩa vụ lao động của công dân', [['Quyền và nghĩa vụ lao động', 'lao-dong']]]
+  ]);
+  M('gdcd', [['Kĩ năng sống', 'muc-tieu bao-luc-gd'], ['Chi tiêu', 'chi-tieu'], ['Phòng ngừa tai nạn', 'vu-khi'], ['Lao động', 'lao-dong']]);
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Gia sư cho bé – đăng nhập và đăng ký (nhiều tài khoản trên một máy), trang chủ môn học, vở của từng môn dạng bảng điều khiển.
    Mọi dữ liệu chỉ lưu trong trình duyệt của máy đang dùng; trang không dùng AI.
@@ -8720,9 +9763,9 @@ Trẻ em = chăm học, lễ phép, biết bảo vệ quyền của mình và t�
   const SERIES = { kntt: { pub: 'NXB Giáo dục Việt Nam', color: '#ef6f8c' }, ctst: { pub: 'NXB Giáo dục Việt Nam', color: '#ee9d22' }, cd: { pub: 'NXB Đại học Sư phạm', color: '#3e8fdc' } };
   /* tên ngắn in trên bìa sách, chữ trên bìa, ký hiệu quanh linh vật và ví dụ tìm bài của từng môn */
   const MON = {
-    toan: { short: 'Toán', ch: 'π', bub: ['+', '×', 'π', '½'], tim: '15 hoặc dấu ngoặc' }, van: { short: 'Văn', ch: 'V', bub: ['A', 'ă', '?', '!'], tim: 'Thạch Sanh' },
-    khtn: { short: 'KHTN', ch: 'K', bub: ['☀', '°C', 'N', '☾'], tim: '40 hoặc lực ma sát' }, lsdl: { short: 'Sử – Địa', ch: 'S', bub: ['X', 'Đ', 'B', '⚑'], tim: '18 hoặc khí hậu' },
-    tin: { short: 'Tin', ch: 'T', bub: ['0', '1', '@', '↵'], tim: '15 hoặc thuật toán' }, cn: { short: 'C.nghệ', ch: 'C', bub: ['V', 'W', '✂', '⚙'], tim: '11 hoặc đèn điện' }, gdcd: { short: 'GDCD', ch: 'G', bub: ['♥', '★', '?', '!'], tim: '8 hoặc tiết kiệm' }
+    toan: { short: 'Toán', ch: 'π', bub: ['+', '×', 'π', '½'], tim: '15 hoặc dấu ngoặc' }, van: { short: 'Văn', ch: 'V', bub: ['A', 'ă', '?', '!'], tim: 'Thạch Sanh', tim8: 'Bếp lửa' },
+    khtn: { short: 'KHTN', ch: 'K', bub: ['☀', '°C', 'N', '☾'], tim: '40 hoặc lực ma sát', tim8: '28 hoặc hô hấp' }, lsdl: { short: 'Sử – Địa', ch: 'S', bub: ['X', 'Đ', 'B', '⚑'], tim: '18 hoặc khí hậu', tim8: '16 hoặc Biển Đông' },
+    tin: { short: 'Tin', ch: 'T', bub: ['0', '1', '@', '↵'], tim: '15 hoặc thuật toán', tim8: '14 hoặc gỡ lỗi' }, cn: { short: 'C.nghệ', ch: 'C', bub: ['V', 'W', '✂', '⚙'], tim: '11 hoặc đèn điện', tim8: '13 hoặc cảm biến' }, gdcd: { short: 'GDCD', ch: 'G', bub: ['♥', '★', '?', '!'], tim: '8 hoặc tiết kiệm', tim8: 'chi tiêu' }
   };
   [7, 8, 9].forEach(function (g) { SERIES['kntt' + g] = SERIES.kntt; SERIES['ctst' + g] = SERIES.ctst; SERIES['cd' + g] = SERIES.cd; });
   const STRANDS6 = [
@@ -8756,7 +9799,7 @@ Trẻ em = chăm học, lễ phép, biết bảo vệ quyền của mình và t�
     ['Hình học', ['thales', 'duong-trung-binh', 'phan-giac-8', 'dong-dang', 'th-dong-dang', 'pythagore', 'dong-dang-vuong', 'hinh-dong-dang', 'hinh-chop']],
     ['Thống kê, xác suất', ['du-lieu-8', 'xac-suat-8', 'xs-thuc-nghiem-8']]
   ];
-  const strands = function () { return E.MACH[mon()] || ({ 7: STRANDS7, 8: STRANDS8, 9: STRANDS9 })[data && data.grade] || STRANDS6; };
+  const strands = function () { return E.MACH[mon() + (data && data.grade !== 6 ? data.grade : '')] || ({ 7: STRANDS7, 8: STRANDS8, 9: STRANDS9 })[data && data.grade] || STRANDS6; };
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   const DAYNAME = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -9205,7 +10248,7 @@ Trẻ em = chăm học, lễ phép, biết bảo vệ quyền của mình và t�
     return hero + subjects + tiles;
   }
   function vSeries() {
-    return '<p class="lead">Sách ' + monName(mon()) + ' ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (mon() !== 'toan' ? ' Môn này hiện có các bài của học kỳ 2.' : data.grade > 6 ? ' Vở Toán lớp ' + data.grade + ' hiện có phần Số và Đại số của tập 1 và đủ các chương của tập 2.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade, mon()).map(function (k) {
+    return '<p class="lead">Sách ' + monName(mon()) + ' ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (mon() !== 'toan' ? ' Môn này hiện có các bài của học kỳ 2' + (E.seriesOf(data.grade, mon()).length === 1 ? ' theo bộ Kết nối tri thức, bộ sách dùng chung cả nước từ năm học 2026–2027.' : '.') : data.grade > 6 ? ' Vở Toán lớp ' + data.grade + ' hiện có phần Số và Đại số của tập 1 và đủ các chương của tập 2.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade, mon()).map(function (k) {
       const on = C().series === k, chung = /^kntt|kntt$/.test(k);
       return '<button class="sercard' + (on ? ' on' : '') + '" data-act="set-series" data-k="' + k + '" aria-pressed="' + on + '">' + bookArt(serInfo(k).color, data.grade) + '<b>' + esc(E.CUR[k].name) + '</b><small>' + (chung ? 'Bộ sách dùng chung cả nước từ năm học 2026–2027' : mon() === 'toan' || /ctst/.test(k) ? serInfo(k).pub : 'Sách học kỳ 2') + '</small></button>';
     }).join('') + '</div>';
@@ -9385,7 +10428,7 @@ Trẻ em = chăm học, lễ phép, biết bảo vệ quyền của mình và t�
     if (vols.indexOf(ui.vol) < 0) ui.vol = vols[0];
     L.forEach(function (l) { let c = chs.filter(function (x) { return x.ch === l.ch; })[0]; if (!c) chs.push(c = { ch: l.ch, vol: l.vol, title: l.chTitle, items: [] }); c.items.push(l); });
     return '<p class="lead">Mở sách ' + monName(mon()) + ' ' + data.grade + ' (' + esc(E.CUR[C().series].name) + (E.CUR[C().series].part ? ', ' + esc(E.CUR[C().series].part) : '') + '), tìm bài đang học rồi chọn ở dưới. Có thể ghi thêm số trang.</p>' +
-      '<div class="card picker"><label class="fld"><span>Tìm nhanh theo số bài hoặc tên bài</span><input type="search" id="lsearch" placeholder="Ví dụ: ' + MON[mon()].tim + '" autocomplete="off"></label>' +
+      '<div class="card picker"><label class="fld"><span>Tìm nhanh theo số bài hoặc tên bài</span><input type="search" id="lsearch" placeholder="Ví dụ: ' + (data.grade === 8 && MON[mon()].tim8 || MON[mon()].tim) + '" autocomplete="off"></label>' +
       '<div class="tabs" role="tablist">' + vols.map(function (v) { return '<button class="tab' + (v === ui.vol ? ' on' : '') + '" role="tab" aria-selected="' + (v === ui.vol) + '" data-act="vol" data-v="' + v + '">' + volName(v) + '</button>'; }).join('') + '</div>' +
       '<div class="lessons">' + chs.map(function (c) {
         return '<section class="chap" data-vol="' + c.vol + '"' + (c.vol === ui.vol ? '' : ' hidden') + '><h3>' + esc(c.title) + '</h3>' + c.items.map(function (l) {
