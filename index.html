@@ -25,7 +25,7 @@
   --promo1: #ffe4ea; --promo2: #ffd1db; --promo-ink: #6b2a46;
   --good: #1f8049; --good-t: #e2f5e9; --bad: #d23a55; --bad-t: #ffe7eb; --amber: #f2a600; --amber-t: #fff0cc;
   --gridline: #eeeaf6; --axis: #cec6e6;
-  --c0: #257de0; --c1: #f47230; --c2: #00b894; --c3: #f2a600; --c4: #ee7fac;
+  --c0: #257de0; --c1: #f47230; --c2: #00b894; --c3: #f2a600; --c4: #ee7fac; --c5: #7d56dd;
   --s1: #257de0; --s2: #f47230;
   --shadow: 0 14px 30px -18px rgba(76, 52, 160, .45), 0 2px 6px rgba(76, 52, 160, .06);
   --shadow-sm: 0 8px 16px -10px rgba(76, 52, 160, .45);
@@ -44,7 +44,7 @@
     --promo1: #4b2442; --promo2: #3d1d37; --promo-ink: #ffd6e0;
     --good: #5fd08f; --good-t: #1d3a2c; --bad: #ff8197; --bad-t: #45222e; --amber: #d28e05; --amber-t: #3d3115;
     --gridline: #342c5c; --axis: #4f4685;
-    --c0: #338ced; --c1: #e76624; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --s1: #338ced; --s2: #e76624;
+    --c0: #338ced; --c1: #e76624; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --c5: #9b80f0; --s1: #338ced; --s2: #e76624;
     --shadow: 0 16px 32px -18px rgba(0, 0, 0, .75), 0 2px 6px rgba(0, 0, 0, .25);
     --shadow-sm: 0 8px 16px -10px rgba(0, 0, 0, .7); --shadow-lg: 0 26px 50px -26px rgba(0, 0, 0, .8);
     --hi: inset 0 1px 0 rgba(255, 255, 255, .06);
@@ -61,7 +61,7 @@
   --promo1: #4b2442; --promo2: #3d1d37; --promo-ink: #ffd6e0;
   --good: #5fd08f; --good-t: #1d3a2c; --bad: #ff8197; --bad-t: #45222e; --amber: #d28e05; --amber-t: #3d3115;
   --gridline: #342c5c; --axis: #4f4685;
-  --c0: #338ced; --c1: #e76624; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --s1: #338ced; --s2: #e76624;
+  --c0: #338ced; --c1: #e76624; --c2: #00a888; --c3: #d28e05; --c4: #e24d8b; --c5: #9b80f0; --s1: #338ced; --s2: #e76624;
   --shadow: 0 16px 32px -18px rgba(0, 0, 0, .75), 0 2px 6px rgba(0, 0, 0, .25);
   --shadow-sm: 0 8px 16px -10px rgba(0, 0, 0, .7); --shadow-lg: 0 26px 50px -26px rgba(0, 0, 0, .8);
   --hi: inset 0 1px 0 rgba(255, 255, 255, .06);
@@ -308,7 +308,7 @@ a.btn { text-decoration: none; }
 .donut svg { display: block; width: 100%; height: 100%; }
 .donut .trk { fill: none; stroke: var(--bg2); stroke-width: 20; }
 .seg { fill: none; stroke-width: 20; }
-.seg.c0, .sw.c0 { stroke: var(--c0); background: var(--c0); } .seg.c1, .sw.c1 { stroke: var(--c1); background: var(--c1); } .seg.c2, .sw.c2 { stroke: var(--c2); background: var(--c2); } .seg.c3, .sw.c3 { stroke: var(--c3); background: var(--c3); } .seg.c4, .sw.c4 { stroke: var(--c4); background: var(--c4); }
+.seg.c0, .sw.c0 { stroke: var(--c0); background: var(--c0); } .seg.c1, .sw.c1 { stroke: var(--c1); background: var(--c1); } .seg.c2, .sw.c2 { stroke: var(--c2); background: var(--c2); } .seg.c3, .sw.c3 { stroke: var(--c3); background: var(--c3); } .seg.c4, .sw.c4 { stroke: var(--c4); background: var(--c4); } .seg.c5, .sw.c5 { stroke: var(--c5); background: var(--c5); }
 .dc { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
 .dc b { font-size: 24px; font-weight: 900; }
 .dc span { font-size: 12.5px; color: var(--ink2); }
@@ -415,6 +415,20 @@ a.btn { text-decoration: none; }
 .chart .cat { fill: var(--ink); font-size: 13px; font-weight: 700; }
 .chart .bar.s0 { fill: var(--s1); }
 .chart .bar.s1 { fill: var(--s2); }
+.chart .ln { fill: none; stroke: var(--s1); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
+.chart.pie { max-width: 260px; }
+.slice { stroke: var(--card); stroke-width: 2; }
+.slice.c0 { fill: var(--c0); } .slice.c1 { fill: var(--c1); } .slice.c2 { fill: var(--c2); } .slice.c3 { fill: var(--c3); }
+.legend .sw.c0, .legend .sw.c1, .legend .sw.c2, .legend .sw.c3 { width: 12px; height: 12px; }
+.geo { display: block; width: 100%; height: auto; }
+.geo line, .geo path, .geo ellipse { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.geo .ds { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.geo .fg { stroke: var(--s1); }
+.geo .an { stroke: var(--s2); }
+.geo .pt { fill: var(--ink); }
+.geo text { fill: var(--ink); font-size: 16px; font-weight: 800; }
+.geo .sm { font-size: 14px; font-weight: 700; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; font-size: 14px; color: var(--ink2); }
 .legend span { display: inline-flex; align-items: center; }
 .legend .sw { margin-right: 6px; border-radius: 3px; }
@@ -4993,6 +5007,1684 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     ]
   });
 
+  /* ================= Học kỳ 2: Hình học và Đo lường, Thống kê và Xác suất (lớp 7, 8, 9) ================= */
+  /* ----- Hình vẽ (SVG) ----- */
+  const f1 = function (x) { return String(Math.round(x * 10) / 10); };
+  const gL = function (p, q, cls) { return '<line' + (cls ? ' class="' + cls + '"' : '') + ' x1="' + f1(p[0]) + '" y1="' + f1(p[1]) + '" x2="' + f1(q[0]) + '" y2="' + f1(q[1]) + '"/>'; };
+  const gT = function (p, s, cls) { return '<text' + (cls ? ' class="' + cls + '"' : '') + ' x="' + f1(p[0]) + '" y="' + f1(p[1] + 5) + '" text-anchor="middle">' + s + '</text>'; };
+  const gD = function (p) { return '<circle class="pt" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="3"/>'; };
+  const gE = function (c, rx, ry, cls) { return '<ellipse' + (cls ? ' class="' + cls + '"' : '') + ' cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" rx="' + f1(rx) + '" ry="' + f1(ry) + '"/>'; };
+  const gPath = function (d, cls) { return '<path' + (cls ? ' class="' + cls + '"' : '') + ' d="' + d + '"/>'; };
+  const mid = function (p, q, t) { t = t === undefined ? 0.5 : t; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+  const toward = function (p, q, d) { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) / l * d, p[1] + (q[1] - p[1]) / l * d]; };
+  function geo(W, H, body, label) {
+    return '<figure class="figq"><svg class="geo" viewBox="0 0 ' + W + ' ' + H + '" style="max-width:' + W + 'px" role="img" aria-label="' + esc(label) + '">' + body + '</svg></figure>';
+  }
+  /* Cung đánh dấu góc đỉnh v, hai cạnh đi qua p và q; góc vuông thì vẽ ô vuông nhỏ */
+  function gA(v, p, q, txt, right) {
+    const a = Math.atan2(p[1] - v[1], p[0] - v[0]);
+    let d = Math.atan2(q[1] - v[1], q[0] - v[0]) - a;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    const m = a + d / 2, on = function (t, r) { return [v[0] + r * Math.cos(t), v[1] + r * Math.sin(t)]; };
+    let s;
+    if (right) { const u = on(a, 11), w = on(a + d, 11), c = [u[0] + w[0] - v[0], u[1] + w[1] - v[1]]; s = gPath('M' + f1(u[0]) + ' ' + f1(u[1]) + 'L' + f1(c[0]) + ' ' + f1(c[1]) + 'L' + f1(w[0]) + ' ' + f1(w[1]), 'an'); }
+    else { const u = on(a, 17), w = on(a + d, 17); s = gPath('M' + f1(u[0]) + ' ' + f1(u[1]) + 'A17 17 0 0 ' + (d > 0 ? 1 : 0) + ' ' + f1(w[0]) + ' ' + f1(w[1]), 'an'); }
+    if (txt) s += gT(on(m, Math.min(64, 27 + 9 / Math.abs(Math.tan(d / 2) || 1))), txt, 'sm');
+    return s;
+  }
+  /* Tam giác vẽ đúng theo hai góc đáy B, C. o.n: tên ba đỉnh; o.ang, o.side: nhãn góc (đỉnh 0, 1, 2) và nhãn cạnh (01, 12, 20); o.ext(P): vẽ thêm */
+  function tri(o) {
+    const rad = Math.PI / 180, B = o.B * rad, C = o.C * rad, n = o.n || ['A', 'B', 'C'], ab = Math.sin(C) / Math.sin(B + C);
+    const raw = [[ab * Math.cos(B), -ab * Math.sin(B)], [0, 0], [1, 0]];
+    const xs = raw.map(function (p) { return p[0]; }), x0 = Math.min.apply(null, xs), w = Math.max.apply(null, xs) - x0, h = -raw[0][1], k = Math.min((o.mw || 230) / w, 150 / h);
+    const W = 300, H = Math.round(h * k + 58), dx = (W - w * k) / 2;
+    const P = raw.map(function (p) { return [(p[0] - x0) * k + dx, (p[1] + h) * k + 28]; });
+    const G = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+    let s = gL(P[0], P[1]) + gL(P[1], P[2]) + gL(P[2], P[0]);
+    const A = o.ang || {}, S = o.side || {}, deg = [180 - o.B - o.C, o.B, o.C];
+    [0, 1, 2].forEach(function (i) {
+      if (A[i] !== undefined || Math.abs(deg[i] - 90) < 1e-6) s += gA(P[i], P[(i + 1) % 3], P[(i + 2) % 3], A[i], Math.abs(deg[i] - 90) < 1e-6);
+      const out = toward(G, P[i], Math.hypot(P[i][0] - G[0], P[i][1] - G[1]) + 14);
+      s += gT(out, n[i]);
+    });
+    [['01', 0, 1], ['12', 1, 2], ['20', 2, 0]].forEach(function (e) {
+      if (S[e[0]] === undefined) return;
+      const p = P[e[1]], q = P[e[2]], m = mid(p, q), l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      let u = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l];
+      if (u[0] * (G[0] - m[0]) + u[1] * (G[1] - m[1]) > 0) u = [-u[0], -u[1]];
+      s += gT([m[0] + u[0] * 32, m[1] + u[1] * 14], S[e[0]], 'sm');
+    });
+    if (o.ext) s += o.ext(P);
+    return geo(W, H, s, o.label || 'Tam giác ' + n.join(''));
+  }
+  const boxFig = function (a, b, c) {
+    const s = gL([40, 60], [180, 60]) + gL([180, 60], [180, 140]) + gL([180, 140], [40, 140]) + gL([40, 140], [40, 60]) + gL([40, 60], [90, 25]) + gL([90, 25], [230, 25]) + gL([230, 25], [180, 60]) + gL([230, 25], [230, 105]) + gL([230, 105], [180, 140]) +
+      gL([90, 25], [90, 105], 'ds') + gL([90, 105], [230, 105], 'ds') + gL([90, 105], [40, 140], 'ds') + gT([110, 154], a, 'sm') + gT([231, 134], b, 'sm') + gT([252, 65], c, 'sm');
+    return geo(280, 170, s, 'Hình hộp chữ nhật');
+  };
+  const prismFig = function (a, b, h) {
+    const s = gL([50, 40], [130, 65]) + gL([130, 65], [210, 40]) + gL([210, 40], [50, 40]) + gL([50, 40], [50, 140]) + gL([130, 65], [130, 165]) + gL([210, 40], [210, 140]) + gL([50, 140], [130, 165]) + gL([130, 165], [210, 140]) + gL([50, 140], [210, 140], 'ds') +
+      gT([80, 166], a, 'sm') + gT([182, 166], b, 'sm') + gT([234, 92], h, 'sm');
+    return geo(270, 185, s, 'Hình lăng trụ đứng tam giác');
+  };
+
+  /* ----- Biểu đồ đoạn thẳng, biểu đồ hình quạt tròn ----- */
+  function lineSVG(title, cats, vals, step) {
+    const W = 360, H = 224, L = 38, B = 30, T = 20, Rm = 14, top = Math.max.apply(null, vals) + step;
+    const y = function (v) { return H - B - v / top * (H - B - T); }, x = function (i) { return L + 18 + i * (W - L - Rm - 36) / (cats.length - 1); };
+    let s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title + ': ' + cats.map(function (c, i) { return c + ' ' + vals[i]; }).join('; ')) + '">';
+    for (let v = 0; v <= top + 1e-9; v += step) s += '<line class="grid" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + f1(y(v)) + '" y2="' + f1(y(v)) + '"/><text class="tick" x="' + (L - 6) + '" y="' + f1(y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    s += '<polyline class="ln" points="' + vals.map(function (v, i) { return f1(x(i)) + ',' + f1(y(v)); }).join(' ') + '"/>';
+    vals.forEach(function (v, i) { s += '<circle class="dot" cx="' + f1(x(i)) + '" cy="' + f1(y(v)) + '" r="4.5"/><text class="cat" x="' + f1(x(i)) + '" y="' + (H - B + 19) + '" text-anchor="middle">' + esc(cats[i]) + '</text>'; });
+    return '<figure class="figq"><figcaption>' + esc(title) + '</figcaption>' + s + '<line class="axis" x1="' + L + '" x2="' + (W - Rm) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/></svg></figure>';
+  }
+  /* labs: nhãn hiện cạnh mỗi phần (thường là số phần trăm, hoặc “?”) */
+  function pieSVG(title, cats, pct, labs) {
+    let acc = 0, s = '';
+    const on = function (t, r) { const a = (t / 50 - 0.5) * Math.PI; return [110 + r * Math.cos(a), 100 + r * Math.sin(a)]; };
+    pct.forEach(function (p, i) {
+      const u = on(acc, 72), w = on(acc + p, 72);
+      s += '<path class="slice c' + i + '" d="M110 100L' + f1(u[0]) + ' ' + f1(u[1]) + 'A72 72 0 ' + (p > 50 ? 1 : 0) + ' 1 ' + f1(w[0]) + ' ' + f1(w[1]) + 'Z"/>';
+      const c = on(acc + p / 2, 1), m = [110 + (c[0] - 110) * 95, 100 + (c[1] - 100) * 87];
+      s += '<text class="val" x="' + f1(m[0]) + '" y="' + f1(m[1] + 4) + '" text-anchor="middle">' + labs[i] + '</text>';
+      acc += p;
+    });
+    return '<figure class="figq"><figcaption>' + esc(title) + '</figcaption><svg class="chart pie" viewBox="-12 0 244 200" role="img" aria-label="' + esc(title + ': ' + cats.map(function (c, i) { return c + ' ' + labs[i]; }).join('; ')) + '">' + s + '</svg><p class="legend">' +
+      cats.map(function (c, i) { return '<span><i class="sw c' + i + '"></i>' + esc(c) + '</span>'; }).join('') + '</p></figure>';
+  }
+  /* n số nguyên dương là bội của step, mỗi số ít nhất lo, tổng bằng total, đôi một khác nhau */
+  const splitTotal = function (R, n, total, lo, step) {
+    let v; do { v = range(2, n).map(function () { return step * R.int(Math.ceil(lo / step), Math.floor(total / step * 0.6)); }); v.push(total - sum(v)); } while (v[n - 1] < lo || new Set(v).size < n);
+    return v;
+  };
+
+  const fTo = function (k, n) { return fR(k, n) + (gcd(k, n) > 1 ? ' = ' + frac(red(F(k, n))) : ''); };
+  /* Câu hỏi xác suất k/n */
+  const prob = function (html, k, n, hint, lead, name) { return Q(html, red(F(k, n)), hint, (lead || '') + (name || 'Xác suất') + ' = ' + fTo(k, n) + '.', { type: 'frac', placeholder: 'Ví dụ: 1/6' }); };
+  const pick3 = function (choices, ans, html, hint, explain) { return { type: 'choice', fixed: true, choices: choices.slice(), answer: ans, html: html, hint: hint, explain: explain }; };
+  const EV = function (n) {
+    return [['là số chẵn', function (x) { return x % 2 === 0; }], ['là số lẻ', function (x) { return x % 2 === 1; }], ['là số nguyên tố', isPrime], ['chia hết cho 3', function (x) { return x % 3 === 0; }],
+      ['lớn hơn ' + (n - 2), function (x) { return x > n - 2; }], ['nhỏ hơn 4', function (x) { return x < 4; }], ['là ước của ' + n, function (x) { return n % x === 0; }]];
+  };
+  const NAMES2 = [['A', 'B', 'C', 'M', 'N', 'P'], ['A', 'B', 'C', 'D', 'E', 'F'], ['M', 'N', 'P', 'H', 'I', 'K'], ['D', 'E', 'F', 'P', 'Q', 'R']];
+  const isTri = function (a, b, c) { return a + b > c && b + c > a && a + c > b; };
+  const DEG = { unit: '°' }, CM = { unit: 'cm' }, CM2 = { unit: 'cm²' }, CM3 = { unit: 'cm³' };
+
+  /* ===== Lớp 7 ===== */
+  const LOAI_BC = ['Biến cố chắc chắn', 'Biến cố không thể', 'Biến cố ngẫu nhiên'];
+  const LOAI_WHY = ['luôn xảy ra', 'không bao giờ xảy ra', 'có thể xảy ra hoặc không xảy ra, ta không biết trước'];
+  skill7('bien-co-7', 'Làm quen với biến cố', [
+    'Biến cố chắc chắn là biến cố biết trước được luôn xảy ra. Ví dụ: gieo một con xúc xắc, “số chấm nhỏ hơn 7”.',
+    'Biến cố không thể là biến cố biết trước được không bao giờ xảy ra. Ví dụ: gieo một con xúc xắc, “số chấm bằng 7”.',
+    'Biến cố ngẫu nhiên là biến cố không thể biết trước có xảy ra hay không. Ví dụ: gieo một con xúc xắc, “số chấm là số chẵn”.'
+  ], {
+    1: [
+      function (R) {
+        const e = R.pick([['nhỏ hơn 7', 0], ['lớn hơn 0', 0], ['là số có một chữ số', 0], ['không vượt quá 6', 0], ['bằng 7', 1], ['lớn hơn 6', 1], ['bằng 0', 1], ['là số có hai chữ số', 1], ['là số chẵn', 2], ['bằng 3', 2], ['lớn hơn 4', 2], ['là số nguyên tố', 2]]);
+        return pick3(LOAI_BC, e[1], 'Gieo một con xúc xắc 6 mặt. Biến cố “Số chấm xuất hiện ' + e[0] + '” là loại biến cố nào?', 'Số chấm xuất hiện chỉ có thể là 1; 2; 3; 4; 5; 6.', 'Biến cố này ' + LOAI_WHY[e[1]] + ' nên là ' + LOAI_BC[e[1]].toLowerCase() + '.');
+      },
+      function (R) {
+        const e = R.pick([['Ngày mai Mặt Trời mọc ở hướng Đông', 0], ['Tháng Hai năm sau có ít hơn 30 ngày', 0], ['Trong một năm có tháng có 32 ngày', 1], ['Khi tung một đồng xu một lần, cả hai mặt sấp và ngửa cùng xuất hiện', 1], ['Khi tung một đồng xu, mặt sấp xuất hiện', 2], ['Ngày này tuần sau ở Hà Nội có mưa', 2], ['Đội tuyển bóng đá của trường thắng trận sắp tới', 2]]);
+        return pick3(LOAI_BC, e[1], '“' + e[0] + '” là loại biến cố nào?', 'Biến cố này luôn xảy ra, không bao giờ xảy ra, hay chưa biết trước?', 'Biến cố này ' + LOAI_WHY[e[1]] + ' nên là ' + LOAI_BC[e[1]].toLowerCase() + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(2, 4), b = R.int(1, 4), k = R.int(2, Math.min(4, a + b - 1)), all = R.chance(0.5);
+        const t = all ? (k > a ? 1 : 2) : (k > b ? 0 : 2);
+        return pick3(LOAI_BC, t, 'Một hộp có ' + a + ' quả bóng đỏ và ' + b + ' quả bóng xanh. Lấy ngẫu nhiên cùng lúc ' + k + ' quả bóng. Biến cố “' + (all ? 'Cả ' + k + ' quả lấy ra đều màu đỏ' : 'Có ít nhất một quả màu đỏ trong các quả lấy ra') + '” là loại biến cố nào?',
+          all ? 'So sánh số quả lấy ra với số quả bóng đỏ.' : 'Có thể lấy được toàn bóng xanh không?',
+          all ? (t === 1 ? 'Chỉ có ' + a + ' quả bóng đỏ nên không thể lấy được ' + k + ' quả đỏ: biến cố không thể.' : 'Có đủ ' + k + ' quả đỏ để lấy, nhưng cũng có thể lấy phải bóng xanh: biến cố ngẫu nhiên.')
+            : (t === 0 ? 'Chỉ có ' + b + ' quả bóng xanh nên lấy ' + k + ' quả thì luôn có bóng đỏ: biến cố chắc chắn.' : 'Có thể lấy được toàn bóng xanh, cũng có thể có bóng đỏ: biến cố ngẫu nhiên.'));
+      },
+      function (R) {
+        const n = R.pick([8, 9, 10, 12, 15]), e = R.pick(EV(n)), v = range(1, n).filter(e[1]);
+        return Q('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Biến cố “Số ghi trên thẻ ' + e[0] + '” xảy ra khi rút được thẻ ghi những số nào?', v, 'Xét lần lượt từng số từ 1 đến ' + n + '.', 'Các số thỏa mãn: ' + v.join('; ') + '.', { type: 'set' });
+      }
+    ],
+    3: [
+      function (R) {
+        const n = R.int(8, 40);
+        if (R.chance(0.5)) return Q('Một hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Rút ngẫu nhiên một thẻ. Tìm số tự nhiên m nhỏ nhất để “Số ghi trên thẻ nhỏ hơn m” là biến cố chắc chắn.', n + 1, 'Mọi số trên thẻ, kể cả số lớn nhất, đều phải nhỏ hơn m.', 'Số lớn nhất là ' + n + ' nên m ' + GT + ' ' + n + '; m nhỏ nhất là ' + (n + 1) + '.');
+        return Q('Một hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Rút ngẫu nhiên một thẻ. Tìm số tự nhiên m nhỏ nhất để “Số ghi trên thẻ lớn hơn m” là biến cố không thể.', n, 'Không có thẻ nào ghi số lớn hơn m.', 'Số lớn nhất là ' + n + ' nên không có thẻ nào lớn hơn ' + n + '; với m nhỏ hơn thì vẫn có thẻ thỏa mãn. Vậy m = ' + n + '.');
+      },
+      function (R) {
+        const e = R.pick([['Tổng số chấm bằng 1', 1], ['Tổng số chấm lớn hơn 12', 1], ['Tích số chấm bằng 7', 1], ['Tích số chấm bằng 11', 1], ['Tổng số chấm nhỏ hơn 13', 0], ['Tổng số chấm lớn hơn 1', 0], ['Tích số chấm không vượt quá 36', 0], ['Tổng số chấm bằng 7', 2], ['Tích số chấm là số lẻ', 2], ['Hai con xúc xắc có số chấm bằng nhau', 2]]);
+        return pick3(LOAI_BC, e[1], 'Gieo đồng thời hai con xúc xắc. Biến cố “' + e[0] + '” là loại biến cố nào?', 'Mỗi con xúc xắc có số chấm từ 1 đến 6; xét giá trị nhỏ nhất và lớn nhất có thể.', 'Biến cố này ' + LOAI_WHY[e[1]] + ' nên là ' + LOAI_BC[e[1]].toLowerCase() + '.');
+      }
+    ]
+  });
+
+  skill7('xac-suat-7', 'Làm quen với xác suất của biến cố', [
+    'Xác suất của biến cố là số từ 0 đến 1 cho biết khả năng xảy ra của biến cố. Xác suất càng gần 1 thì biến cố càng dễ xảy ra.',
+    'Biến cố chắc chắn có xác suất bằng 1 (100%); biến cố không thể có xác suất bằng 0.',
+    'Nếu có k biến cố đồng khả năng và luôn xảy ra một và chỉ một trong k biến cố đó thì mỗi biến cố có xác suất ' + fR(1, 'k') + '.',
+    'Khi các kết quả đều đồng khả năng, xác suất = (số kết quả làm biến cố xảy ra) : (số kết quả có thể).'
+  ], {
+    1: [
+      function (R) {
+        const c = R.chance(0.5);
+        return Q(R.pick(['Xác suất của biến cố ' + (c ? 'chắc chắn' : 'không thể') + ' bằng bao nhiêu?', 'Gieo một con xúc xắc. Xác suất của biến cố “Số chấm xuất hiện ' + (c ? 'nhỏ hơn 7' : 'bằng 8') + '” bằng bao nhiêu?']), c ? 1 : 0, 'Xác suất là số từ 0 đến 1.', c ? 'Biến cố chắc chắn có xác suất bằng 1.' : 'Biến cố không thể có xác suất bằng 0.');
+      },
+      function (R) {
+        if (R.chance(0.4)) return prob('Gieo một con xúc xắc cân đối. Tính xác suất của biến cố “Mặt ' + R.int(1, 6) + ' chấm xuất hiện”.', 1, 6, 'Sáu mặt có khả năng xuất hiện như nhau.', 'Có 6 biến cố đồng khả năng. ');
+        const n = R.pick([4, 5, 8, 10, 12]);
+        return prob('Một vòng quay được chia thành ' + n + ' phần bằng nhau, đánh số từ 1 đến ' + n + '. Quay một lần. Tính xác suất để mũi tên chỉ vào phần ghi số ' + R.int(1, n) + '.', 1, n, 'Các phần bằng nhau nên có khả năng như nhau.', 'Có ' + n + ' biến cố đồng khả năng. ');
+      }
+    ],
+    2: [
+      function (R) {
+        const n = 2 * R.int(3, 15), e = R.chance(0.5);
+        return prob('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Tính xác suất rút được thẻ ghi số ' + (e ? 'chẵn' : 'lẻ') + '.', n / 2, n, 'Số thẻ ghi số chẵn và số thẻ ghi số lẻ bằng nhau.', 'Có ' + (n / 2) + ' thẻ ghi số ' + (e ? 'chẵn' : 'lẻ') + ' trong ' + n + ' thẻ. ');
+      },
+      function (R) {
+        const k = R.int(3, 6), m = R.int(2, 8), col = ['đỏ', 'xanh', 'vàng', 'trắng', 'tím', 'cam'].slice(0, k);
+        return prob('Một hộp có ' + (k * m) + ' viên bi cùng kích thước gồm ' + k + ' màu: ' + col.join(', ') + '; mỗi màu có ' + m + ' viên. Lấy ngẫu nhiên một viên. Tính xác suất lấy được viên bi màu ' + R.pick(col) + '.', m, k * m, 'Số bi mỗi màu bằng nhau nên khả năng lấy được mỗi màu như nhau.', '');
+      }
+    ],
+    3: [
+      function (R) {
+        const n = R.pick([6, 8, 10, 12, 15, 20]), e = R.pick(EV(n)), v = range(1, n).filter(e[1]);
+        return prob('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Tính xác suất của biến cố “Số ghi trên thẻ ' + e[0] + '”.', v.length, n, 'Đếm các số thỏa mãn rồi chia cho ' + n + '.', 'Các số thỏa mãn: ' + v.join('; ') + ' (' + v.length + ' số). ');
+      },
+      function (R) {
+        let a, b, c; do { a = R.int(2, 12); b = R.int(2, 12); c = R.int(2, 12); } while (a === b || b === c || a === c);
+        const m = Math.max(a, b, c), cols = ['đỏ', 'xanh', 'vàng'], i = [a, b, c].indexOf(m);
+        return pick3(cols.map(function (x) { return 'Màu ' + x; }), i, 'Một hộp có ' + a + ' quả bóng đỏ, ' + b + ' quả bóng xanh và ' + c + ' quả bóng vàng cùng kích thước. Lấy ngẫu nhiên một quả. Khả năng lấy được bóng màu nào là lớn nhất?', 'Màu có nhiều quả hơn thì dễ lấy được hơn.', 'Bóng ' + cols[i] + ' có nhiều nhất (' + m + ' quả) nên xác suất lấy được là lớn nhất.');
+      }
+    ]
+  });
+
+  skill7('tong-goc-7', 'Tổng các góc của một tam giác', [
+    'Tổng ba góc của một tam giác bằng 180°.',
+    'Trong tam giác vuông, hai góc nhọn phụ nhau: tổng của chúng bằng 90°.',
+    'Góc ngoài của tam giác bằng tổng hai góc trong không kề với nó.'
+  ], {
+    1: [
+      function (R) {
+        const B = R.int(35, 75), C = R.int(35, 75), A = 180 - B - C;
+        return Q(tri({ B: B, C: C, ang: { 0: '?', 1: B + '°', 2: C + '°' } }) + '<p>Tam giác ABC có góc B = ' + B + '°, góc C = ' + C + '°. Tính số đo góc A.</p>', A, 'Tổng ba góc của tam giác bằng 180°.', 'Góc A = 180° − ' + B + '° − ' + C + '° = ' + A + '°.', DEG);
+      },
+      function (R) {
+        const B = R.int(20, 70);
+        return Q('Tam giác ABC vuông tại A có góc B = ' + B + '°. Tính số đo góc C.', 90 - B, 'Hai góc nhọn của tam giác vuông có tổng bằng 90°.', 'Góc C = 90° − ' + B + '° = ' + (90 - B) + '°.', DEG);
+      }
+    ],
+    2: [
+      function (R) {
+        const A = R.int(35, 80), B = R.int(35, 70), C = 180 - A - B;
+        return Q(tri({ B: B, C: C, mw: 190, ang: { 0: A + '°', 1: B + '°' }, ext: function (P) { const x = [P[2][0] + 34, P[2][1]]; return gL(P[2], x) + gT([x[0] + 2, x[1] + 13], 'x', 'sm') + gA(P[2], x, P[0], ''); } }) + '<p>Tam giác ABC có góc A = ' + A + '°, góc B = ' + B + '°. Tia Cx là tia đối của tia CB. Tính số đo góc ACx.</p>', A + B,
+          'Góc ACx là góc ngoài tại đỉnh C.', 'Góc ACx = góc A + góc B = ' + A + '° + ' + B + '° = ' + (A + B) + '°.', DEG);
+      },
+      function (R) {
+        const c = R.int(20, 50), k = 2, A = 180 - (k + 1) * c;
+        return Q('Tam giác ABC có góc A = ' + A + '° và góc B gấp đôi góc C. Tính số đo góc C.', c, 'Góc B + góc C = 180° − góc A, và góc B + góc C = 3 · góc C.', 'Góc B + góc C = 180° − ' + A + '° = ' + (3 * c) + '°; góc C = ' + (3 * c) + '° : 3 = ' + c + '°.', DEG);
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.shuffle(R.pick([[1, 2, 3], [2, 3, 4], [3, 4, 5], [2, 3, 5], [1, 3, 5], [4, 5, 6], [2, 3, 7], [3, 5, 7]])), u = 180 / sum(t), i = R.int(0, 2);
+        return Q('Số đo ba góc A, B, C của tam giác ABC tỉ lệ với ' + t.join('; ') + '. Tính số đo góc ' + 'ABC'[i] + '.', t[i] * u, 'Dùng tính chất của dãy tỉ số bằng nhau với tổng ba góc bằng 180°.', 'Mỗi phần bằng 180° : (' + t.join(' + ') + ') = ' + u + '°; góc ' + 'ABC'[i] + ' = ' + t[i] + DOT + u + '° = ' + (t[i] * u) + '°.', DEG);
+      },
+      function (R) {
+        const B = R.int(25, 65);
+        return Q('Tam giác ABC vuông tại A, đường cao AH (H thuộc BC). Biết góc B = ' + B + '°. Tính số đo góc HAC.', B, 'Góc HAC và góc C phụ nhau; góc B và góc C cũng phụ nhau.', 'Góc C = 90° − ' + B + '° = ' + (90 - B) + '°. Tam giác AHC vuông tại H nên góc HAC = 90° − ' + (90 - B) + '° = ' + B + '°.', DEG);
+      }
+    ]
+  });
+
+  const VERT = ['Góc A', 'Góc B', 'Góc C'], EDGE = ['BC', 'CA', 'AB'];
+  const triAngles = function (R) { let A, B, C; do { A = R.int(30, 100); B = R.int(30, 100); C = 180 - A - B; } while (C < 25 || Math.min(Math.abs(A - B), Math.abs(B - C), Math.abs(A - C)) < 4); return [A, B, C]; };
+  const triSides = function (R) { let s; do { s = [R.int(4, 15), R.int(4, 15), R.int(4, 15)]; } while (!isTri(s[0], s[1], s[2]) || new Set(s).size < 3); return s; };
+  const argm = function (v, big) { return v.indexOf((big ? Math.max : Math.min).apply(null, v)); };
+  skill7('goc-canh-7', 'Quan hệ giữa góc và cạnh đối diện', [
+    'Trong một tam giác, góc đối diện với cạnh lớn hơn là góc lớn hơn; cạnh đối diện với góc lớn hơn là cạnh lớn hơn.',
+    'Trong tam giác ABC: góc A đối diện cạnh BC, góc B đối diện cạnh CA, góc C đối diện cạnh AB.',
+    'Trong tam giác vuông, cạnh huyền là cạnh lớn nhất. Trong tam giác tù, cạnh đối diện với góc tù là cạnh lớn nhất.'
+  ], {
+    1: [
+      function (R) {
+        const s = triSides(R), big = R.chance(0.5), i = argm(s, big);
+        return pick3(VERT, i, 'Tam giác ABC có AB = ' + s[2] + ' cm, BC = ' + s[0] + ' cm, CA = ' + s[1] + ' cm. Góc nào ' + (big ? 'lớn' : 'nhỏ') + ' nhất?', 'Tìm cạnh ' + (big ? 'lớn' : 'nhỏ') + ' nhất, rồi lấy góc đối diện với cạnh đó.', 'Cạnh ' + (big ? 'lớn' : 'nhỏ') + ' nhất là ' + EDGE[i] + ' = ' + s[i] + ' cm, đối diện với ' + VERT[i].toLowerCase().replace(/.$/, 'ABC'[i]) + '.');
+      },
+      function (R) {
+        const g = triAngles(R), big = R.chance(0.5), i = argm(g, big);
+        return pick3(EDGE, i, 'Tam giác ABC có góc A = ' + g[0] + '°, góc B = ' + g[1] + '°, góc C = ' + g[2] + '°. Cạnh nào ' + (big ? 'lớn' : 'nhỏ') + ' nhất?', 'Cạnh đối diện với góc lớn hơn thì lớn hơn.', 'Góc ' + 'ABC'[i] + ' ' + (big ? 'lớn' : 'nhỏ') + ' nhất nên cạnh đối diện ' + EDGE[i] + ' ' + (big ? 'lớn' : 'nhỏ') + ' nhất.');
+      }
+    ],
+    2: [
+      function (R) {
+        const g = triAngles(R), big = R.chance(0.5), i = argm(g, big);
+        return pick3(EDGE, i, 'Tam giác ABC có góc A = ' + g[0] + '°, góc B = ' + g[1] + '°. Cạnh nào ' + (big ? 'lớn' : 'nhỏ') + ' nhất?', 'Tính góc C trước.', 'Góc C = 180° − ' + g[0] + '° − ' + g[1] + '° = ' + g[2] + '°. Góc ' + 'ABC'[i] + ' ' + (big ? 'lớn' : 'nhỏ') + ' nhất nên cạnh ' + EDGE[i] + ' ' + (big ? 'lớn' : 'nhỏ') + ' nhất.');
+      },
+      function (R) {
+        const i = R.int(0, 2), tu = R.chance(0.5);
+        return pick3(EDGE, i, 'Tam giác ABC có góc ' + 'ABC'[i] + ' là góc ' + (tu ? 'tù' : 'vuông') + '. Cạnh nào lớn nhất?', 'Góc ' + (tu ? 'tù' : 'vuông') + ' là góc lớn nhất của tam giác.', 'Góc ' + 'ABC'[i] + ' lớn nhất nên cạnh đối diện ' + EDGE[i] + ' lớn nhất.');
+      }
+    ],
+    3: [
+      function (R) {
+        const g = triAngles(R), o = [0, 1, 2].sort(function (x, y) { return g[x] - g[y]; });
+        const w = function (p) { return p.map(function (i) { return EDGE[i]; }).join(' ' + LT + ' '); };
+        return mc(R, w(o), [w([o[2], o[1], o[0]]), w([o[1], o[0], o[2]]), w([o[0], o[2], o[1]])], 'Tam giác ABC có góc A = ' + g[0] + '°, góc B = ' + g[1] + '°. Sắp xếp nào sau đây đúng?', 'Tính góc C, so sánh ba góc rồi suy ra thứ tự ba cạnh đối diện.',
+          'Góc C = ' + g[2] + '°. Thứ tự các góc: ' + o.map(function (i) { return 'góc ' + 'ABC'[i]; }).join(' ' + LT + ' ') + ', nên ' + w(o) + '.');
+      },
+      function (R) {
+        const s = triSides(R), o = [0, 1, 2].sort(function (x, y) { return s[x] - s[y]; });
+        const w = function (p) { return p.map(function (i) { return 'góc ' + 'ABC'[i]; }).join(' ' + LT + ' '); };
+        return mc(R, w(o), [w([o[2], o[1], o[0]]), w([o[1], o[0], o[2]]), w([o[0], o[2], o[1]])], 'Tam giác ABC có AB = ' + s[2] + ' cm, BC = ' + s[0] + ' cm, CA = ' + s[1] + ' cm. Sắp xếp nào sau đây đúng?', 'Góc đối diện với cạnh lớn hơn thì lớn hơn. Góc A đối diện cạnh BC.',
+          'Vì ' + o.map(function (i) { return EDGE[i]; }).join(' ' + LT + ' ') + ' nên ' + w(o) + '.');
+      }
+    ]
+  });
+
+  skill7('bdt-tam-giac', 'Quan hệ giữa ba cạnh của tam giác', [
+    'Bất đẳng thức tam giác: trong một tam giác, tổng độ dài hai cạnh bất kì luôn lớn hơn độ dài cạnh còn lại.',
+    'Hiệu độ dài hai cạnh bất kì luôn nhỏ hơn độ dài cạnh còn lại: b − c ' + LT + ' a ' + LT + ' b + c (với b ≥ c).',
+    'Để kiểm tra ba độ dài có là ba cạnh của tam giác, chỉ cần so sánh độ dài lớn nhất với tổng hai độ dài còn lại.'
+  ], {
+    1: [
+      function (R) {
+        const yes = R.chance(0.5), a = R.int(2, 12), b = R.int(a, 14), c = yes ? R.int(b, a + b - 1) : a + b + R.int(0, 4), v = R.shuffle([a, b, c]);
+        return yesno(yes, 'Ba độ dài ' + v[0] + ' cm; ' + v[1] + ' cm; ' + v[2] + ' cm có thể là độ dài ba cạnh của một tam giác không?', 'So sánh độ dài lớn nhất với tổng hai độ dài còn lại.', a + ' + ' + b + ' = ' + (a + b) + (yes ? ' ' + GT + ' ' + c + ' nên có thể.' : (a + b === c ? ' = ' : ' ' + LT + ' ') + c + ' nên không thể.'));
+      }
+    ],
+    2: [
+      function (R) {
+        const mk = function (ok) { const a = R.int(2, 9), b = R.int(a, 11), c = ok ? R.int(b, a + b - 1) : a + b + R.int(0, 3); return a + ' cm; ' + b + ' cm; ' + c + ' cm'; };
+        const c = mk(true);
+        return mc(R, c, distinctWrongs(c, [], function () { return mk(false); }, 3), 'Bộ ba độ dài nào sau đây là độ dài ba cạnh của một tam giác?', 'Tổng hai số nhỏ phải lớn hơn số lớn nhất.', 'Chỉ bộ ' + c + ' có tổng hai số nhỏ lớn hơn số lớn nhất.');
+      },
+      function (R) {
+        let a, b; do { a = R.int(3, 15); b = R.int(3, 15); } while (a === b);
+        const mx = R.chance(0.5), d = Math.abs(a - b);
+        return Q('Tam giác ABC có AB = ' + a + ' cm, AC = ' + b + ' cm, độ dài BC (tính bằng cm) là một số nguyên. BC ' + (mx ? 'lớn' : 'nhỏ') + ' nhất bằng bao nhiêu?', mx ? a + b - 1 : d + 1, 'Hiệu hai cạnh ' + LT + ' BC ' + LT + ' tổng hai cạnh.', d + ' ' + LT + ' BC ' + LT + ' ' + (a + b) + ' nên BC ' + (mx ? 'lớn' : 'nhỏ') + ' nhất là ' + (mx ? a + b - 1 : d + 1) + ' cm.', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(2, 7), b = R.int(2 * a, 2 * a + 6);
+        return Q('Một tam giác cân có độ dài hai cạnh là ' + a + ' cm và ' + b + ' cm. Tính chu vi tam giác đó.', a + 2 * b, 'Thử hai trường hợp cạnh bên, rồi kiểm tra bất đẳng thức tam giác.', 'Nếu cạnh bên là ' + a + ' cm thì ' + a + ' + ' + a + ' = ' + (2 * a) + ' không lớn hơn ' + b + ': loại. Vậy cạnh bên là ' + b + ' cm, chu vi = ' + b + ' + ' + b + ' + ' + a + ' = ' + (a + 2 * b) + ' (cm).', CM);
+      },
+      function (R) {
+        let a, b; do { a = R.int(3, 10); b = R.int(3, 12); } while (a === b);
+        const d = Math.abs(a - b), n = a + b - 1 - d;
+        return Q('Hai cạnh của một tam giác dài ' + a + ' cm và ' + b + ' cm. Độ dài cạnh thứ ba (tính bằng cm) là số nguyên. Cạnh thứ ba có thể nhận bao nhiêu giá trị?', n, 'Đếm các số nguyên lớn hơn hiệu và nhỏ hơn tổng hai cạnh.', 'Cạnh thứ ba c thỏa mãn ' + d + ' ' + LT + ' c ' + LT + ' ' + (a + b) + ', tức là c từ ' + (d + 1) + ' đến ' + (a + b - 1) + ': có ' + n + ' giá trị.');
+      }
+    ]
+  });
+
+  const TH_BN = ['Cạnh – cạnh – cạnh', 'Cạnh – góc – cạnh', 'Góc – cạnh – góc', 'Không đủ điều kiện để kết luận'];
+  skill7('tam-giac-bang-nhau', 'Hai tam giác bằng nhau', [
+    'Hai tam giác bằng nhau có các cạnh tương ứng bằng nhau và các góc tương ứng bằng nhau. Các đỉnh viết theo đúng thứ tự tương ứng: ΔABC = ΔMNP thì AB = MN, BC = NP, CA = PM.',
+    'Ba trường hợp bằng nhau: cạnh – cạnh – cạnh; cạnh – góc – cạnh (góc xen giữa hai cạnh); góc – cạnh – góc (hai góc kề cạnh đó).',
+    'Tam giác vuông có thêm các trường hợp: hai cạnh góc vuông; cạnh góc vuông và góc nhọn kề; cạnh huyền – góc nhọn; cạnh huyền – cạnh góc vuông.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.pick(NAMES2), e = R.pick([[0, 1], [1, 2], [2, 0]]), x = R.int(3, 20), t1 = n.slice(0, 3).join(''), t2 = n.slice(3).join('');
+        return Q('Cho Δ' + t1 + ' = Δ' + t2 + '. Biết ' + n[e[0]] + n[e[1]] + ' = ' + x + ' cm. Tính độ dài ' + n[e[0] + 3] + n[e[1] + 3] + '.', x, 'Hai cạnh tương ứng của hai tam giác bằng nhau thì bằng nhau.', n[e[0] + 3] + n[e[1] + 3] + ' = ' + n[e[0]] + n[e[1]] + ' = ' + x + ' cm.', CM);
+      },
+      function (R) {
+        const n = R.pick(NAMES2), i = R.int(0, 2), j = (i + 1) % 3, k = (i + 2) % 3, t2 = n.slice(3);
+        return mc(R, 'Cạnh ' + t2[i] + t2[j], ['Cạnh ' + t2[j] + t2[k], 'Cạnh ' + t2[k] + t2[i], 'Không có cạnh nào'], 'Cho Δ' + n.slice(0, 3).join('') + ' = Δ' + t2.join('') + '. Cạnh nào bằng cạnh ' + n[i] + n[j] + '?', 'Nhìn vị trí của các chữ cái trong tên hai tam giác.', n[i] + n[j] + ' tương ứng với ' + t2[i] + t2[j] + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const n = R.pick(NAMES2), g = triAngles(R), t2 = n.slice(3);
+        return Q('Cho Δ' + n.slice(0, 3).join('') + ' = Δ' + t2.join('') + '. Biết góc ' + n[0] + ' = ' + g[0] + '°, góc ' + t2[1] + ' = ' + g[1] + '°. Tính số đo góc ' + n[2] + '.', g[2], 'Góc ' + n[1] + ' = góc ' + t2[1] + '; tổng ba góc bằng 180°.', 'Góc ' + n[1] + ' = góc ' + t2[1] + ' = ' + g[1] + '° nên góc ' + n[2] + ' = 180° − ' + g[0] + '° − ' + g[1] + '° = ' + g[2] + '°.', DEG);
+      },
+      function (R) {
+        const k = R.int(0, 3), G = [['AB = DE, BC = EF, CA = FD'], ['AB = DE, góc B = góc E, BC = EF', 'AB = DE, góc A = góc D, AC = DF', 'CA = FD, góc C = góc F, CB = FE'], ['góc B = góc E, BC = EF, góc C = góc F', 'góc A = góc D, AB = DE, góc B = góc E'], ['góc A = góc D, góc B = góc E, góc C = góc F']][k];
+        return Object.assign(pick3(TH_BN, k, 'Hai tam giác ABC và DEF có ' + R.pick(G) + '. Hai tam giác bằng nhau theo trường hợp nào?', 'Đếm số cặp cạnh, số cặp góc và xem góc có xen giữa hai cạnh không.', k === 3 ? 'Ba cặp góc bằng nhau chưa đủ để hai tam giác bằng nhau (hai tam giác có thể to nhỏ khác nhau).' : 'Các yếu tố đã cho đúng trường hợp ' + TH_BN[k].toLowerCase() + '.'), { fixed: false });
+      }
+    ],
+    3: [
+      function (R) {
+        const s = triSides(R), n = R.pick(NAMES2), t2 = n.slice(3), C = sum(s);
+        return Q('Cho Δ' + n.slice(0, 3).join('') + ' = Δ' + t2.join('') + '. Biết ' + n[0] + n[1] + ' = ' + s[2] + ' cm, ' + t2[1] + t2[2] + ' = ' + s[0] + ' cm và chu vi tam giác ' + t2.join('') + ' bằng ' + C + ' cm. Tính độ dài ' + n[0] + n[2] + '.', s[1], 'Hai tam giác bằng nhau có chu vi bằng nhau.', n[1] + n[2] + ' = ' + t2[1] + t2[2] + ' = ' + s[0] + ' cm; ' + n[0] + n[2] + ' = ' + C + ' − ' + s[2] + ' − ' + s[0] + ' = ' + s[1] + ' (cm).', CM);
+      },
+      function (R) {
+        const cgc = R.chance(0.5);
+        return cgc ? mc(R, 'BC = EF', ['AC = DF', 'Góc A = góc D', 'Góc C = góc F'], 'Hai tam giác ABC và DEF có AB = DE, góc B = góc E. Cần thêm điều kiện nào để hai tam giác bằng nhau theo trường hợp cạnh – góc – cạnh?', 'Góc phải xen giữa hai cạnh.', 'Góc B xen giữa hai cạnh AB và BC nên cần thêm BC = EF.')
+          : mc(R, 'Góc A = góc D', ['BC = EF', 'AC = DF', 'Góc C = góc F'], 'Hai tam giác ABC và DEF có AB = DE, góc B = góc E. Cần thêm điều kiện nào để hai tam giác bằng nhau theo trường hợp góc – cạnh – góc?', 'Cần hai góc cùng kề với cạnh đã cho.', 'Hai góc kề cạnh AB là góc A và góc B nên cần thêm góc A = góc D.');
+      }
+    ]
+  });
+
+  skill7('tam-giac-can', 'Tam giác cân', [
+    'Tam giác cân là tam giác có hai cạnh bằng nhau. Tam giác ABC cân tại A thì AB = AC và góc B = góc C.',
+    'Nếu tam giác có hai góc bằng nhau thì tam giác đó là tam giác cân.',
+    'Tam giác đều có ba cạnh bằng nhau và ba góc cùng bằng 60°.'
+  ], {
+    1: [
+      function (R) {
+        const B = R.int(35, 75), A = 180 - 2 * B;
+        return Q(tri({ B: B, C: B, ang: { 0: A + '°', 1: '?' } }) + '<p>Tam giác ABC cân tại A có góc A = ' + A + '°. Tính số đo góc B.</p>', B, 'Góc B = góc C = (180° − góc A) : 2.', 'Góc B = (180° − ' + A + '°) : 2 = ' + B + '°.', DEG);
+      },
+      function (R) {
+        const t = R.int(0, 1), x = R.int(3, 25), B = R.int(20, 80);
+        return t ? Q('Tam giác ABC cân tại A có AB = ' + x + ' cm. Tính độ dài AC.', x, 'Tam giác cân tại A có AB = AC.', 'AC = AB = ' + x + ' cm.', CM) : Q('Tam giác MNP cân tại M có góc N = ' + B + '°. Tính số đo góc P.', B, 'Hai góc ở đáy của tam giác cân bằng nhau.', 'Góc P = góc N = ' + B + '°.', DEG);
+      }
+    ],
+    2: [
+      function (R) {
+        const B = R.int(20, 80);
+        return Q('Tam giác ABC cân tại A có góc C = ' + B + '°. Tính số đo góc A.', 180 - 2 * B, 'Góc B = góc C; tổng ba góc bằng 180°.', 'Góc A = 180° − 2 · ' + B + '° = ' + (180 - 2 * B) + '°.', DEG);
+      },
+      function (R) {
+        const b = R.int(5, 20), a = R.int(2, 2 * b - 1), C = 2 * b + a;
+        return Q('Tam giác ABC cân tại A có chu vi ' + C + ' cm và AB = ' + b + ' cm. Tính độ dài cạnh đáy BC.', a, 'AC = AB.', 'BC = ' + C + ' − 2 · ' + b + ' = ' + a + ' (cm).', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const e = R.int(95, 160), C = 180 - e;
+        return Q('Tam giác ABC cân tại A, góc ngoài tại đỉnh C bằng ' + e + '°. Tính số đo góc A.', 180 - 2 * C, 'Tính góc C trước: góc trong và góc ngoài kề bù.', 'Góc C = 180° − ' + e + '° = ' + C + '°; góc A = 180° − 2 · ' + C + '° = ' + (180 - 2 * C) + '°.', DEG);
+      },
+      function (R) {
+        const h = R.int(15, 40), B = 2 * h, A = 180 - 2 * B;
+        return Q('Tam giác ABC cân tại A có góc A = ' + A + '°. Tia phân giác của góc B cắt AC tại D. Tính số đo góc ABD.', h, 'Tính góc B rồi chia đôi.', 'Góc B = (180° − ' + A + '°) : 2 = ' + B + '°; góc ABD = ' + B + '° : 2 = ' + h + '°.', DEG);
+      }
+    ]
+  });
+
+  skill7('duong-xien', 'Đường vuông góc và đường xiên', [
+    'Từ điểm A không nằm trên đường thẳng d, kẻ AH vuông góc với d (H thuộc d). AH là đường vuông góc, H là hình chiếu của A trên d; AB với B thuộc d, B khác H là đường xiên.',
+    'Đường vuông góc ngắn hơn mọi đường xiên kẻ từ cùng một điểm đến cùng một đường thẳng.',
+    'Độ dài đường vuông góc AH là khoảng cách từ điểm A đến đường thẳng d.'
+  ], {
+    1: [
+      function (R) {
+        const h = R.int(3, 12), a = h + R.int(1, 4), b = a + R.int(1, 4);
+        return Q(tri({ B: 58, C: 40, n: ['A', 'B', 'C'], ext: function (P) { const H = [P[0][0], P[1][1]]; return gL(P[0], H, 'ds') + gA(H, P[0], P[2], '', true) + gT([H[0], H[1] + 15], 'H'); } }) + '<p>Trong hình vẽ, AH vuông góc với BC; AH = ' + h + ' cm, AB = ' + a + ' cm, AC = ' + b + ' cm. Khoảng cách từ điểm A đến đường thẳng BC là bao nhiêu?</p>', h, 'Khoảng cách là độ dài đường vuông góc.', 'Khoảng cách từ A đến BC là AH = ' + h + ' cm.', CM);
+      },
+      function (R) {
+        const p = R.pick(['B', 'C', 'M', 'K']);
+        return cmpQ(-1, 'Từ điểm A nằm ngoài đường thẳng d, kẻ đường vuông góc AH và đường xiên A' + p + ' đến d. Chọn dấu thích hợp: AH … A' + p, 'So sánh đường vuông góc và đường xiên.', 'Đường vuông góc ngắn hơn mọi đường xiên nên AH ' + LT + ' A' + p + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const s = R.pick([-1, 1]), a = R.int(2, 9), b = a + R.int(1, 5), hb = s < 0 ? a : b, hc = s < 0 ? b : a;
+        return cmpQ(s, 'Từ điểm A nằm ngoài đường thẳng d, kẻ AH vuông góc với d tại H. Trên d lấy hai điểm B, C nằm khác phía đối với H sao cho HB = ' + hb + ' cm, HC = ' + hc + ' cm. Chọn dấu thích hợp: AB … AC', 'Chân đường xiên càng xa H thì đường xiên càng dài.', 'HB ' + (s < 0 ? LT : GT) + ' HC nên AB ' + (s < 0 ? LT : GT) + ' AC.');
+      },
+      function (R) {
+        const h = R.int(3, 30);
+        return Q('Khoảng cách từ điểm A đến đường thẳng d là ' + h + ' cm. Đường xiên AB kẻ từ A đến d có độ dài (tính bằng cm) là số nguyên. Độ dài nhỏ nhất của AB là bao nhiêu?', h + 1, 'Đường xiên luôn dài hơn đường vuông góc.', 'AB ' + GT + ' ' + h + ' nên giá trị nguyên nhỏ nhất là ' + (h + 1) + ' cm.', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const w = R.sample(['MA', 'MB', 'MC'], 3);
+        return mc(R, 'MH', w, 'Bạn An bơi từ điểm M sang bờ đối diện (coi bờ là đường thẳng d). Trên d có các điểm H, A, B, C phân biệt, trong đó MH vuông góc với d. Đường bơi nào ngắn nhất?', 'Đường nào là đường vuông góc?', 'MH là đường vuông góc nên ngắn hơn các đường xiên MA, MB, MC.');
+      },
+      function (R) {
+        const v = R.sample(range(5, 20), 4).sort(function (a, b) { return a - b; });
+        return Q('Từ điểm A nằm ngoài đường thẳng d, kẻ đến d bốn đoạn thẳng AM, AN, AP, AQ (M, N, P, Q phân biệt), trong đó có một đoạn vuông góc với d. Bốn đoạn có độ dài ' + R.shuffle(v).map(function (x) { return x + ' cm'; }).join('; ') + '. Khoảng cách từ A đến d là bao nhiêu?', v[0], 'Đoạn vuông góc là đoạn ngắn nhất.', 'Đoạn ngắn nhất dài ' + v[0] + ' cm là đường vuông góc, nên khoảng cách từ A đến d là ' + v[0] + ' cm.', CM);
+      }
+    ]
+  });
+
+  skill7('trung-truc', 'Đường trung trực. Ba đường trung trực của tam giác', [
+    'Đường trung trực của một đoạn thẳng là đường thẳng vuông góc với đoạn thẳng tại trung điểm của nó.',
+    'Điểm nằm trên đường trung trực của AB thì cách đều A và B. Ngược lại, điểm cách đều A và B thì nằm trên đường trung trực của AB.',
+    'Ba đường trung trực của tam giác đồng quy tại một điểm; điểm này cách đều ba đỉnh của tam giác.'
+  ], {
+    1: [
+      function (R) {
+        const x = R.int(3, 25);
+        return Q('Điểm M nằm trên đường trung trực của đoạn thẳng AB. Biết MA = ' + x + ' cm. Tính độ dài MB.', x, 'Điểm trên đường trung trực cách đều hai đầu mút.', 'MB = MA = ' + x + ' cm.', CM);
+      },
+      function (R) {
+        return mc(R, 'd vuông góc với AB tại trung điểm của AB', ['d vuông góc với AB tại A', 'd đi qua trung điểm của AB nhưng không vuông góc với AB', 'd song song với AB'], 'Đường thẳng d là đường trung trực của đoạn thẳng AB khi nào?', 'Nhớ hai điều kiện: vuông góc và đi qua trung điểm.', 'Đường trung trực vuông góc với đoạn thẳng tại trung điểm của đoạn thẳng đó.');
+      }
+    ],
+    2: [
+      function (R) {
+        const i = R.int(2, 12), m = i + R.int(1, 10);
+        return Q('Đường trung trực của đoạn thẳng AB cắt AB tại I. Điểm M (khác I) nằm trên đường trung trực đó. Biết IA = ' + i + ' cm, MA = ' + m + ' cm. Tính chu vi tam giác MAB.', 2 * m + 2 * i, 'I là trung điểm của AB và MB = MA.', 'AB = 2 · ' + i + ' = ' + (2 * i) + ' cm; MB = ' + m + ' cm; chu vi = ' + m + ' + ' + m + ' + ' + (2 * i) + ' = ' + (2 * m + 2 * i) + ' (cm).', CM);
+      },
+      function (R) {
+        const x = R.int(3, 20), p = R.sample(['A', 'B', 'C'], 2);
+        return Q('Ba đường trung trực của tam giác ABC cắt nhau tại O. Biết O' + p[0] + ' = ' + x + ' cm. Tính độ dài O' + p[1] + '.', x, 'O cách đều ba đỉnh của tam giác.', 'OA = OB = OC = ' + x + ' cm.', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const s = triSides(R), c = Math.min(s[1], s[2]), b = Math.max(s[1], s[2]);
+        return Q('Tam giác ABC có AB = ' + c + ' cm, AC = ' + b + ' cm. Đường trung trực của BC cắt cạnh AC tại D. Tính chu vi tam giác ABD.', b + c, 'D nằm trên đường trung trực của BC nên DB = DC.', 'Chu vi = AB + BD + DA = AB + DC + DA = AB + AC = ' + c + ' + ' + b + ' = ' + (b + c) + ' (cm).', CM);
+      },
+      function (R) {
+        const a = R.int(25, 65);
+        return Q('Điểm M nằm trên đường trung trực của đoạn thẳng AB (M không thuộc AB). Biết góc MAB = ' + a + '°. Tính số đo góc AMB.', 180 - 2 * a, 'MA = MB nên tam giác MAB cân tại M.', 'Góc MBA = góc MAB = ' + a + '°; góc AMB = 180° − 2 · ' + a + '° = ' + (180 - 2 * a) + '°.', DEG);
+      }
+    ]
+  });
+
+  const medFig = function () { return tri({ B: 62, C: 48, ext: function (P) { const M = mid(P[1], P[2]), G = mid(P[0], M, 2 / 3); return gL(P[0], M) + gL(P[1], mid(P[0], P[2]), 'ds') + gL(P[2], mid(P[0], P[1]), 'ds') + gD(G) + gT([M[0], M[1] + 15], 'M') + gT([G[0] + 24, G[1] + 1], 'G'); }, label: 'Tam giác ABC, trung tuyến AM, trọng tâm G' }); };
+  skill7('trung-tuyen', 'Ba đường trung tuyến của tam giác', [
+    'Đường trung tuyến của tam giác là đoạn thẳng nối một đỉnh với trung điểm của cạnh đối diện.',
+    'Ba đường trung tuyến đồng quy tại trọng tâm G của tam giác.',
+    'Trọng tâm cách mỗi đỉnh ' + fR(2, 3) + ' độ dài đường trung tuyến đi qua đỉnh đó: AG = ' + fR(2, 3) + 'AM, GM = ' + fR(1, 3) + 'AM.'
+  ], {
+    1: [
+      function (R) {
+        const k = R.int(2, 12), g = R.chance(0.6);
+        return Q(medFig() + '<p>Tam giác ABC có đường trung tuyến AM = ' + (3 * k) + ' cm và trọng tâm G. Tính độ dài ' + (g ? 'AG' : 'GM') + '.</p>', g ? 2 * k : k, g ? 'AG bằng hai phần ba AM.' : 'GM bằng một phần ba AM.', (g ? 'AG = ' + fR(2, 3) : 'GM = ' + fR(1, 3)) + DOT + (3 * k) + ' = ' + (g ? 2 * k : k) + ' (cm).', CM);
+      },
+      function (R) {
+        const t = R.pick([['AG', 'AM', '2/3', 2, 3], ['GM', 'AM', '1/3', 1, 3], ['GM', 'AG', '1/2', 1, 2]]);
+        return Q('Tam giác ABC có đường trung tuyến AM và trọng tâm G. Tỉ số ' + fR(t[0], t[1]) + ' bằng bao nhiêu?', F(t[3], t[4]), 'G chia AM thành hai đoạn, đoạn phía đỉnh dài gấp đôi.', 'AG = ' + fR(2, 3) + 'AM, GM = ' + fR(1, 3) + 'AM nên tỉ số bằng ' + fR(t[3], t[4]) + '.', { type: 'frac' });
+      }
+    ],
+    2: [
+      function (R) {
+        const k = R.int(2, 12), t = R.int(0, 2);
+        const v = [['AG = ' + (2 * k), 'AM', 3 * k, 'AM = ' + (2 * k) + DIV + fR(2, 3) + ' = ' + (3 * k)], ['AG = ' + (2 * k), 'GM', k, 'GM = ' + (2 * k) + DIV + '2 = ' + k], ['GM = ' + k, 'AM', 3 * k, 'AM = 3 · ' + k + ' = ' + (3 * k)]][t];
+        return Q('Tam giác ABC có đường trung tuyến AM và trọng tâm G. Biết ' + v[0] + ' cm. Tính độ dài ' + v[1] + '.', v[2], 'AG = 2 · GM và AM = 3 · GM.', v[3] + ' (cm).', CM);
+      },
+      function (R) {
+        const x = R.int(3, 15);
+        return Q('Tam giác ABC có đường trung tuyến AM. Biết BM = ' + x + ' cm. Tính độ dài BC.', 2 * x, 'M là trung điểm của BC.', 'BC = 2 · ' + x + ' = ' + (2 * x) + ' (cm).', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const a = 3 * R.int(2, 6), b = 3 * R.int(2, 6), c = 3 * R.int(2, 6), s = a + b + c;
+        return Q('Tam giác ABC có ba đường trung tuyến AM = ' + a + ' cm, BN = ' + b + ' cm, CP = ' + c + ' cm cắt nhau tại G. Tính tổng GA + GB + GC.', 2 * s / 3, 'Mỗi đoạn từ G đến đỉnh bằng hai phần ba đường trung tuyến.', 'GA + GB + GC = ' + fR(2, 3) + DOT + '(' + a + ' + ' + b + ' + ' + c + ') = ' + (2 * s / 3) + ' (cm).', CM);
+      },
+      function (R) {
+        const k = R.int(2, 10);
+        return Q('Tam giác ABC có đường trung tuyến AM và trọng tâm G. Biết AG dài hơn GM là ' + k + ' cm. Tính độ dài AM.', 3 * k, 'AG = 2 · GM nên AG − GM = GM.', 'AG − GM = GM = ' + k + ' cm; AM = 3 · ' + k + ' = ' + (3 * k) + ' (cm).', CM);
+      }
+    ]
+  });
+
+  skill7('phan-giac-7', 'Ba đường phân giác của tam giác', [
+    'Đường phân giác của tam giác xuất phát từ một đỉnh chia góc ở đỉnh đó thành hai góc bằng nhau.',
+    'Ba đường phân giác của tam giác đồng quy tại một điểm; điểm này cách đều ba cạnh của tam giác.',
+    'Nếu I là giao điểm ba đường phân giác của tam giác ABC thì góc BIC = 90° + (góc A) : 2.'
+  ], {
+    1: [
+      function (R) {
+        const h = R.int(15, 60);
+        return Q('Tam giác ABC có góc A = ' + (2 * h) + '°, đường phân giác AD. Tính số đo góc BAD.', h, 'Tia phân giác chia góc thành hai góc bằng nhau.', 'Góc BAD = ' + (2 * h) + '° : 2 = ' + h + '°.', DEG);
+      },
+      function (R) {
+        const x = R.int(2, 15), e = R.sample(['AB', 'BC', 'CA'], 2);
+        return Q('Ba đường phân giác của tam giác ABC cắt nhau tại I. Khoảng cách từ I đến cạnh ' + e[0] + ' là ' + x + ' cm. Khoảng cách từ I đến cạnh ' + e[1] + ' là bao nhiêu?', x, 'I cách đều ba cạnh của tam giác.', 'I cách đều ba cạnh nên khoảng cách đến ' + e[1] + ' cũng là ' + x + ' cm.', CM);
+      }
+    ],
+    2: [
+      function (R) {
+        const b = R.int(18, 38), c = R.int(18, 38);
+        return Q(tri({ B: 2 * b, C: 2 * c, ang: { 1: '', 2: '' }, ext: function (P) { const a = Math.hypot(P[1][0] - P[2][0], P[1][1] - P[2][1]), e = Math.hypot(P[0][0] - P[2][0], P[0][1] - P[2][1]), g = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]), s = a + e + g, I = [(a * P[0][0] + e * P[1][0] + g * P[2][0]) / s, (a * P[0][1] + e * P[1][1] + g * P[2][1]) / s]; return gL(P[1], I, 'ds') + gL(P[2], I, 'ds') + gD(I) + gT([I[0], I[1] - 15], 'I'); } }) + '<p>Tam giác ABC có góc B = ' + (2 * b) + '°, góc C = ' + (2 * c) + '°. Các đường phân giác của góc B và góc C cắt nhau tại I. Tính số đo góc BIC.</p>', 180 - b - c,
+          'Tính góc IBC và góc ICB trước.', 'Góc IBC = ' + b + '°, góc ICB = ' + c + '°; góc BIC = 180° − ' + b + '° − ' + c + '° = ' + (180 - b - c) + '°.', DEG);
+      }
+    ],
+    3: [
+      function (R) {
+        const h = R.int(15, 60);
+        return Q('Tam giác ABC có góc A = ' + (2 * h) + '°. Các đường phân giác của góc B và góc C cắt nhau tại I. Tính số đo góc BIC.', 90 + h, 'Góc IBC + góc ICB = (góc B + góc C) : 2.', 'Góc B + góc C = 180° − ' + (2 * h) + '° = ' + (180 - 2 * h) + '°; góc IBC + góc ICB = ' + (90 - h) + '°; góc BIC = 180° − ' + (90 - h) + '° = ' + (90 + h) + '°.', DEG);
+      },
+      function (R) {
+        const h = R.int(15, 45), B = R.int(30, 70);
+        return Q('Tam giác ABC có góc A = ' + (2 * h) + '°, góc B = ' + B + '°, đường phân giác AD. Tính số đo góc ADC.', B + h, 'Góc ADC là góc ngoài của tam giác ABD.', 'Góc BAD = ' + h + '°; góc ADC = góc B + góc BAD = ' + B + '° + ' + h + '° = ' + (B + h) + '°.', DEG);
+      }
+    ]
+  });
+
+  const DQ = ['Trực tâm của tam giác', 'Trọng tâm của tam giác', 'Điểm cách đều ba đỉnh của tam giác', 'Điểm cách đều ba cạnh của tam giác'], DQN = ['đường cao', 'đường trung tuyến', 'đường trung trực', 'đường phân giác'];
+  skill7('duong-cao', 'Ba đường cao của tam giác', [
+    'Đường cao của tam giác là đoạn vuông góc kẻ từ một đỉnh đến đường thẳng chứa cạnh đối diện.',
+    'Ba đường cao của tam giác đồng quy tại một điểm gọi là trực tâm.',
+    'Trực tâm của tam giác nhọn nằm trong tam giác; của tam giác vuông trùng với đỉnh góc vuông; của tam giác tù nằm ngoài tam giác.'
+  ], {
+    1: [
+      function (R) {
+        const i = R.int(0, 3);
+        return mc(R, DQ[i], DQ.filter(function (_, j) { return j !== i; }), 'Giao điểm của ba ' + DQN[i] + ' trong một tam giác là gì?', 'Phân biệt đường cao, trung tuyến, trung trực và phân giác.', 'Giao điểm ba ' + DQN[i] + ' là ' + DQ[i].charAt(0).toLowerCase() + DQ[i].slice(1) + '.');
+      },
+      function (R) {
+        const v = R.pick(['A', 'B', 'C']);
+        return mc(R, 'Đỉnh ' + v, ['A', 'B', 'C'].filter(function (x) { return x !== v; }).map(function (x) { return 'Đỉnh ' + x; }).concat(['Trung điểm của cạnh huyền']), 'Tam giác ABC vuông tại ' + v + '. Trực tâm của tam giác là điểm nào?', 'Hai cạnh góc vuông cũng là hai đường cao.', 'Hai cạnh góc vuông là hai đường cao, cắt nhau tại ' + v + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const B = R.int(35, 75), C = R.int(Math.max(35, 95 - B), 75);
+        return Q(tri({ B: B, C: C, ang: { 1: B + '°' }, ext: function (P) { const H = [P[0][0], P[1][1]]; return gL(P[0], H) + gA(H, P[0], P[2], '', true) + gT([H[0], H[1] + 15], 'H'); } }) + '<p>Tam giác nhọn ABC có đường cao AH, góc B = ' + B + '°. Tính số đo góc BAH.</p>', 90 - B, 'Tam giác ABH vuông tại H.', 'Góc BAH = 90° − ' + B + '° = ' + (90 - B) + '°.', DEG);
+      },
+      function (R) {
+        const t = R.pick([['nhọn', 'Nằm trong tam giác'], ['tù', 'Nằm ngoài tam giác'], ['vuông', 'Trùng với đỉnh góc vuông']]), all = ['Nằm trong tam giác', 'Nằm ngoài tam giác', 'Trùng với đỉnh góc vuông', 'Là trung điểm của một cạnh'];
+        return mc(R, t[1], all.filter(function (x) { return x !== t[1]; }), 'Trực tâm của tam giác ' + t[0] + ' nằm ở đâu?', 'Vẽ thử ba đường cao của tam giác ' + t[0] + '.', 'Tam giác ' + t[0] + ': trực tâm ' + t[1].charAt(0).toLowerCase() + t[1].slice(1) + '.');
+      }
+    ],
+    3: [
+      function (R) {
+        const A = R.int(35, 85);
+        return Q('Tam giác nhọn ABC có góc A = ' + A + '°. Hai đường cao BE và CF cắt nhau tại H. Tính số đo góc BHC.', 180 - A, 'Xét tứ giác AEHF có hai góc vuông tại E và F; góc BHC bằng góc EHF (đối đỉnh).', 'Góc EHF = 360° − 90° − 90° − ' + A + '° = ' + (180 - A) + '°, mà góc BHC = góc EHF nên góc BHC = ' + (180 - A) + '°.', DEG);
+      },
+      function (R) {
+        const B = R.int(40, 80), C = R.int(Math.max(35, 95 - B), 80);
+        return Q('Tam giác nhọn ABC có góc B = ' + B + '°, góc C = ' + C + '°, đường cao BE (E thuộc AC). Tính số đo góc ABE.', B - (90 - C), 'Tính góc EBC trong tam giác vuông BEC trước.', 'Góc EBC = 90° − ' + C + '° = ' + (90 - C) + '°; góc ABE = ' + B + '° − ' + (90 - C) + '° = ' + (B + C - 90) + '°.', DEG);
+      }
+    ]
+  });
+
+  skill7('hinh-hop', 'Hình hộp chữ nhật và hình lập phương', [
+    'Hình hộp chữ nhật có 6 mặt, 12 cạnh, 8 đỉnh, 4 đường chéo. Hình lập phương có 6 mặt là các hình vuông bằng nhau.',
+    'Hình hộp chữ nhật dài a, rộng b, cao c: diện tích xung quanh S = 2 · (a + b) · c; thể tích V = a · b · c.',
+    'Hình lập phương cạnh a: diện tích xung quanh S = 4 · a²; thể tích V = a³.',
+    '1 dm³ = 1 lít; 1 m³ = 1 000 dm³.'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(5, 12), b = R.int(3, a), c = R.int(2, 10);
+        return Q(boxFig(a + ' cm', b + ' cm', c + ' cm') + '<p>Hình hộp chữ nhật có chiều dài ' + a + ' cm, chiều rộng ' + b + ' cm, chiều cao ' + c + ' cm. Tính thể tích của hình hộp.</p>', a * b * c, 'V = dài · rộng · cao.', a + DOT + b + DOT + c + ' = ' + N(a * b * c) + ' (cm³).', CM3);
+      },
+      function (R) {
+        const t = R.pick([['mặt', 6], ['cạnh', 12], ['đỉnh', 8], ['đường chéo', 4]]);
+        return Q('Hình ' + R.pick(['hộp chữ nhật', 'lập phương']) + ' có bao nhiêu ' + t[0] + '?', t[1], 'Hình dung một chiếc hộp và đếm.', 'Có ' + t[1] + ' ' + t[0] + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(5, 15), b = R.int(3, a), c = R.int(2, 10);
+        return Q('Hình hộp chữ nhật có chiều dài ' + a + ' cm, chiều rộng ' + b + ' cm, chiều cao ' + c + ' cm. Tính diện tích xung quanh của hình hộp.', 2 * (a + b) * c, 'Sxq = chu vi đáy · chiều cao.', '2 · (' + a + ' + ' + b + ')' + DOT + c + ' = ' + (2 * (a + b) * c) + ' (cm²).', CM2);
+      },
+      function (R) {
+        const a = R.int(2, 12), t = R.int(0, 2), v = [a * a * a, 4 * a * a, 6 * a * a][t];
+        return Q('Hình lập phương có cạnh ' + a + ' cm. Tính ' + ['thể tích', 'diện tích xung quanh', 'tổng diện tích sáu mặt'][t] + ' của hình lập phương.', v, ['V = a³.', 'Bốn mặt bên là bốn hình vuông bằng nhau.', 'Sáu mặt là sáu hình vuông bằng nhau.'][t], [a + '³', '4 · ' + a + '²', '6 · ' + a + '²'][t] + ' = ' + N(v) + ' (' + (t ? 'cm²' : 'cm³') + ').', t ? CM2 : CM3);
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(5, 12), b = R.int(3, a), h = R.int(2, 8);
+        return Q('Một bể cá dạng hình hộp chữ nhật có đáy dài ' + a + ' dm, rộng ' + b + ' dm. Người ta đổ vào bể ' + N(a * b * h) + ' lít nước. Mực nước trong bể cao bao nhiêu đề-xi-mét?', h, '1 lít = 1 dm³; chiều cao = thể tích : diện tích đáy.', N(a * b * h) + DIV + '(' + a + DOT + b + ') = ' + h + ' (dm).', { unit: 'dm' });
+      },
+      function (R) {
+        const a = R.int(4, 9), b = R.int(3, a), c = R.int(3, 4), d = R.int(4, 10), v = 2 * (a + b) * c + a * b - d;
+        return Q('Một căn phòng dạng hình hộp chữ nhật dài ' + a + ' m, rộng ' + b + ' m, cao ' + c + ' m. Người ta sơn bốn bức tường và trần nhà. Tổng diện tích các cửa không sơn là ' + d + ' m². Tính diện tích cần sơn.', v, 'Diện tích xung quanh cộng diện tích trần rồi trừ diện tích cửa.', '2 · (' + a + ' + ' + b + ')' + DOT + c + ' + ' + a + DOT + b + ' − ' + d + ' = ' + v + ' (m²).', { unit: 'm²' });
+      }
+    ]
+  });
+
+  skill7('lang-tru', 'Hình lăng trụ đứng tam giác, tứ giác', [
+    'Hình lăng trụ đứng có hai mặt đáy bằng nhau và song song; các mặt bên là hình chữ nhật; các cạnh bên bằng nhau và bằng chiều cao.',
+    'Diện tích xung quanh: S = chu vi đáy · chiều cao.',
+    'Thể tích: V = diện tích đáy · chiều cao.'
+  ], {
+    1: [
+      function (R) {
+        const s = R.int(6, 40), h = R.int(3, 15);
+        return Q('Hình lăng trụ đứng ' + R.pick(['tam giác', 'tứ giác']) + ' có diện tích đáy ' + s + ' cm² và chiều cao ' + h + ' cm. Tính thể tích.', s * h, 'V = diện tích đáy · chiều cao.', s + DOT + h + ' = ' + (s * h) + ' (cm³).', CM3);
+      },
+      function (R) {
+        const t = R.pick([['tam giác', 'mặt', 5], ['tam giác', 'cạnh', 9], ['tam giác', 'đỉnh', 6], ['tứ giác', 'mặt', 6], ['tứ giác', 'cạnh', 12], ['tứ giác', 'đỉnh', 8]]);
+        return Q('Hình lăng trụ đứng ' + t[0] + ' có tất cả bao nhiêu ' + t[1] + '?', t[2], 'Đếm ở hai đáy trước, rồi đến phần bên.', 'Có ' + t[2] + ' ' + t[1] + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const t = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]), h = R.int(4, 15);
+        return Q(prismFig(t[0] + ' cm', t[1] + ' cm', h + ' cm') + '<p>Hình lăng trụ đứng có đáy là tam giác vuông với hai cạnh góc vuông ' + t[0] + ' cm và ' + t[1] + ' cm, chiều cao ' + h + ' cm. Tính thể tích của hình lăng trụ.</p>', t[0] * t[1] / 2 * h, 'Diện tích đáy là diện tích tam giác vuông.', 'Diện tích đáy = ' + t[0] + DOT + t[1] + DIV + '2 = ' + (t[0] * t[1] / 2) + ' (cm²); V = ' + (t[0] * t[1] / 2) + DOT + h + ' = ' + (t[0] * t[1] / 2 * h) + ' (cm³).', CM3);
+      },
+      function (R) {
+        const s = triSides(R), h = R.int(4, 15), C = sum(s);
+        return Q('Hình lăng trụ đứng tam giác có độ dài ba cạnh đáy là ' + s.join(' cm, ') + ' cm và chiều cao ' + h + ' cm. Tính diện tích xung quanh.', C * h, 'Sxq = chu vi đáy · chiều cao.', '(' + s.join(' + ') + ')' + DOT + h + ' = ' + (C * h) + ' (cm²).', CM2);
+      }
+    ],
+    3: [
+      function (R) {
+        let a, b, h; do { a = R.int(6, 14); b = R.int(3, a - 1); h = R.int(2, 8); } while ((a + b) * h % 2);
+        const l = R.int(5, 20), s = (a + b) * h / 2;
+        return Q('Một đoạn mương có dạng hình lăng trụ đứng đáy là hình thang: hai đáy của hình thang dài ' + a + ' dm và ' + b + ' dm, chiều cao hình thang ' + h + ' dm. Đoạn mương dài ' + l + ' dm. Tính thể tích đoạn mương.', s * l, 'Diện tích đáy là diện tích hình thang; chiều cao lăng trụ là chiều dài đoạn mương.', 'Diện tích đáy = (' + a + ' + ' + b + ')' + DOT + h + DIV + '2 = ' + s + ' (dm²); V = ' + s + DOT + l + ' = ' + N(s * l) + ' (dm³).', { unit: 'dm³' });
+      },
+      function (R) {
+        const s = R.int(6, 30), h = R.int(4, 15);
+        return R.chance(0.5) ? Q('Hình lăng trụ đứng có thể tích ' + (s * h) + ' cm³ và diện tích đáy ' + s + ' cm². Tính chiều cao của hình lăng trụ.', h, 'Chiều cao = thể tích : diện tích đáy.', (s * h) + DIV + s + ' = ' + h + ' (cm).', CM)
+          : Q('Hình lăng trụ đứng có diện tích xung quanh ' + (s * h) + ' cm² và chu vi đáy ' + s + ' cm. Tính chiều cao của hình lăng trụ.', h, 'Chiều cao = diện tích xung quanh : chu vi đáy.', (s * h) + DIV + s + ' = ' + h + ' (cm).', CM);
+      }
+    ]
+  });
+
+  const HOBBY = ['Bóng đá', 'Cầu lông', 'Bơi lội', 'Cờ vua'];
+  skill7('du-lieu-7', 'Thu thập, phân loại và xử lí dữ liệu', [
+    'Dữ liệu là số gọi là số liệu (dữ liệu định lượng); dữ liệu không là số gọi là dữ liệu định tính.',
+    'Dữ liệu thu thập cần đại diện cho toàn bộ đối tượng quan tâm.',
+    'Tỉ số phần trăm của a so với tổng N là ' + fR('a', 'N') + ' · 100%.'
+  ], {
+    1: [
+      function (R) {
+        const yes = ['Cân nặng (kg) của các bạn trong lớp', 'Số giờ tự học mỗi ngày', 'Nhiệt độ lúc 7 giờ sáng trong tuần', 'Số thành viên trong gia đình'], no = ['Màu áo yêu thích', 'Tên môn học yêu thích', 'Phương tiện đến trường', 'Nhóm máu của các bạn'];
+        const num = R.chance(0.5);
+        return mc(R, R.pick(num ? yes : no), R.sample(num ? no : yes, 3), 'Dữ liệu nào sau đây ' + (num ? 'là số liệu' : '<b>không</b> phải là số liệu') + '?', 'Số liệu là dữ liệu biểu diễn bằng số.', num ? 'Dữ liệu này được biểu diễn bằng số.' : 'Dữ liệu này không được biểu diễn bằng số.');
+      },
+      function (R) {
+        return mc(R, 'Chọn ngẫu nhiên 100 học sinh ở tất cả các khối lớp', ['Hỏi 100 học sinh trong câu lạc bộ bóng rổ', 'Hỏi 100 học sinh lớp 9', 'Hỏi 100 học sinh nam'], 'Muốn tìm hiểu chiều cao trung bình của học sinh toàn trường (có cả nam và nữ), cách chọn nào cho dữ liệu đại diện tốt nhất?', 'Nhóm được chọn cần có đủ các đối tượng của trường.', 'Chọn ngẫu nhiên ở mọi khối lớp thì dữ liệu đại diện cho toàn trường.');
+      }
+    ],
+    2: [
+      function (R) {
+        const tot = R.pick([20, 25, 40, 50]), v = splitTotal(R, 4, tot, 2, tot === 40 ? 2 : 1), i = R.int(0, 3), p = v[i] / tot * 100;
+        return Q(tableHTML('Môn thể thao yêu thích của ' + tot + ' học sinh', ['Môn', 'Số học sinh'], HOBBY.map(function (c, j) { return [c, String(v[j])]; })) + '<p>Số học sinh thích môn ' + HOBBY[i].toLowerCase() + ' chiếm bao nhiêu phần trăm?</p>', p, 'Lấy số học sinh thích môn đó chia cho ' + tot + ' rồi nhân 100%.', fR(v[i], tot) + ' · 100% = ' + N(p) + '%.', { unit: '%' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = 20 * R.int(5, 20), p = 5 * R.int(1, 10), up = R.chance(0.6), b = a + (up ? 1 : -1) * a * p / 100;
+        return Q('Tháng trước một cửa hàng bán được ' + a + ' quyển vở, tháng này bán được ' + b + ' quyển. Số vở bán được đã ' + (up ? 'tăng' : 'giảm') + ' bao nhiêu phần trăm so với tháng trước?', p, 'Lấy phần ' + (up ? 'tăng' : 'giảm') + ' chia cho số vở của tháng trước.', '|' + b + ' − ' + a + '| = ' + (a * p / 100) + '; ' + fR(a * p / 100, a) + ' · 100% = ' + p + '%.', { unit: '%' });
+      },
+      function (R) {
+        const tot = R.pick([20, 25, 50]), v = splitTotal(R, 4, tot, 2, 1), i = argm(v, true), k = argm(v, false), d = (v[i] - v[k]) / tot * 100;
+        return Q(tableHTML('Môn thể thao yêu thích của học sinh lớp 7A', ['Môn', 'Số học sinh'], HOBBY.map(function (c, j) { return [c, String(v[j])]; })) + '<p>Tỉ lệ học sinh thích môn được chọn nhiều nhất hơn tỉ lệ của môn được chọn ít nhất bao nhiêu phần trăm (tính trên tổng số học sinh)?</p>', d, 'Tính tổng số học sinh trước.', 'Tổng: ' + tot + '. (' + v[i] + ' − ' + v[k] + ')' + DIV + tot + ' · 100% = ' + N(d) + '%.', { unit: '%' });
+      }
+    ]
+  });
+
+  const LINES = [['Số lượt khách đến thư viện trong tuần', ['T2', 'T3', 'T4', 'T5', 'T6', 'T7'], 'lượt', 10], ['Số trang sách Mai đọc mỗi ngày', ['T2', 'T3', 'T4', 'T5', 'T6', 'T7'], 'trang', 5], ['Số sản phẩm bán được theo tháng', ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6'], 'sản phẩm', 20]];
+  const lineData = function (R) { const T = R.pick(LINES); let v; do { v = T[1].map(function () { return T[3] * R.int(2, 8); }); } while (new Set(v).size < 5 || v.some(function (x, i) { return i && x === v[i - 1]; })); return { T: T, v: v, fig: lineSVG(T[0], T[1], v, T[3]) }; };
+  const PIE = ['Đi bộ', 'Xe đạp', 'Xe máy', 'Xe buýt'];
+  const piePct = function (R) { return splitTotal(R, 4, 100, 10, 5); };
+  skill7('bieu-do-7', 'Biểu đồ đoạn thẳng, biểu đồ hình quạt tròn', [
+    'Biểu đồ đoạn thẳng cho thấy sự thay đổi của một đại lượng theo thời gian: đoạn đi lên là tăng, đoạn đi xuống là giảm.',
+    'Biểu đồ hình quạt tròn cho thấy tỉ lệ phần trăm của từng phần so với toàn thể; cả hình tròn ứng với 100%.',
+    'Phần chiếm p% ứng với hình quạt có góc ở tâm p · 3,6°.'
+  ], {
+    1: [
+      function (R) {
+        const D = lineData(R), i = R.int(0, 5);
+        return Q(D.fig + '<p>Giá trị tại mốc ' + D.T[1][i] + ' là bao nhiêu?</p>', D.v[i], 'Từ điểm của mốc ' + D.T[1][i] + ', gióng ngang sang trục đứng.', 'Tại ' + D.T[1][i] + ' giá trị là ' + D.v[i] + '.', { unit: D.T[2] });
+      },
+      function (R) {
+        const p = piePct(R), i = R.int(0, 3), rest = p.filter(function (_, j) { return j !== i; });
+        return Q(pieSVG('Phương tiện đến trường của học sinh', PIE, p, p.map(function (x, j) { return j === i ? '?' : x + '%'; })) + '<p>Tỉ lệ học sinh chọn “' + PIE[i] + '” là bao nhiêu phần trăm?</p>', p[i], 'Tổng các phần bằng 100%.', '100% − ' + rest.map(function (x) { return x + '%'; }).join(' − ') + ' = ' + p[i] + '%.', { unit: '%' });
+      }
+    ],
+    2: [
+      function (R) {
+        const D = lineData(R), i = R.int(1, 5), d = D.v[i] - D.v[i - 1];
+        return Q(D.fig + '<p>Từ ' + D.T[1][i - 1] + ' đến ' + D.T[1][i] + ', giá trị ' + (d > 0 ? 'tăng' : 'giảm') + ' bao nhiêu?</p>', Math.abs(d), 'Đọc hai giá trị rồi lấy số lớn trừ số nhỏ.', Math.max(D.v[i], D.v[i - 1]) + ' − ' + Math.min(D.v[i], D.v[i - 1]) + ' = ' + Math.abs(d) + '.', { unit: D.T[2] });
+      },
+      function (R) {
+        const p = piePct(R), i = R.int(0, 3), n = R.pick([200, 400, 600, 800, 1000]);
+        return Q(pieSVG('Phương tiện đến trường của ' + N(n) + ' học sinh', PIE, p, p.map(function (x) { return x + '%'; })) + '<p>Có bao nhiêu học sinh chọn “' + PIE[i] + '”?</p>', n * p[i] / 100, 'Tính ' + p[i] + '% của ' + N(n) + '.', N(n) + DOT + p[i] + '% = ' + N(n * p[i] / 100) + ' (học sinh).', { unit: 'học sinh' });
+      }
+    ],
+    3: [
+      function (R) {
+        const p = piePct(R), i = R.int(0, 3);
+        return Q('Trong một biểu đồ hình quạt tròn, phần “' + PIE[i] + '” chiếm ' + p[i] + '%. Hình quạt biểu diễn phần này có góc ở tâm bao nhiêu độ?', p[i] * 3.6, 'Cả hình tròn 360° ứng với 100%, nên 1% ứng với 3,6°.', p[i] + ' · 3,6° = ' + N(p[i] * 3.6) + '°.', DEG);
+      },
+      function (R) {
+        let D, d; do { D = lineData(R); d = D.v.slice(1).map(function (x, i) { return x - D.v[i]; }); } while (d.filter(function (x) { return x === Math.max.apply(null, d); }).length > 1 || Math.max.apply(null, d) <= 0);
+        const lab = d.map(function (_, i) { return 'Từ ' + D.T[1][i] + ' đến ' + D.T[1][i + 1]; }), k = argm(d, true);
+        return mc(R, lab[k], R.shuffle(lab.filter(function (_, i) { return i !== k; })).slice(0, 3), D.fig + '<p>Giá trị tăng nhiều nhất trong khoảng nào?</p>', 'Tìm đoạn đi lên dốc nhất.', lab[k] + ', giá trị tăng ' + d[k] + ' ' + D.T[2] + ', nhiều nhất trong các khoảng.');
+      }
+    ]
+  });
+
+  /* ===== Lớp 8 ===== */
+  skill8('xac-suat-8', 'Tính xác suất của biến cố bằng tỉ số', [
+    'Kết quả thuận lợi cho biến cố E là kết quả làm cho biến cố E xảy ra.',
+    'Khi các kết quả có thể là đồng khả năng: P(E) = (số kết quả thuận lợi cho E) : (tổng số kết quả có thể).',
+    'Xác suất của biến cố luôn từ 0 đến 1.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.pick([6, 8, 10, 12, 15, 20]), e = R.pick(EV(n)), v = range(1, n).filter(e[1]);
+        return Q('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Có bao nhiêu kết quả thuận lợi cho biến cố “Số ghi trên thẻ ' + e[0] + '”?', v.length, 'Đếm các số thỏa mãn từ 1 đến ' + n + '.', 'Các kết quả thuận lợi: ' + v.join('; ') + ', có ' + v.length + ' kết quả.');
+      },
+      function (R) {
+        const a = R.int(2, 12), b = R.int(2, 12), d = R.chance(0.5);
+        return prob('Một túi có ' + a + ' viên bi đỏ và ' + b + ' viên bi xanh cùng kích thước. Lấy ngẫu nhiên một viên. Tính xác suất lấy được viên bi ' + (d ? 'đỏ' : 'xanh') + '.', d ? a : b, a + b, 'Tổng số bi là ' + (a + b) + '.', 'Có ' + (d ? a : b) + ' kết quả thuận lợi trong ' + (a + b) + ' kết quả có thể. ');
+      }
+    ],
+    2: [
+      function (R) {
+        const n = R.pick([12, 15, 16, 18, 20, 24, 25, 30]), e = R.pick(EV(n)), v = range(1, n).filter(e[1]);
+        return prob('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ ghi các số 1; 2; …; ' + n + '. Tính xác suất của biến cố “Số ghi trên thẻ ' + e[0] + '”.', v.length, n, 'Đếm số kết quả thuận lợi.', 'Có ' + v.length + ' kết quả thuận lợi. ');
+      },
+      function (R) {
+        const a = R.int(3, 12), b = R.int(3, 12), c = R.int(3, 12), T = ['đỏ', 'xanh', 'vàng'], v = [a, b, c], i = R.int(0, 2), n = a + b + c;
+        return prob('Một hộp có ' + a + ' quả bóng đỏ, ' + b + ' quả bóng xanh và ' + c + ' quả bóng vàng cùng kích thước. Lấy ngẫu nhiên một quả. Tính xác suất lấy được quả bóng không phải màu ' + T[i] + '.', n - v[i], n, 'Đếm số bóng của hai màu còn lại.', 'Có ' + n + ' − ' + v[i] + ' = ' + (n - v[i]) + ' kết quả thuận lợi trong ' + n + ' kết quả có thể. ');
+      }
+    ],
+    3: [
+      function (R) {
+        const m = R.pick([5, 7, 9, 11, 15, 18]), v = range(10, 99).filter(function (x) { return x % m === 0; });
+        return prob('Chọn ngẫu nhiên một số tự nhiên có hai chữ số. Tính xác suất để số được chọn chia hết cho ' + m + '.', v.length, 90, 'Có 90 số tự nhiên có hai chữ số (từ 10 đến 99).', 'Các số chia hết cho ' + m + ' đi từ ' + v[0] + ' đến ' + v[v.length - 1] + ': có ' + v.length + ' số. ');
+      },
+      function (R) {
+        const p = R.pick([[1, 4], [1, 5], [2, 5], [1, 3], [3, 4], [2, 3], [3, 5]]), k = R.int(3, 8), a = p[0] * k, b = (p[1] - p[0]) * k;
+        return Q('Một túi có ' + b + ' viên bi xanh và một số viên bi đỏ cùng kích thước. Lấy ngẫu nhiên một viên, xác suất lấy được viên bi đỏ là ' + fR(p[0], p[1]) + '. Trong túi có bao nhiêu viên bi đỏ?', a, 'Gọi số bi đỏ là x, lập phương trình với xác suất đã cho.', fR('x', 'x + ' + b) + ' = ' + fR(p[0], p[1]) + ' nên ' + p[1] + 'x = ' + (p[0] === 1 ? '' : p[0]) + (p[0] === 1 ? 'x + ' + b : '(x + ' + b + ')') + ', suy ra x = ' + a + '.', { unit: 'viên' });
+      }
+    ]
+  });
+
+  skill8('xs-thuc-nghiem-8', 'Xác suất thực nghiệm và ứng dụng', [
+    'Xác suất thực nghiệm của biến cố E sau n lần thử là k : n, với k là số lần E xảy ra.',
+    'Khi số lần thử càng lớn, xác suất thực nghiệm càng gần xác suất của biến cố.',
+    'Dùng xác suất thực nghiệm để dự đoán: số lần E xảy ra trong N lần thử xấp xỉ N · P(E).'
+  ], {
+    1: [
+      function (R) {
+        const n = R.pick([20, 40, 50, 80, 100, 200]), k = R.int(Math.round(n * 0.15), Math.round(n * 0.85));
+        return prob('Bạn Nam ném bóng vào rổ ' + n + ' lần, trong đó có ' + k + ' lần bóng vào rổ. Tính xác suất thực nghiệm của biến cố “Bóng vào rổ”.', k, n, 'Lấy số lần bóng vào rổ chia cho tổng số lần ném.', '', 'Xác suất thực nghiệm');
+      }
+    ],
+    2: [
+      function (R) {
+        const c = range(1, 6).map(function () { return R.int(10, 25); }), n = sum(c), e = R.pick([['là số chẵn', [2, 4, 6]], ['là số lẻ', [1, 3, 5]], ['lớn hơn 4', [5, 6]], ['nhỏ hơn 3', [1, 2]]]), k = sum(e[1].map(function (x) { return c[x - 1]; }));
+        return prob(tableHTML('Kết quả gieo một con xúc xắc ' + n + ' lần', ['Số chấm', '1', '2', '3', '4', '5', '6'], [['Số lần'].concat(c.map(String))]) + '<p>Tính xác suất thực nghiệm của biến cố “Số chấm xuất hiện ' + e[0] + '”.</p>', k, n, 'Cộng số lần của các mặt thỏa mãn.', 'Biến cố xảy ra ' + e[1].map(function (x) { return c[x - 1]; }).join(' + ') + ' = ' + k + ' lần. ', 'Xác suất thực nghiệm');
+      },
+      function (R) {
+        const q = R.pick([[1, 2, 'Tung một đồng xu cân đối', 'xuất hiện mặt sấp'], [1, 6, 'Gieo một con xúc xắc cân đối', 'xuất hiện mặt 6 chấm'], [1, 3, 'Gieo một con xúc xắc cân đối', 'xuất hiện mặt có số chấm lớn hơn 4']]), N0 = 60 * R.int(5, 30);
+        return Q(q[2] + ' ' + N(N0) + ' lần. Dự đoán có khoảng bao nhiêu lần ' + q[3] + '?', N0 * q[0] / q[1], 'Số lần dự đoán = số lần thử · xác suất.', 'Xác suất là ' + fR(q[0], q[1]) + '; ' + N(N0) + DOT + fR(q[0], q[1]) + ' = ' + N(N0 * q[0] / q[1]) + ' (lần).', { unit: 'lần' });
+      }
+    ],
+    3: [
+      function (R) {
+        const n = R.pick([100, 200, 500]), p = R.int(1, 8), k = n * p / 100, M = 1000 * R.int(2, 12);
+        return Q('Kiểm tra ngẫu nhiên ' + n + ' sản phẩm của một nhà máy thấy có ' + k + ' sản phẩm bị lỗi. Dự đoán trong một lô ' + N(M) + ' sản phẩm có khoảng bao nhiêu sản phẩm bị lỗi?', M * p / 100, 'Tính xác suất thực nghiệm sản phẩm bị lỗi trước.', 'Xác suất thực nghiệm = ' + k + DIV + n + ' = ' + N(p / 100) + '; ' + N(M) + DOT + N(p / 100) + ' = ' + N(M * p / 100) + ' (sản phẩm).', { unit: 'sản phẩm' });
+      },
+      function (R) {
+        const p = R.pick([20, 25, 30, 40, 60]), n = R.pick([100, 200]), k = n * p / 100, tot = 20 * R.int(1, 5);
+        return Q('Một túi kín có ' + tot + ' viên bi gồm bi đỏ và bi xanh. Lấy ngẫu nhiên một viên, ghi màu rồi trả lại; lặp lại ' + n + ' lần thì có ' + k + ' lần lấy được bi đỏ. Dự đoán trong túi có khoảng bao nhiêu viên bi đỏ?', tot * p / 100, 'Xác suất lấy được bi đỏ xấp xỉ xác suất thực nghiệm.', 'Xác suất thực nghiệm = ' + k + DIV + n + ' = ' + N(p / 100) + '; ' + tot + DOT + N(p / 100) + ' = ' + (tot * p / 100) + ' (viên).', { unit: 'viên' });
+      }
+    ]
+  });
+
+  const thaFig = function (t, side) { return tri({ B: 60, C: 50, side: side || {}, ext: function (P) { const M = mid(P[0], P[1], t), Nn = mid(P[0], P[2], t); return gL(M, Nn) + gT([M[0] - 14, M[1]], 'M') + gT([Nn[0] + 14, Nn[1]], 'N'); }, label: 'Tam giác ABC, đoạn thẳng MN song song với BC' }); };
+  const ratio2 = function (R) { let p, q; do { p = R.int(1, 5); q = R.int(1, 5); } while (gcd(p, q) > 1 || p === q); return [p, q]; };
+  skill8('thales', 'Định lí Thalès trong tam giác', [
+    'Tỉ số của hai đoạn thẳng là tỉ số độ dài của chúng theo cùng một đơn vị đo.',
+    'Định lí Thalès: nếu đường thẳng song song với cạnh BC cắt AB, AC lần lượt tại M, N thì ' + fR('AM', 'AB') + ' = ' + fR('AN', 'AC') + ' và ' + fR('AM', 'MB') + ' = ' + fR('AN', 'NC') + '.',
+    'Định lí đảo: nếu ' + fR('AM', 'MB') + ' = ' + fR('AN', 'NC') + ' (M thuộc cạnh AB, N thuộc cạnh AC) thì MN // BC.',
+    'Hệ quả: MN // BC thì ' + fR('AM', 'AB') + ' = ' + fR('AN', 'AC') + ' = ' + fR('MN', 'BC') + '.'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(2, 9), b = R.int(1, 5) * 10 + R.pick([0, 5]);
+        return Q('Cho hai đoạn thẳng AB = ' + a + ' dm và CD = ' + b + ' cm. Tính tỉ số ' + fR('AB', 'CD') + '.', red(F(10 * a, b)), 'Đổi hai độ dài về cùng đơn vị.', 'AB = ' + (10 * a) + ' cm; tỉ số = ' + fTo(10 * a, b) + '.', { type: 'frac' });
+      },
+      function (R) {
+        const r = ratio2(R), k = R.int(1, 3), m = R.int(1, 3), v = [r[0] * k, r[1] * k, r[0] * m, r[1] * m];
+        return Q(thaFig(r[0] / (r[0] + r[1])) + '<p>Tam giác ABC có MN // BC (M thuộc AB, N thuộc AC). Biết AM = ' + v[0] + ' cm, MB = ' + v[1] + ' cm, AN = ' + v[2] + ' cm. Tính độ dài NC.</p>', v[3], 'AM : MB = AN : NC.', fR(v[0], v[1]) + ' = ' + fR(v[2], 'NC') + ' nên NC = ' + v[1] + DOT + v[2] + DIV + v[0] + ' = ' + v[3] + ' (cm).', CM);
+      }
+    ],
+    2: [
+      function (R) {
+        const r = ratio2(R), s = r[0] + r[1], k = R.int(1, 4), m = R.int(2, 5);
+        return Q(thaFig(r[0] / s) + '<p>Tam giác ABC có MN // BC (M thuộc AB, N thuộc AC). Biết AM = ' + (r[0] * k) + ' cm, AB = ' + (s * k) + ' cm, BC = ' + (s * m) + ' cm. Tính độ dài MN.</p>', r[0] * m, 'AM : AB = MN : BC.', 'MN = ' + (r[0] * k) + DOT + (s * m) + DIV + (s * k) + ' = ' + (r[0] * m) + ' (cm).', CM);
+      },
+      function (R) {
+        const r = ratio2(R), k = R.int(1, 4), m = R.int(1, 4), yes = R.chance(0.5), nc = r[1] * m + (yes ? 0 : R.int(1, 3));
+        return yesno(yes, 'Tam giác ABC có M thuộc cạnh AB, N thuộc cạnh AC; AM = ' + (r[0] * k) + ' cm, MB = ' + (r[1] * k) + ' cm, AN = ' + (r[0] * m) + ' cm, NC = ' + nc + ' cm. MN có song song với BC không?', 'So sánh hai tỉ số AM : MB và AN : NC.', fR(r[0] * k, r[1] * k) + (yes ? ' = ' : ' ≠ ') + fR(r[0] * m, nc) + ' nên MN ' + (yes ? 'song song' : 'không song song') + ' với BC.');
+      }
+    ],
+    3: [
+      function (R) {
+        const h = R.int(1, 3), s = R.int(2, 5), k = R.int(4, 12);
+        return Q('Một cái cọc cao ' + h + ' m cắm vuông góc với mặt đất có bóng dài ' + s + ' m. Cùng lúc đó, một cái cây có bóng dài ' + (s * k) + ' m. Cây cao bao nhiêu mét?', h * k, 'Chiều cao và độ dài bóng tỉ lệ với nhau tại cùng một thời điểm.', 'Chiều cao cây = ' + h + DOT + (s * k) + DIV + s + ' = ' + (h * k) + ' (m).', { unit: 'm' });
+      },
+      function (R) {
+        const r = ratio2(R), k = R.int(2, 5), m = R.int(2, 5), s = r[0] + r[1];
+        return Q('Tam giác ABC có MN // BC (M thuộc AB, N thuộc AC). Biết AM = ' + (r[0] * k) + ' cm, MB = ' + (r[1] * k) + ' cm, AC = ' + (s * m) + ' cm. Tính độ dài AN.', r[0] * m, 'Tính AB rồi dùng AM : AB = AN : AC.', 'AB = ' + (s * k) + ' cm; AN = ' + (r[0] * k) + DOT + (s * m) + DIV + (s * k) + ' = ' + (r[0] * m) + ' (cm).', CM);
+      }
+    ]
+  });
+
+  skill8('duong-trung-binh', 'Đường trung bình của tam giác', [
+    'Đường trung bình của tam giác là đoạn thẳng nối trung điểm hai cạnh của tam giác. Mỗi tam giác có ba đường trung bình.',
+    'Đường trung bình của tam giác song song với cạnh thứ ba và bằng nửa cạnh đó.',
+    'Đường thẳng đi qua trung điểm một cạnh và song song với cạnh thứ hai thì đi qua trung điểm cạnh thứ ba.'
+  ], {
+    1: [
+      function (R) {
+        const x = R.int(3, 20);
+        return Q(thaFig(0.5) + '<p>Tam giác ABC có M, N lần lượt là trung điểm của AB, AC. Biết BC = ' + (2 * x) + ' cm. Tính độ dài MN.</p>', x, 'MN là đường trung bình của tam giác.', 'MN = BC : 2 = ' + x + ' (cm).', CM);
+      }
+    ],
+    2: [
+      function (R) {
+        const x = R.int(3, 20);
+        return Q('Tam giác ABC có M, N lần lượt là trung điểm của AB, AC. Biết MN = ' + x + ' cm. Tính độ dài BC.', 2 * x, 'Đường trung bình bằng nửa cạnh thứ ba.', 'BC = 2 · MN = ' + (2 * x) + ' (cm).', CM);
+      },
+      function (R) {
+        const b = R.int(35, 80);
+        return Q('Tam giác ABC có M, N lần lượt là trung điểm của AB, AC. Biết góc ABC = ' + b + '°. Tính số đo góc AMN.', b, 'MN // BC; góc AMN và góc ABC ở vị trí đồng vị.', 'MN // BC nên góc AMN = góc ABC = ' + b + '°.', DEG);
+      }
+    ],
+    3: [
+      function (R) {
+        const s = triSides(R), C = 2 * sum(s);
+        return Q('Tam giác ABC có chu vi ' + C + ' cm. Gọi M, N, P lần lượt là trung điểm của AB, BC, CA. Tính chu vi tam giác MNP.', C / 2, 'Mỗi cạnh của tam giác MNP là một đường trung bình của tam giác ABC.', 'Mỗi cạnh của tam giác MNP bằng nửa một cạnh của tam giác ABC nên chu vi = ' + C + DIV + '2 = ' + (C / 2) + ' (cm).', CM);
+      },
+      function (R) {
+        const x = R.int(12, 60);
+        return Q('Giữa hai điểm B và C có một hồ nước. Người ta chọn điểm A, rồi lấy M, N là trung điểm của AB và AC, đo được MN = ' + x + ' m. Khoảng cách BC là bao nhiêu mét?', 2 * x, 'MN là đường trung bình của tam giác ABC.', 'BC = 2 · ' + x + ' = ' + (2 * x) + ' (m).', { unit: 'm' });
+      }
+    ]
+  });
+
+  const pgData = function (R) { let p, q, k, m; do { p = R.int(2, 6); q = R.int(2, 6); k = R.int(2, 5); m = R.int(1, 4); } while (p === q || gcd(p, q) > 1 || !isTri(p * k, q * k, (p + q) * m)); return { ab: p * k, ac: q * k, db: p * m, dc: q * m, bc: (p + q) * m, p: p, q: q }; };
+  skill8('phan-giac-8', 'Tính chất đường phân giác của tam giác', [
+    'Trong tam giác, đường phân giác của một góc chia cạnh đối diện thành hai đoạn thẳng tỉ lệ với hai cạnh kề hai đoạn ấy.',
+    'AD là đường phân giác của tam giác ABC (D thuộc BC) thì ' + fR('DB', 'DC') + ' = ' + fR('AB', 'AC') + '.'
+  ], {
+    1: [
+      function (R) {
+        const D = pgData(R);
+        return Q('Tam giác ABC có AB = ' + D.ab + ' cm, AC = ' + D.ac + ' cm, đường phân giác AD (D thuộc BC). Tính tỉ số ' + fR('DB', 'DC') + '.', F(D.p, D.q), 'DB : DC = AB : AC.', fR('DB', 'DC') + ' = ' + fTo(D.ab, D.ac) + '.', { type: 'frac' });
+      }
+    ],
+    2: [
+      function (R) {
+        const D = pgData(R);
+        return Q('Tam giác ABC có đường phân giác AD (D thuộc BC). Biết AB = ' + D.ab + ' cm, AC = ' + D.ac + ' cm, DB = ' + D.db + ' cm. Tính độ dài DC.', D.dc, 'DB : DC = AB : AC.', 'DC = ' + D.db + DOT + D.ac + DIV + D.ab + ' = ' + D.dc + ' (cm).', CM);
+      },
+      function (R) {
+        const D = pgData(R);
+        return Q('Tam giác ABC có đường phân giác AD (D thuộc BC). Biết DB = ' + D.db + ' cm, DC = ' + D.dc + ' cm, AC = ' + D.ac + ' cm. Tính độ dài AB.', D.ab, 'AB : AC = DB : DC.', 'AB = ' + D.db + DOT + D.ac + DIV + D.dc + ' = ' + D.ab + ' (cm).', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const D = pgData(R), b = R.chance(0.5);
+        return Q('Tam giác ABC có AB = ' + D.ab + ' cm, AC = ' + D.ac + ' cm, BC = ' + D.bc + ' cm và đường phân giác AD (D thuộc BC). Tính độ dài ' + (b ? 'DB' : 'DC') + '.', b ? D.db : D.dc, 'Dùng DB : DC = AB : AC và DB + DC = BC.', fR('DB', D.ab) + ' = ' + fR('DC', D.ac) + ' = ' + fR(D.bc, D.ab + D.ac) + ' nên ' + (b ? 'DB = ' + D.db : 'DC = ' + D.dc) + ' (cm).', CM);
+      }
+    ]
+  });
+
+  const SIM = ' ∽ ';
+  skill8('dong-dang', 'Hai tam giác đồng dạng', [
+    'ΔABC' + SIM + 'ΔMNP khi các góc tương ứng bằng nhau và ' + fR('AB', 'MN') + ' = ' + fR('BC', 'NP') + ' = ' + fR('CA', 'PM') + ' = k; k gọi là tỉ số đồng dạng.',
+    'Nếu ΔABC' + SIM + 'ΔMNP theo tỉ số k thì ΔMNP' + SIM + 'ΔABC theo tỉ số 1 : k.',
+    'Tỉ số chu vi của hai tam giác đồng dạng bằng tỉ số đồng dạng.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.pick(NAMES2), r = ratio2(R), k = R.int(2, 4), t2 = n.slice(3);
+        return Q('Cho Δ' + n.slice(0, 3).join('') + SIM + 'Δ' + t2.join('') + '. Biết ' + n[0] + n[1] + ' = ' + (r[0] * k) + ' cm, ' + t2[0] + t2[1] + ' = ' + (r[1] * k) + ' cm. Tính tỉ số đồng dạng của Δ' + n.slice(0, 3).join('') + ' với Δ' + t2.join('') + '.', F(r[0], r[1]), 'Lấy cạnh của tam giác thứ nhất chia cho cạnh tương ứng của tam giác thứ hai.', 'k = ' + fTo(r[0] * k, r[1] * k) + '.', { type: 'frac' });
+      },
+      function (R) {
+        const n = R.pick(NAMES2), g = triAngles(R), t2 = n.slice(3);
+        return Q('Cho Δ' + n.slice(0, 3).join('') + SIM + 'Δ' + t2.join('') + '. Biết góc ' + n[0] + ' = ' + g[0] + '°, góc ' + n[1] + ' = ' + g[1] + '°. Tính số đo góc ' + t2[2] + '.', g[2], 'Góc tương ứng của hai tam giác đồng dạng bằng nhau.', 'Góc ' + n[2] + ' = 180° − ' + g[0] + '° − ' + g[1] + '° = ' + g[2] + '° nên góc ' + t2[2] + ' = ' + g[2] + '°.', DEG);
+      }
+    ],
+    2: [
+      function (R) {
+        const n = R.pick(NAMES2), r = ratio2(R), k = R.int(2, 4), m = R.int(2, 4), t2 = n.slice(3);
+        return Q('Cho Δ' + n.slice(0, 3).join('') + SIM + 'Δ' + t2.join('') + '. Biết ' + n[0] + n[1] + ' = ' + (r[0] * k) + ' cm, ' + t2[0] + t2[1] + ' = ' + (r[1] * k) + ' cm, ' + n[1] + n[2] + ' = ' + (r[0] * m) + ' cm. Tính độ dài ' + t2[1] + t2[2] + '.', r[1] * m, 'Lập tỉ số các cạnh tương ứng.', fR(r[0] * k, r[1] * k) + ' = ' + fR(r[0] * m, t2[1] + t2[2]) + ' nên ' + t2[1] + t2[2] + ' = ' + (r[1] * k) + DOT + (r[0] * m) + DIV + (r[0] * k) + ' = ' + (r[1] * m) + ' (cm).', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const r = ratio2(R), m = R.int(5, 12);
+        return Q('Cho ΔABC' + SIM + 'ΔMNP theo tỉ số ' + fR(r[0], r[1]) + '. Chu vi tam giác ABC bằng ' + (r[0] * m) + ' cm. Tính chu vi tam giác MNP.', r[1] * m, 'Tỉ số chu vi bằng tỉ số đồng dạng.', 'Chu vi tam giác MNP = ' + (r[0] * m) + DIV + fR(r[0], r[1]) + ' = ' + (r[1] * m) + ' (cm).', CM);
+      },
+      function (R) {
+        const s = R.pick([[3, 4, 5], [4, 5, 6], [2, 3, 4], [5, 6, 7], [3, 5, 7]]), k = R.int(2, 6), i = R.int(0, 2);
+        return Q('Tam giác ABC có AB = ' + s[0] + ' cm, BC = ' + s[1] + ' cm, CA = ' + s[2] + ' cm. Tam giác MNP đồng dạng với tam giác ABC (ΔMNP' + SIM + 'ΔABC) và có chu vi ' + (sum(s) * k) + ' cm. Tính độ dài ' + ['MN', 'NP', 'PM'][i] + '.', s[i] * k, 'Tính tỉ số đồng dạng từ tỉ số chu vi.', 'Chu vi tam giác ABC là ' + sum(s) + ' cm nên tỉ số đồng dạng là ' + (sum(s) * k) + DIV + sum(s) + ' = ' + k + '; ' + ['MN', 'NP', 'PM'][i] + ' = ' + k + DOT + s[i] + ' = ' + (s[i] * k) + ' (cm).', CM);
+      }
+    ]
+  });
+
+  const TH_DD = ['Cạnh – cạnh – cạnh', 'Cạnh – góc – cạnh', 'Góc – góc', 'Không đủ điều kiện để kết luận'];
+  skill8('th-dong-dang', 'Các trường hợp đồng dạng của hai tam giác', [
+    'Cạnh – cạnh – cạnh: ba cạnh của tam giác này tỉ lệ với ba cạnh của tam giác kia.',
+    'Cạnh – góc – cạnh: hai cạnh tỉ lệ với hai cạnh và hai góc xen giữa bằng nhau.',
+    'Góc – góc: hai góc của tam giác này lần lượt bằng hai góc của tam giác kia.'
+  ], {
+    1: [
+      function (R) {
+        const k = R.int(0, 3), m = R.int(2, 4), a = R.int(3, 6), b = a + R.int(1, 3), c = b + R.int(0, 1), g = R.int(40, 80);
+        const t = ['AB = ' + a + ', BC = ' + b + ', CA = ' + c + '; MN = ' + (a * m) + ', NP = ' + (b * m) + ', PM = ' + (c * m), 'AB = ' + a + ', AC = ' + b + ', góc A = ' + g + '°; MN = ' + (a * m) + ', MP = ' + (b * m) + ', góc M = ' + g + '°',
+          'góc A = góc M = ' + g + '°, góc B = góc N = ' + (g + 10) + '°', 'góc A = góc M = ' + g + '°, AB = ' + a + ', MN = ' + (a * m)][k];
+        return Object.assign(pick3(TH_DD, k, 'Hai tam giác ABC và MNP có: ' + t + ' (độ dài tính bằng cm). ΔABC' + SIM + 'ΔMNP theo trường hợp nào?', 'Đếm số cặp cạnh và số cặp góc đã biết.', k === 3 ? 'Chỉ biết một cặp góc bằng nhau và một cặp cạnh thì chưa đủ để kết luận.' : 'Các yếu tố đã cho đúng trường hợp ' + TH_DD[k].toLowerCase() + '.'), { fixed: false });
+      }
+    ],
+    2: [
+      function (R) {
+        const s = triSides(R).sort(function (a, b) { return a - b; }), m = R.int(2, 4), yes = R.chance(0.5), t = s.map(function (x) { return x * m; });
+        if (!yes) t[2] -= 1;
+        return yesno(yes, 'Tam giác thứ nhất có ba cạnh ' + s.join(' cm, ') + ' cm. Tam giác thứ hai có ba cạnh ' + t.join(' cm, ') + ' cm. Hai tam giác này có đồng dạng không?', 'Sắp xếp các cạnh theo thứ tự tăng dần rồi so sánh ba tỉ số.', yes ? 'Các tỉ số cạnh tương ứng đều bằng ' + m + ' nên hai tam giác đồng dạng.' : t[0] + DIV + s[0] + ' = ' + m + ' nhưng ' + t[2] + DIV + s[2] + ' ≠ ' + m + ' nên hai tam giác không đồng dạng.');
+      },
+      function (R) {
+        const r = ratio2(R), k = R.int(2, 4), m = R.int(2, 4);
+        return Q('Hai đoạn thẳng AC và BD cắt nhau tại O, biết AB // CD. Cho OA = ' + (r[0] * k) + ' cm, OC = ' + (r[1] * k) + ' cm, AB = ' + (r[0] * m) + ' cm. Tính độ dài CD.', r[1] * m, 'ΔOAB' + SIM + 'ΔOCD (góc – góc).', fR('OA', 'OC') + ' = ' + fR('AB', 'CD') + ' nên CD = ' + (r[1] * k) + DOT + (r[0] * m) + DIV + (r[0] * k) + ' = ' + (r[1] * m) + ' (cm).', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.pick([[4, 2], [6, 3], [6, 4], [8, 4], [10, 5], [12, 8], [12, 9], [6, 2], [10, 4], [15, 9], [12, 6]]);
+        return Q('Tam giác ABC có điểm D trên cạnh AC sao cho góc ABD = góc ACB. Biết AB = ' + t[0] + ' cm, AD = ' + t[1] + ' cm. Tính độ dài AC.', t[0] * t[0] / t[1], 'ΔABD' + SIM + 'ΔACB (góc A chung, góc ABD = góc ACB).', fR('AB', 'AC') + ' = ' + fR('AD', 'AB') + ' nên AC = AB² : AD = ' + (t[0] * t[0]) + DIV + t[1] + ' = ' + (t[0] * t[0] / t[1]) + ' (cm).', CM);
+      },
+      function (R) {
+        let k, m, n; do { k = R.int(2, 5); m = R.int(2, 5); n = R.int(2, 6); } while (!isTri(k, m, n));
+        const p = R.int(1, 3), q = p + R.int(1, 3);
+        return Q('Tam giác ABC có AB = ' + (q * k) + ' cm, AC = ' + (q * m) + ' cm, BC = ' + (q * n) + ' cm. Trên cạnh AB lấy điểm D, trên cạnh AC lấy điểm E sao cho AD = ' + (p * k) + ' cm, AE = ' + (p * m) + ' cm. Tính độ dài DE.', p * n, 'So sánh AD : AB với AE : AC; góc A chung.', fR('AD', 'AB') + ' = ' + fR('AE', 'AC') + ' = ' + fTo(p * k, q * k) + ' và góc A chung nên ΔADE' + SIM + 'ΔABC; DE = ' + (q * n) + DOT + fR(p, q) + ' = ' + (p * n) + ' (cm).', CM);
+      }
+    ]
+  });
+
+  const rTri = function (a, b, lab) { return tri(Object.assign({ B: Math.atan2(b, a) * 180 / Math.PI, C: 90 - Math.atan2(b, a) * 180 / Math.PI }, lab)); };
+  skill8('pythagore', 'Định lí Pythagore và ứng dụng', [
+    'Trong tam giác vuông, bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông: tam giác ABC vuông tại A thì BC² = AB² + AC².',
+    'Định lí đảo: tam giác ABC có BC² = AB² + AC² thì vuông tại A.',
+    'Các bộ ba hay gặp: 3; 4; 5 – 6; 8; 10 – 5; 12; 13 – 8; 15; 17.'
+  ], {
+    1: [
+      function (R) {
+        const t = R.pick(TRIPLES), s = R.chance(0.5) ? [t[0], t[1]] : [t[1], t[0]];
+        return Q(rTri(s[0], s[1], { side: { '01': s[0] + ' cm', 20: s[1] + ' cm', 12: '?' } }) + '<p>Tam giác ABC vuông tại A có AB = ' + s[0] + ' cm, AC = ' + s[1] + ' cm. Tính độ dài BC.</p>', t[2], 'BC² = AB² + AC².', 'BC² = ' + s[0] + '² + ' + s[1] + '² = ' + (t[2] * t[2]) + ' nên BC = ' + t[2] + ' (cm).', CM);
+      }
+    ],
+    2: [
+      function (R) {
+        const t = R.pick(TRIPLES), i = R.int(0, 1);
+        return Q('Tam giác ABC vuông tại A có BC = ' + t[2] + ' cm, AB = ' + t[i] + ' cm. Tính độ dài AC.', t[1 - i], 'AC² = BC² − AB².', 'AC² = ' + t[2] + '² − ' + t[i] + '² = ' + (t[1 - i] * t[1 - i]) + ' nên AC = ' + t[1 - i] + ' (cm).', CM);
+      },
+      function (R) {
+        const t = R.pick(TRIPLES).slice(), yes = R.chance(0.5);
+        if (!yes) t[2] += R.pick([-1, 1]);
+        const l = t[0] * t[0] + t[1] * t[1];
+        return yesno(yes, 'Tam giác có độ dài ba cạnh ' + t.join(' cm, ') + ' cm có phải là tam giác vuông không?', 'So sánh bình phương cạnh lớn nhất với tổng bình phương hai cạnh còn lại.', t[0] + '² + ' + t[1] + '² = ' + l + '; ' + t[2] + '² = ' + (t[2] * t[2]) + (yes ? '. Bằng nhau nên là tam giác vuông.' : '. Không bằng nhau nên không phải tam giác vuông.'));
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15]]);
+        return Q('Một chiếc thang dài ' + t[2] + ' m dựa vào tường, chân thang cách tường ' + t[0] + ' m. Đầu trên của thang chạm tường ở độ cao bao nhiêu mét (tường vuông góc với mặt đất)?', t[1], 'Thang là cạnh huyền của tam giác vuông.', 'Độ cao = √' + ol(t[2] + '² − ' + t[0] + '²') + ' = √' + ol(t[1] * t[1]) + ' = ' + t[1] + ' (m).', { unit: 'm' });
+      },
+      function (R) {
+        const t = R.pick(TRIPLES), i = R.int(0, 1), h = t[i], b = 2 * t[1 - i];
+        return R.chance(0.5) ? Q('Tam giác ABC cân tại A có AB = ' + t[2] + ' cm, BC = ' + b + ' cm. Tính độ dài đường cao AH.', h, 'Đường cao AH của tam giác cân cũng là đường trung tuyến.', 'BH = ' + b + DIV + '2 = ' + (b / 2) + ' cm; AH² = ' + t[2] + '² − ' + (b / 2) + '² = ' + (h * h) + ' nên AH = ' + h + ' (cm).', CM)
+          : Q('Hình thoi có hai đường chéo dài ' + (2 * t[0]) + ' cm và ' + (2 * t[1]) + ' cm. Tính độ dài cạnh hình thoi.', t[2], 'Hai đường chéo vuông góc và cắt nhau tại trung điểm mỗi đường.', 'Cạnh² = ' + t[0] + '² + ' + t[1] + '² = ' + (t[2] * t[2]) + ' nên cạnh dài ' + t[2] + ' cm.', CM);
+      }
+    ]
+  });
+
+  const altFig = function (B) { return tri({ B: B, C: 90 - B, ext: function (P) { const H = [P[0][0], P[1][1]]; return gL(P[0], H) + gA(H, P[0], P[2], '', true) + gT([H[0], H[1] + 15], 'H'); }, label: 'Tam giác ABC vuông tại A, đường cao AH' }); };
+  skill8('dong-dang-vuong', 'Các trường hợp đồng dạng của hai tam giác vuông', [
+    'Hai tam giác vuông đồng dạng nếu có một cặp góc nhọn bằng nhau, hoặc hai cạnh góc vuông tỉ lệ, hoặc cạnh huyền và một cạnh góc vuông tỉ lệ.',
+    'Tam giác ABC vuông tại A, đường cao AH: ΔHBA' + SIM + 'ΔABC' + SIM + 'ΔHAC.',
+    'Từ đó: AH² = HB · HC; AB² = BH · BC; AC² = CH · BC; AH · BC = AB · AC.'
+  ], {
+    1: [
+      function (R) {
+        const c = R.pick(['Góc B = góc E', 'Góc C = góc F']);
+        return mc(R, c, ['AB = AC', 'Góc A = góc D', 'BC = EF'], 'Tam giác ABC vuông tại A, tam giác DEF vuông tại D. Điều kiện nào sau đây đủ để ΔABC' + SIM + 'ΔDEF?', 'Hai tam giác vuông đã có một cặp góc bằng nhau.', c + ' cho thêm một cặp góc nhọn bằng nhau nên hai tam giác đồng dạng (góc – góc).');
+      },
+      function (R) {
+        const r = ratio2(R), k = R.int(1, 3), m = R.int(2, 4), yes = R.chance(0.6), e = r[1] * m + (yes ? 0 : R.int(1, 3));
+        return yesno(yes, 'Tam giác ABC vuông tại A có AB = ' + (r[0] * k) + ' cm, AC = ' + (r[1] * k) + ' cm. Tam giác DEF vuông tại D có DE = ' + (r[0] * m) + ' cm, DF = ' + e + ' cm. ΔABC có đồng dạng với ΔDEF (theo thứ tự đỉnh đó) không?', 'So sánh AB : DE với AC : DF.', fR(r[0] * k, r[0] * m) + (yes ? ' = ' : ' ≠ ') + fR(r[1] * k, e) + ' nên ' + (yes ? 'hai tam giác đồng dạng.' : 'ΔABC không đồng dạng với ΔDEF.'));
+      }
+    ],
+    2: [
+      function (R) {
+        const p = R.pick([[4, 9], [2, 8], [1, 4], [3, 12], [4, 16], [9, 16], [1, 9], [5, 20], [8, 18], [2, 18]]), h = Math.sqrt(p[0] * p[1]);
+        return Q(altFig(Math.atan2(h, p[0]) * 180 / Math.PI) + '<p>Tam giác ABC vuông tại A, đường cao AH. Biết HB = ' + p[0] + ' cm, HC = ' + p[1] + ' cm. Tính độ dài AH.</p>', h, 'ΔHBA' + SIM + 'ΔHAC nên AH² = HB · HC.', 'AH² = ' + p[0] + DOT + p[1] + ' = ' + (p[0] * p[1]) + ' nên AH = ' + h + ' (cm).', CM);
+      },
+      function (R) {
+        const p = R.pick([[4, 9], [1, 4], [2, 8], [3, 12], [4, 16], [1, 9], [9, 16], [4, 25], [2, 18]]), a = Math.sqrt(p[0] * p[1]);
+        return Q('Tam giác ABC vuông tại A, đường cao AH. Biết BH = ' + p[0] + ' cm, BC = ' + p[1] + ' cm. Tính độ dài AB.', a, 'ΔHBA' + SIM + 'ΔABC nên AB² = BH · BC.', 'AB² = ' + p[0] + DOT + p[1] + ' = ' + (p[0] * p[1]) + ' nên AB = ' + a + ' (cm).', CM);
+      }
+    ],
+    3: [
+      function (R) {
+        const k = R.int(1, 6), a = 3 * k, b = 4 * k, sw = R.chance(0.5);
+        return Q('Tam giác ABC vuông tại A có AB = ' + (sw ? b : a) + ' cm, AC = ' + (sw ? a : b) + ' cm, đường cao AH. Tính độ dài AH.', a * b / (5 * k), 'Tính BC bằng định lí Pythagore rồi dùng AH · BC = AB · AC.', 'BC = ' + (5 * k) + ' cm; AH = ' + a + DOT + b + DIV + (5 * k) + ' = ' + N(a * b / (5 * k)) + ' (cm).', CM);
+      },
+      function (R) {
+        const m = R.pick([1.5, 1.6]), g = R.pick([1, 2]), k = R.int(4, 12), H = fix(m * k);
+        return Q('Để đo chiều cao của một cột cờ, bạn Hà đặt một chiếc gương nhỏ nằm trên mặt đất, cách chân cột ' + (g * k) + ' m, rồi đứng cách gương ' + g + ' m thì vừa nhìn thấy đỉnh cột trong gương. Mắt bạn Hà cách mặt đất ' + N(m) + ' m. Cột cờ cao bao nhiêu mét?', H, 'Hai tam giác vuông có góc nhọn tại gương bằng nhau nên đồng dạng.', 'Chiều cao cột = ' + N(m) + DOT + (g * k) + DIV + g + ' = ' + N(H) + ' (m).', { unit: 'm' });
+      }
+    ]
+  });
+
+  skill8('hinh-dong-dang', 'Hình đồng dạng', [
+    'Hai hình đồng dạng có hình dạng giống hệt nhau, kích thước có thể khác nhau. Phóng to hoặc thu nhỏ một hình ta được hình đồng dạng với nó.',
+    'Khi phóng to (thu nhỏ) theo tỉ số k, mọi độ dài đều nhân với k, các góc giữ nguyên.',
+    'Hai hình vuông, hai hình tròn, hai tam giác đều bất kì luôn đồng dạng với nhau.'
+  ], {
+    1: [
+      function (R) {
+        return mc(R, R.pick(['Hai hình vuông', 'Hai hình tròn', 'Hai tam giác đều', 'Hai lục giác đều']), R.sample(['Hai hình chữ nhật', 'Hai hình thoi', 'Hai tam giác cân', 'Hai tam giác vuông', 'Hai hình bình hành'], 3), 'Cặp hình nào sau đây (kích thước bất kì) luôn đồng dạng với nhau?', 'Hình nào chỉ cần biết một độ dài là vẽ được?', 'Các hình này có hình dạng hoàn toàn xác định, chỉ khác nhau về kích thước nên luôn đồng dạng.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(3, 12), k = R.pick([2, 3, 4, 5, 1.5, 0.5]);
+        return Q('Một đoạn thẳng trong bức vẽ dài ' + (2 * a) + ' cm. ' + (k > 1 ? 'Phóng to' : 'Thu nhỏ') + ' bức vẽ theo tỉ số ' + N(k) + ' thì đoạn thẳng đó dài bao nhiêu xăng-ti-mét?', 2 * a * k, 'Mọi độ dài đều nhân với tỉ số ' + N(k) + '.', (2 * a) + DOT + N(k) + ' = ' + N(2 * a * k) + ' (cm).', CM);
+      },
+      function (R) {
+        const r = ratio2(R), k = R.int(1, 3), m = k + R.int(1, 3), yes = R.chance(0.5), a = [Math.max(r[0], r[1]) * k, Math.min(r[0], r[1]) * k], b = yes ? [a[0] / k * m, a[1] / k * m] : [a[0] / k * m + 1, a[1] / k * m + 1];
+        return yesno(yes, 'Hình chữ nhật thứ nhất dài ' + a[0] + ' cm, rộng ' + a[1] + ' cm. Hình chữ nhật thứ hai dài ' + b[0] + ' cm, rộng ' + b[1] + ' cm. Hai hình chữ nhật có đồng dạng không?', 'So sánh tỉ số hai chiều dài với tỉ số hai chiều rộng.', fR(b[0], a[0]) + (yes ? ' = ' : ' ≠ ') + fR(b[1], a[1]) + ' nên hai hình ' + (yes ? 'đồng dạng.' : 'không đồng dạng.'));
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.pick([[4, 3], [6, 4], [3, 2], [8, 5], [5, 4], [9, 6]]), k = R.int(3, 12);
+        return Q('Một tấm ảnh hình chữ nhật dài ' + a[0] + ' cm, rộng ' + a[1] + ' cm được phóng to thành tấm ảnh đồng dạng có chiều dài ' + (a[0] * k) + ' cm. Tính chu vi tấm ảnh phóng to.', 2 * (a[0] + a[1]) * k, 'Tính tỉ số phóng to, rồi tính chiều rộng mới.', 'Tỉ số = ' + (a[0] * k) + DIV + a[0] + ' = ' + k + '; chiều rộng mới = ' + (a[1] * k) + ' cm; chu vi = 2 · (' + (a[0] * k) + ' + ' + (a[1] * k) + ') = ' + (2 * (a[0] + a[1]) * k) + ' (cm).', CM);
+      }
+    ]
+  });
+
+  const pyrFig = function (four, a, h, d) {
+    const S = [140, 20], P = four ? [[50, 140], [170, 140], [230, 105], [110, 105]] : [[45, 118], [160, 150], [225, 105]];
+    const O = four ? [140, 122.5] : [143, 124], K = mid(P[0], P[1]);
+    let s = '';
+    P.forEach(function (p, i) { s += gL(S, p, four && i === 3 ? 'ds' : ''); });
+    s += four ? gL(P[0], P[1]) + gL(P[1], P[2]) + gL(P[2], P[3], 'ds') + gL(P[3], P[0], 'ds') : gL(P[0], P[1]) + gL(P[1], P[2]) + gL(P[2], P[0], 'ds');
+    s += gT([S[0], S[1] - 9], 'S') + gT([K[0], K[1] + 14], a, 'sm');
+    if (h) s += gL(S, O, 'ds') + gT([O[0] + 9, 100], h, 'sm');
+    if (d) s += gL(S, K, 'ds') + gT([K[0] + 30, 118], d, 'sm');
+    return geo(280, 172, s, four ? 'Hình chóp tứ giác đều' : 'Hình chóp tam giác đều');
+  };
+  skill8('hinh-chop', 'Hình chóp tam giác đều, hình chóp tứ giác đều', [
+    'Hình chóp tam giác đều có đáy là tam giác đều; hình chóp tứ giác đều có đáy là hình vuông. Các mặt bên là những tam giác cân bằng nhau chung đỉnh S.',
+    'Diện tích xung quanh: S = p · d, với p là nửa chu vi đáy, d là trung đoạn (đường cao kẻ từ S của mặt bên).',
+    'Thể tích: V = ' + fR(1, 3) + ' · S đáy · h, với h là chiều cao của hình chóp.'
+  ], {
+    1: [
+      function (R) {
+        const s = R.int(5, 40), h = 3 * R.int(2, 8);
+        return Q('Hình chóp ' + R.pick(['tam giác đều', 'tứ giác đều']) + ' có diện tích đáy ' + s + ' cm², chiều cao ' + h + ' cm. Tính thể tích hình chóp.', s * h / 3, 'V = diện tích đáy · chiều cao : 3.', s + DOT + h + DIV + '3 = ' + (s * h / 3) + ' (cm³).', CM3);
+      },
+      function (R) {
+        const t = R.pick([['tam giác', 'mặt (kể cả mặt đáy)', 4], ['tam giác', 'cạnh', 6], ['tam giác', 'mặt bên', 3], ['tứ giác', 'mặt (kể cả mặt đáy)', 5], ['tứ giác', 'cạnh', 8], ['tứ giác', 'mặt bên', 4]]);
+        return Q('Hình chóp ' + t[0] + ' đều có bao nhiêu ' + t[1] + '?', t[2], 'Đếm phần đáy và phần bên.', 'Có ' + t[2] + ' ' + t[1] + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const four = R.chance(0.5), a = R.int(3, 12) * (four ? 1 : 2), d = R.int(5, 14), v = four ? 2 * a * d : 3 * a * d / 2;
+        return Q(pyrFig(four, a + ' cm', '', d + ' cm') + '<p>Hình chóp ' + (four ? 'tứ giác' : 'tam giác') + ' đều có cạnh đáy ' + a + ' cm, trung đoạn ' + d + ' cm. Tính diện tích xung quanh.</p>', v, 'Sxq = nửa chu vi đáy · trung đoạn.', 'Nửa chu vi đáy = ' + (four ? 4 : 3) + DOT + a + DIV + '2 = ' + N((four ? 2 : 1.5) * a) + ' (cm); Sxq = ' + N((four ? 2 : 1.5) * a) + DOT + d + ' = ' + v + ' (cm²).', CM2);
+      },
+      function (R) {
+        const a = R.int(3, 12), h = 3 * R.int(2, 6);
+        return Q(pyrFig(true, a + ' cm', 'h', '') + '<p>Hình chóp tứ giác đều có cạnh đáy ' + a + ' cm, chiều cao ' + h + ' cm. Tính thể tích.</p>', a * a * h / 3, 'Đáy là hình vuông.', 'V = ' + a + '²' + DOT + h + DIV + '3 = ' + (a * a * h / 3) + ' (cm³).', CM3);
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(3, 12), h = R.int(3, 15);
+        return Q('Hình chóp tứ giác đều có thể tích ' + N(a * a * h) + ' cm³ và cạnh đáy ' + a + ' cm. Tính chiều cao của hình chóp.', 3 * h, 'h = 3 · V : diện tích đáy.', '3 · ' + N(a * a * h) + DIV + (a * a) + ' = ' + (3 * h) + ' (cm).', CM);
+      },
+      function (R) {
+        const a = R.int(2, 6), d = R.int(3, 8), p = R.pick([50000, 80000, 100000]);
+        return Q('Một chiếc lều có dạng hình chóp tứ giác đều, cạnh đáy ' + a + ' m, trung đoạn ' + d + ' m. Người ta phủ bạt bốn mặt bên và cả mặt đáy (coi mép nối không đáng kể). Giá vải bạt là ' + N(p) + ' đồng mỗi mét vuông. Tiền mua vải bạt là bao nhiêu đồng?', (2 * a * d + a * a) * p, 'Tính diện tích xung quanh cộng diện tích đáy.', 'Diện tích = 2 · ' + a + DOT + d + ' + ' + a + '² = ' + (2 * a * d + a * a) + ' (m²); tiền = ' + (2 * a * d + a * a) + DOT + N(p) + ' = ' + N((2 * a * d + a * a) * p) + ' (đồng).', { unit: 'đồng' });
+      }
+    ]
+  });
+
+  const CHARTS = ['Biểu đồ đoạn thẳng', 'Biểu đồ hình quạt tròn', 'Biểu đồ cột kép', 'Biểu đồ tranh'];
+  skill8('du-lieu-8', 'Thu thập, biểu diễn và phân tích dữ liệu', [
+    'Biểu đồ đoạn thẳng phù hợp với số liệu thay đổi theo thời gian; biểu đồ hình quạt tròn phù hợp với tỉ lệ phần trăm của các phần trong toàn thể; biểu đồ cột kép phù hợp để so sánh hai bộ dữ liệu cùng loại.',
+    'Dữ liệu có thể thu thập trực tiếp (quan sát, phỏng vấn, làm thí nghiệm) hoặc gián tiếp (sách báo, Internet).',
+    'Khi phân tích số liệu, thường tính tổng, hiệu, tỉ số phần trăm để so sánh.'
+  ], {
+    1: [
+      function (R) {
+        const t = R.pick([['nhiệt độ của một ngày theo từng giờ', 0], ['số khách tham quan qua các tháng trong năm để thấy xu hướng tăng, giảm', 0], ['tỉ lệ phần trăm các loại sách trong thư viện', 1], ['tỉ lệ phần trăm các khoản chi tiêu của gia đình', 1], ['số huy chương vàng và bạc của bốn đội để so sánh', 2], ['số học sinh nam và số học sinh nữ của bốn lớp để so sánh', 2]]);
+        return mc(R, CHARTS[t[1]], CHARTS.filter(function (_, i) { return i !== t[1]; }), 'Muốn biểu diễn ' + t[0] + ', loại biểu đồ nào thích hợp nhất?', 'Dữ liệu theo thời gian, tỉ lệ các phần, hay so sánh hai bộ dữ liệu?', CHARTS[t[1]] + ' thích hợp nhất với loại dữ liệu này.');
+      },
+      function (R) {
+        const a = R.sample(['Đo chiều cao các bạn trong tổ', 'Phỏng vấn các bạn trong lớp', 'Gieo xúc xắc và ghi kết quả'], 1)[0], b = ['Tra số liệu dân số trên Internet', 'Đọc số liệu trong niên giám thống kê', 'Lấy số liệu từ một bài báo'];
+        return mc(R, a, b, 'Cách nào sau đây là thu thập dữ liệu trực tiếp?', 'Trực tiếp nghĩa là tự quan sát, đo, hỏi hoặc làm thí nghiệm.', a + ' là tự mình thu thập dữ liệu nên là cách trực tiếp.');
+      }
+    ],
+    2: [
+      function (R) {
+        const cats = ['8A', '8B', '8C'], u = cats.map(function () { return R.int(10, 30); }), w = cats.map(function () { return R.int(10, 30); }), i = R.int(0, 1);
+        return Q(barSVG('Số cuốn sách quyên góp trong hai đợt', cats, [u, w], ['Đợt 1', 'Đợt 2']) + '<p>Đợt ' + (i + 1) + ' cả ba lớp quyên góp được bao nhiêu cuốn sách?</p>', sum(i ? w : u), 'Cộng các cột của đợt ' + (i + 1) + '.', (i ? w : u).join(' + ') + ' = ' + sum(i ? w : u) + '.', { unit: 'cuốn' });
+      },
+      function (R) {
+        const tot = R.pick([40, 100, 200]), v = splitTotal(R, 4, tot, tot / 10, tot / 20), i = R.int(0, 3);
+        return Q(barSVG('Số học sinh chọn các câu lạc bộ', ['Toán', 'Văn', 'Anh', 'Tin'], [v]) + '<p>Số học sinh chọn câu lạc bộ ' + ['Toán', 'Văn', 'Anh', 'Tin'][i] + ' chiếm bao nhiêu phần trăm tổng số học sinh?</p>', v[i] / tot * 100, 'Tính tổng số học sinh trước.', 'Tổng: ' + v.join(' + ') + ' = ' + tot + '; ' + fR(v[i], tot) + ' · 100% = ' + N(v[i] / tot * 100) + '%.', { unit: '%' });
+      }
+    ],
+    3: [
+      function (R) {
+        let v, p, i; do { v = [R.int(2, 9), R.int(2, 9), R.int(2, 9), R.int(2, 9)].map(function (x) { return x * 20; }); i = R.int(1, 3); p = (v[i] - v[i - 1]) / v[i - 1] * 100; } while (p === 0 || p !== Math.round(p));
+        const c = ['2022', '2023', '2024', '2025'];
+        return Q(lineSVG('Số cây trồng được mỗi năm', c, v, 20) + '<p>Số cây trồng năm ' + c[i] + ' ' + (p > 0 ? 'tăng' : 'giảm') + ' bao nhiêu phần trăm so với năm ' + c[i - 1] + '?</p>', Math.abs(p), 'Lấy phần chênh lệch chia cho số cây của năm ' + c[i - 1] + '.', '|' + v[i] + ' − ' + v[i - 1] + '|' + DIV + v[i - 1] + ' · 100% = ' + Math.abs(p) + '%.', { unit: '%' });
+      }
+    ]
+  });
+
+  /* ===== Lớp 9 ===== */
+  const cnt = function (list, x) { return list.filter(function (y) { return y === x; }).length; };
+  const freqRow = function (title, h1, xs, h2, ms) { return tableHTML(title, [h1].concat(xs.map(String)), [[h2].concat(ms.map(String))]); };
+  const SCORES = [5, 6, 7, 8, 9, 10];
+  skill9('tan-so', 'Bảng tần số và biểu đồ tần số', [
+    'Tần số của một giá trị là số lần giá trị đó xuất hiện trong mẫu dữ liệu.',
+    'Bảng tần số gồm hai dòng (hoặc hai cột): các giá trị và tần số tương ứng. Tổng các tần số bằng cỡ mẫu N.',
+    'Biểu đồ tần số thường vẽ dạng cột hoặc dạng đoạn thẳng.'
+  ], {
+    1: [
+      function (R) {
+        const xs = R.sample(SCORES, 4), list = xs.concat(range(1, 11).map(function () { return R.pick(xs); })), x = R.pick(xs), m = cnt(list, x), l = R.shuffle(list);
+        return Q('Điểm kiểm tra của ' + l.length + ' học sinh: ' + l.join('; ') + '. Tìm tần số của điểm ' + x + '.', m, 'Đếm số lần xuất hiện của điểm ' + x + '.', 'Điểm ' + x + ' xuất hiện ' + m + ' lần nên tần số là ' + m + '.');
+      },
+      function (R) {
+        const ms = SCORES.map(function () { return R.int(1, 9); });
+        return Q(freqRow('Điểm kiểm tra Toán của lớp 9A', 'Điểm', SCORES, 'Tần số', ms) + '<p>Lớp 9A có bao nhiêu học sinh làm bài kiểm tra?</p>', sum(ms), 'Cộng tất cả các tần số.', ms.join(' + ') + ' = ' + sum(ms) + '.', { unit: 'học sinh' });
+      }
+    ],
+    2: [
+      function (R) {
+        const ms = SCORES.map(function () { return R.int(2, 9); }), i = R.int(0, 5), n = sum(ms);
+        return Q(freqRow('Điểm kiểm tra của ' + n + ' học sinh', 'Điểm', SCORES, 'Tần số', ms.map(function (m, j) { return j === i ? 'x' : m; })) + '<p>Tìm x.</p>', ms[i], 'Tổng các tần số bằng ' + n + '.', 'x = ' + n + ' − (' + ms.filter(function (_, j) { return j !== i; }).join(' + ') + ') = ' + ms[i] + '.');
+      },
+      function (R) {
+        const ms = SCORES.map(function () { return R.int(1, 10); }), k = R.pick([7, 8, 9]), v = sum(ms.slice(SCORES.indexOf(k)));
+        return Q(barSVG('Biểu đồ tần số điểm kiểm tra', SCORES.map(String), [ms]) + '<p>Có bao nhiêu học sinh đạt từ ' + k + ' điểm trở lên?</p>', v, 'Cộng tần số của các điểm từ ' + k + ' đến 10.', ms.slice(SCORES.indexOf(k)).join(' + ') + ' = ' + v + '.', { unit: 'học sinh' });
+      }
+    ],
+    3: [
+      function (R) {
+        const a = R.int(2, 8), k = R.int(2, 3), o = [R.int(3, 9), R.int(3, 9), R.int(3, 9)], n = sum(o) + a * (k + 1);
+        return Q(freqRow('Số bàn thắng trong ' + n + ' trận đấu', 'Số bàn thắng', [0, 1, 2, 3, 4], 'Tần số', [o[0], o[1], 'm', o[2], 'n']) + '<p>Biết tần số m gấp ' + k + ' lần tần số n. Tìm m.</p>', a * k, 'Tính m + n từ tổng các tần số.', 'm + n = ' + n + ' − (' + o.join(' + ') + ') = ' + (a * (k + 1)) + '. Vì m = ' + k + 'n nên n = ' + a + ', m = ' + (a * k) + '.');
+      },
+      function (R) {
+        const ms = [0, 1, 2, 3, 4].map(function () { return R.int(1, 8); }), v = sum(ms.map(function (m, i) { return m * i; }));
+        return Q(freqRow('Số bàn thắng của mỗi trận đấu', 'Số bàn thắng', [0, 1, 2, 3, 4], 'Tần số', ms) + '<p>Tổng số bàn thắng của tất cả các trận là bao nhiêu?</p>', v, 'Nhân mỗi giá trị với tần số của nó rồi cộng lại.', ms.map(function (m, i) { return i + DOT + m; }).join(' + ') + ' = ' + v + '.', { unit: 'bàn' });
+      }
+    ]
+  });
+
+  const LV9 = ['Tốt', 'Khá', 'Đạt', 'Chưa đạt'];
+  const pctData = function (R) { const n = R.pick([20, 40, 50, 100, 200]), st = n === 50 ? 1 : n / 20, v = splitTotal(R, 4, n, 2, st); return { n: n, v: v, f: v.map(function (x) { return fix(x / n * 100); }) }; };
+  skill9('tan-so-tuong-doi', 'Tần số tương đối và biểu đồ tần số tương đối', [
+    'Tần số tương đối của giá trị x là f = ' + fR('m', 'N') + ' · 100%, với m là tần số của x, N là cỡ mẫu.',
+    'Tổng các tần số tương đối bằng 100%.',
+    'Biểu đồ tần số tương đối thường có dạng hình quạt tròn hoặc dạng cột. Phần có tần số tương đối f% ứng với cung f · 3,6°.'
+  ], {
+    1: [
+      function (R) {
+        const D = pctData(R), i = R.int(0, 3);
+        return Q('Trong ' + D.n + ' học sinh được khảo sát có ' + D.v[i] + ' học sinh xếp loại “' + LV9[i] + '”. Tính tần số tương đối của loại “' + LV9[i] + '”.', D.f[i], 'Lấy tần số chia cho cỡ mẫu rồi nhân 100%.', fR(D.v[i], D.n) + ' · 100% = ' + N(D.f[i]) + '%.', { unit: '%' });
+      },
+      function (R) {
+        const p = piePct(R), i = R.int(0, 3);
+        return Q(pieSVG('Biểu đồ tần số tương đối kết quả rèn luyện', LV9, p, p.map(function (x, j) { return j === i ? '?' : x + '%'; })) + '<p>Tính tần số tương đối của loại “' + LV9[i] + '”.</p>', p[i], 'Tổng các tần số tương đối bằng 100%.', '100% − ' + p.filter(function (_, j) { return j !== i; }).map(function (x) { return x + '%'; }).join(' − ') + ' = ' + p[i] + '%.', { unit: '%' });
+      }
+    ],
+    2: [
+      function (R) {
+        const D = pctData(R), i = R.int(0, 3);
+        return Q(freqRow('Kết quả học tập của học sinh', 'Loại', LV9, 'Tần số', D.v) + '<p>Tính tần số tương đối của loại “' + LV9[i] + '”.</p>', D.f[i], 'Tính cỡ mẫu trước.', 'N = ' + D.v.join(' + ') + ' = ' + D.n + '; f = ' + fR(D.v[i], D.n) + ' · 100% = ' + N(D.f[i]) + '%.', { unit: '%' });
+      },
+      function (R) {
+        const p = piePct(R), n = R.pick([200, 400, 500, 600, 800]), i = R.int(0, 3);
+        return Q(freqRow('Kết quả khảo sát ' + n + ' học sinh', 'Loại', LV9, 'Tần số tương đối', p.map(function (x) { return x + '%'; })) + '<p>Có bao nhiêu học sinh thuộc loại “' + LV9[i] + '”?</p>', n * p[i] / 100, 'Tần số = cỡ mẫu · tần số tương đối.', n + DOT + p[i] + '% = ' + (n * p[i] / 100) + '.', { unit: 'học sinh' });
+      }
+    ],
+    3: [
+      function (R) {
+        const p = piePct(R), i = R.int(0, 3), n = 20 * R.int(5, 20);
+        return Q('Trong một cuộc khảo sát có ' + (n * p[i] / 100) + ' học sinh chọn môn bóng đá, chiếm tần số tương đối ' + p[i] + '%. Có tất cả bao nhiêu học sinh được khảo sát?', n, 'N = m : f.', (n * p[i] / 100) + DIV + p[i] + '% = ' + n + '.', { unit: 'học sinh' });
+      },
+      function (R) {
+        const D = pctData(R), i = R.int(0, 3);
+        return Q(freqRow('Kết quả rèn luyện của học sinh', 'Loại', LV9, 'Tần số', D.v) + '<p>Vẽ biểu đồ hình quạt tròn cho dữ liệu trên. Hình quạt biểu diễn loại “' + LV9[i] + '” có góc ở tâm bao nhiêu độ?</p>', fix(D.v[i] / D.n * 360), 'Góc ở tâm = 360° · tần số tương đối.', 'N = ' + D.n + '; 360° · ' + fR(D.v[i], D.n) + ' = ' + N(D.v[i] / D.n * 360) + '°.', DEG);
+      }
+    ]
+  });
+
+  const grp = function (a, b) { return '[' + a + '; ' + b + ')'; };
+  const grpData = function (R) { const o = R.pick([[30, 5], [35, 5], [40, 5], [30, 10], [140, 5], [145, 5], [150, 5]]), a = o[0], w = o[1], g = range(0, 4).map(function (i) { return [a + i * w, a + (i + 1) * w]; }); return { w: w, a: a, g: g, t: a > 100 ? ['Chiều cao', 'cm', 'chiều cao'] : ['Cân nặng', 'kg', 'cân nặng'] }; };
+  skill9('ghep-nhom', 'Bảng tần số, tần số tương đối ghép nhóm', [
+    'Nhóm [a; b) gồm các giá trị x thỏa mãn a ≤ x ' + LT + ' b: lấy đầu mút trái, không lấy đầu mút phải.',
+    'Độ dài của nhóm [a; b) là b − a; giá trị đại diện của nhóm là (a + b) : 2.',
+    'Tần số của nhóm là số giá trị của mẫu dữ liệu thuộc nhóm đó.'
+  ], {
+    1: [
+      function (R) {
+        const D = grpData(R), i = R.int(0, 4), x = R.chance(0.5) && i ? D.g[i][0] : D.g[i][0] + R.int(1, D.w - 1), ok = grp(D.g[i][0], D.g[i][1]);
+        return mc(R, ok, R.sample(D.g.map(function (g) { return grp(g[0], g[1]); }).filter(function (s) { return s !== ok; }), 3), 'Mẫu dữ liệu được chia thành các nhóm ' + D.g.map(function (g) { return grp(g[0], g[1]); }).join(', ') + '. Giá trị ' + x + ' thuộc nhóm nào?', 'Nhóm [a; b) lấy a nhưng không lấy b.', D.g[i][0] + ' ≤ ' + x + ' ' + LT + ' ' + D.g[i][1] + ' nên ' + x + ' thuộc nhóm ' + ok + '.');
+      },
+      function (R) {
+        const D = grpData(R), g = R.pick(D.g);
+        return R.chance(0.5) ? Q('Tính độ dài của nhóm ' + grp(g[0], g[1]) + '.', D.w, 'Lấy đầu mút phải trừ đầu mút trái.', g[1] + ' − ' + g[0] + ' = ' + D.w + '.')
+          : Q('Tìm giá trị đại diện của nhóm ' + grp(g[0], g[1]) + '.', (g[0] + g[1]) / 2, 'Giá trị đại diện là trung bình cộng của hai đầu mút.', '(' + g[0] + ' + ' + g[1] + ') : 2 = ' + N((g[0] + g[1]) / 2) + '.');
+      }
+    ],
+    2: [
+      function (R) {
+        const D = grpData(R), l = range(1, 14).map(function () { return R.int(D.a, D.a + 5 * D.w - 1); }), g = R.pick(D.g);
+        l.push(g[0]); if (g[1] < D.a + 5 * D.w) l.push(g[1]);
+        const s = R.shuffle(l), v = s.filter(function (x) { return x >= g[0] && x < g[1]; });
+        return Q(D.t[0] + ' (' + D.t[1] + ') của ' + s.length + ' học sinh: ' + s.join('; ') + '. Tìm tần số của nhóm ' + grp(g[0], g[1]) + '.', v.length, 'Đếm các số x thỏa mãn ' + g[0] + ' ≤ x ' + LT + ' ' + g[1] + '.', 'Các giá trị thuộc nhóm: ' + v.slice().sort(function (a, b) { return a - b; }).join('; ') + '. Tần số là ' + v.length + '.');
+      },
+      function (R) {
+        const D = grpData(R), n = R.pick([20, 40, 50]), v = splitTotal(R, 5, n, 2, n === 40 ? 2 : 1), i = R.int(0, 4);
+        return Q(tableHTML(D.t[0] + ' của ' + n + ' học sinh', [D.t[0] + ' (' + D.t[1] + ')', 'Tần số'], D.g.map(function (g, j) { return [grp(g[0], g[1]), String(v[j])]; })) + '<p>Tính tần số tương đối của nhóm ' + grp(D.g[i][0], D.g[i][1]) + '.</p>', fix(v[i] / n * 100), 'Lấy tần số của nhóm chia cho ' + n + '.', fR(v[i], n) + ' · 100% = ' + N(v[i] / n * 100) + '%.', { unit: '%' });
+      }
+    ],
+    3: [
+      function (R) {
+        const D = grpData(R), n = R.pick([20, 40, 50]), v = splitTotal(R, 5, n, 2, n === 40 ? 2 : 1), i = R.int(1, 4), s = sum(v.slice(i));
+        return Q(tableHTML(D.t[0] + ' của học sinh khối 9 được khảo sát', [D.t[0] + ' (' + D.t[1] + ')', 'Tần số'], D.g.map(function (g, j) { return [grp(g[0], g[1]), String(v[j])]; })) + '<p>Tỉ lệ học sinh có ' + D.t[2] + ' từ ' + D.g[i][0] + ' ' + D.t[1] + ' trở lên là bao nhiêu phần trăm?</p>', fix(s / n * 100), 'Cộng tần số của các nhóm từ ' + D.g[i][0] + ' trở lên rồi chia cho cỡ mẫu.', 'Cỡ mẫu: ' + n + '. Số học sinh: ' + v.slice(i).join(' + ') + ' = ' + s + '; ' + fR(s, n) + ' · 100% = ' + N(s / n * 100) + '%.', { unit: '%' });
+      },
+      function (R) {
+        const D = grpData(R), n = R.pick([200, 300, 400]), p = splitTotal(R, 5, 100, 5, 5), i = R.int(0, 3);
+        return Q(tableHTML(D.t[0] + ' của ' + n + ' học sinh', [D.t[0] + ' (' + D.t[1] + ')', 'Tần số tương đối'], D.g.map(function (g, j) { return [grp(g[0], g[1]), p[j] + '%']; })) + '<p>Có bao nhiêu học sinh có ' + D.t[2] + ' dưới ' + D.g[i][1] + ' ' + D.t[1] + '?</p>', n * sum(p.slice(0, i + 1)) / 100, 'Cộng tần số tương đối của các nhóm dưới ' + D.g[i][1] + '.', 'Tổng tần số tương đối: ' + sum(p.slice(0, i + 1)) + '%; ' + n + DOT + sum(p.slice(0, i + 1)) + '% = ' + (n * sum(p.slice(0, i + 1)) / 100) + '.', { unit: 'học sinh' });
+      }
+    ]
+  });
+
+  skill9('khong-gian-mau', 'Phép thử ngẫu nhiên và không gian mẫu', [
+    'Phép thử ngẫu nhiên là phép thử không biết trước kết quả nhưng liệt kê được tất cả các kết quả có thể.',
+    'Không gian mẫu, kí hiệu Ω, là tập hợp tất cả các kết quả có thể của phép thử.',
+    'Để liệt kê đầy đủ, có thể lập bảng hoặc vẽ sơ đồ cây. Ví dụ, gieo hai con xúc xắc khác nhau có 6 · 6 = 36 kết quả.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.int(4, 15);
+        return Q('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ đánh số từ 1 đến ' + n + '. Không gian mẫu có bao nhiêu phần tử?', n, 'Mỗi thẻ là một kết quả.', 'Ω = {1; 2; …; ' + n + '} có ' + n + ' phần tử.');
+      },
+      function (R) {
+        const t = R.pick([['Tung một đồng xu hai lần liên tiếp', 4, '2 · 2'], ['Gieo một con xúc xắc hai lần liên tiếp', 36, '6 · 6'], ['Tung một đồng xu và gieo một con xúc xắc', 12, '2 · 6'], ['Tung một đồng xu ba lần liên tiếp', 8, '2 · 2 · 2']]);
+        return Q(t[0] + '. Không gian mẫu có bao nhiêu phần tử?', t[1], 'Lập bảng hoặc vẽ sơ đồ cây.', t[2] + ' = ' + t[1] + ' kết quả.');
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(2, 7), b = R.int(2, 7);
+        return Q('Hộp thứ nhất có ' + a + ' thẻ đánh số từ 1 đến ' + a + ', hộp thứ hai có ' + b + ' thẻ đánh số từ 1 đến ' + b + '. Rút ngẫu nhiên từ mỗi hộp một thẻ. Không gian mẫu có bao nhiêu phần tử?', a * b, 'Mỗi thẻ ở hộp thứ nhất ghép được với mọi thẻ ở hộp thứ hai.', a + DOT + b + ' = ' + (a * b) + ' kết quả.');
+      }
+    ],
+    3: [
+      function (R) {
+        const n = R.int(3, 8);
+        return Q('Một hộp có ' + n + ' thẻ đánh số từ 1 đến ' + n + '. Rút ngẫu nhiên lần lượt hai thẻ, thẻ rút ra lần đầu không trả lại hộp. Không gian mẫu (có kể thứ tự rút) có bao nhiêu phần tử?', n * (n - 1), 'Lần đầu có ' + n + ' cách, lần sau còn ' + (n - 1) + ' cách.', n + DOT + (n - 1) + ' = ' + (n * (n - 1)) + ' kết quả.');
+      },
+      function (R) {
+        const n = R.int(3, 8);
+        return Q('Chọn ngẫu nhiên cùng lúc hai bạn trong một nhóm có ' + n + ' bạn (không kể thứ tự). Không gian mẫu có bao nhiêu phần tử?', n * (n - 1) / 2, 'Mỗi cặp được đếm hai lần nếu kể thứ tự.', n + DOT + (n - 1) + DIV + '2 = ' + (n * (n - 1) / 2) + ' kết quả.');
+      }
+    ]
+  });
+
+  const DICE2 = [].concat.apply([], range(1, 6).map(function (a) { return range(1, 6).map(function (b) { return [a, b]; }); }));
+  skill9('xac-suat-9', 'Xác suất của biến cố liên quan tới phép thử', [
+    'Nếu các kết quả của phép thử là đồng khả năng thì P(E) = (số kết quả thuận lợi cho E) : (số phần tử của không gian mẫu).',
+    'Các bước: liệt kê không gian mẫu, kiểm tra tính đồng khả năng, đếm số kết quả thuận lợi, rồi lập tỉ số.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.pick([10, 12, 15, 20]), e = R.pick(EV(n)), v = range(1, n).filter(e[1]);
+        return prob('Rút ngẫu nhiên một thẻ từ hộp có ' + n + ' thẻ đánh số từ 1 đến ' + n + '. Tính xác suất của biến cố “Số ghi trên thẻ ' + e[0] + '”.', v.length, n, 'Không gian mẫu có ' + n + ' phần tử.', 'Có ' + v.length + ' kết quả thuận lợi: ' + v.join('; ') + '. ');
+      }
+    ],
+    2: [
+      function (R) {
+        const t = R.pick([['Có đúng một lần xuất hiện mặt sấp', 2, 4, 'hai', 'SN, NS'], ['Cả hai lần đều xuất hiện mặt ngửa', 1, 4, 'hai', 'NN'], ['Có ít nhất một lần xuất hiện mặt sấp', 3, 4, 'hai', 'SS, SN, NS'], ['Có đúng hai lần xuất hiện mặt sấp', 3, 8, 'ba', 'SSN, SNS, NSS'], ['Có ít nhất một lần xuất hiện mặt sấp', 7, 8, 'ba', 'mọi kết quả trừ NNN'], ['Cả ba lần xuất hiện cùng một mặt', 2, 8, 'ba', 'SSS, NNN']]);
+        return prob('Tung một đồng xu cân đối ' + t[3] + ' lần liên tiếp. Tính xác suất của biến cố “' + t[0] + '”.', t[1], t[2], 'Không gian mẫu có ' + t[2] + ' phần tử.', 'Các kết quả thuận lợi: ' + t[4] + ' (' + t[1] + ' kết quả). ');
+      },
+      function (R) {
+        const s = R.int(2, 12), v = DICE2.filter(function (p) { return p[0] + p[1] === s; });
+        return prob('Gieo đồng thời hai con xúc xắc cân đối. Tính xác suất của biến cố “Tổng số chấm bằng ' + s + '”.', v.length, 36, 'Không gian mẫu có 36 phần tử.', 'Các kết quả thuận lợi: ' + v.map(function (p) { return '(' + p[0] + '; ' + p[1] + ')'; }).join(', ') + '. ');
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.pick([['Tích số chấm là số lẻ', function (a, b) { return a * b % 2 === 1; }], ['Hai con xúc xắc có số chấm bằng nhau', function (a, b) { return a === b; }], ['Tổng số chấm không nhỏ hơn 10', function (a, b) { return a + b >= 10; }], ['Tổng số chấm nhỏ hơn 5', function (a, b) { return a + b < 5; }], ['Có ít nhất một mặt 6 chấm', function (a, b) { return a === 6 || b === 6; }], ['Tổng số chấm chia hết cho 5', function (a, b) { return (a + b) % 5 === 0; }], ['Số chấm trên hai con xúc xắc hơn kém nhau 1', function (a, b) { return Math.abs(a - b) === 1; }]]);
+        const k = DICE2.filter(function (p) { return t[1](p[0], p[1]); }).length;
+        return prob('Gieo đồng thời hai con xúc xắc cân đối. Tính xác suất của biến cố “' + t[0] + '”.', k, 36, 'Lập bảng 6 · 6 rồi đếm các ô thỏa mãn.', 'Có ' + k + ' kết quả thuận lợi trong 36 kết quả. ');
+      },
+      function (R) {
+        const a = R.int(2, 4), b = R.int(2, 4), n = a + b, tot = n * (n - 1) / 2;
+        return prob('Một nhóm có ' + a + ' bạn nam và ' + b + ' bạn nữ. Chọn ngẫu nhiên hai bạn. Tính xác suất để chọn được một bạn nam và một bạn nữ.', a * b, tot, 'Đếm số cách chọn hai bạn bất kì (không kể thứ tự).', 'Có ' + n + DOT + (n - 1) + DIV + '2 = ' + tot + ' cách chọn hai bạn, trong đó có ' + a + DOT + b + ' = ' + (a * b) + ' cách chọn một nam, một nữ. ');
+      }
+    ]
+  });
+
+  /* Đường tròn tâm O; điểm đặt theo góc (độ) trên hình */
+  const cPt = function (deg, r) { const a = deg * Math.PI / 180; return [130 + r * Math.cos(a), 105 + r * Math.sin(a)]; };
+  const circFig = function (pts, segs, extra, label) {
+    let s = gE([130, 105], 80, 80, 'fg') + gD([130, 105]);
+    const P = {}; Object.keys(pts).forEach(function (k) { P[k] = cPt(pts[k], 80); s += gT(cPt(pts[k], 95), k); }); P.O = [130, 105];
+    segs.forEach(function (e) { s += gL(P[e[0]], P[e[1]]); });
+    return geo(260, 215, s + (extra ? extra(P) : ''), label);
+  };
+  /* Góc nội tiếp AMB có số đo a (độ), cung AB nằm phía dưới */
+  const insFig = function (a, central) { return circFig({ A: 90 + a, B: 90 - a, M: -75 }, central ? ['MA', 'MB', 'OA', 'OB'] : ['MA', 'MB'], function (P) { return gT(central ? (a < 45 ? [143, 98] : [130, 91]) : [137, 122], 'O') + gA(P.M, P.A, P.B, ''); }, 'Đường tròn tâm O, góc nội tiếp AMB'); };
+  skill9('goc-noi-tiep', 'Góc nội tiếp', [
+    'Góc nội tiếp là góc có đỉnh nằm trên đường tròn và hai cạnh chứa hai dây cung của đường tròn đó.',
+    'Số đo góc nội tiếp bằng nửa số đo của cung bị chắn.',
+    'Các góc nội tiếp cùng chắn một cung thì bằng nhau. Góc nội tiếp chắn cung nhỏ bằng nửa góc ở tâm chắn cùng cung. Góc nội tiếp chắn nửa đường tròn là góc vuông.'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(20, 80);
+        return Q(insFig(a, true) + '<p>Góc ở tâm AOB có số đo ' + (2 * a) + '°. Tính số đo góc nội tiếp AMB chắn cung nhỏ AB.</p>', a, 'Góc nội tiếp bằng nửa góc ở tâm cùng chắn một cung.', 'Góc AMB = ' + (2 * a) + '° : 2 = ' + a + '°.', DEG);
+      },
+      function (R) {
+        return Q('Cho đường tròn đường kính AB. Điểm M nằm trên đường tròn (M khác A và B). Góc AMB có số đo bao nhiêu độ?', 90, 'Góc AMB chắn nửa đường tròn.', 'Góc nội tiếp chắn nửa đường tròn là góc vuông: 90°.', DEG);
+      }
+    ],
+    2: [
+      function (R) {
+        const a = R.int(20, 80);
+        return Q(insFig(a, false) + '<p>Góc nội tiếp AMB = ' + a + '° chắn cung nhỏ AB. Tính số đo cung nhỏ AB.</p>', 2 * a, 'Số đo cung bằng hai lần góc nội tiếp chắn cung đó.', 'Số đo cung nhỏ AB = 2 · ' + a + '° = ' + (2 * a) + '°.', DEG);
+      },
+      function (R) {
+        const a = R.int(15, 75);
+        return Q('Cho đường tròn đường kính AB và điểm C trên đường tròn. Biết góc ABC = ' + a + '°. Tính số đo góc BAC.', 90 - a, 'Góc ACB = 90°.', 'Tam giác ABC vuông tại C nên góc BAC = 90° − ' + a + '° = ' + (90 - a) + '°.', DEG);
+      }
+    ],
+    3: [
+      function (R) {
+        const b = R.int(30, 80);
+        return Q('Cho tam giác nhọn ABC nội tiếp đường tròn (O). Biết góc BAC = ' + b + '°. Tính số đo góc OBC.', 90 - b, 'Tính góc ở tâm BOC, rồi dùng tam giác OBC cân tại O.', 'Góc BOC = 2 · ' + b + '° = ' + (2 * b) + '°; góc OBC = (180° − ' + (2 * b) + '°) : 2 = ' + (90 - b) + '°.', DEG);
+      },
+      function (R) {
+        const a = R.int(20, 60), c = R.int(20, 60);
+        return Q('Trên đường tròn (O) lấy bốn điểm A, B, C, D theo thứ tự đó. Hai dây AC và BD cắt nhau tại I. Biết góc ACB = ' + a + '°, góc CBD = ' + c + '°. Tính số đo góc AIB.', a + c, 'Góc AIB là góc ngoài của tam giác IBC.', 'Góc AIB = góc ICB + góc IBC = ' + a + '° + ' + c + '° = ' + (a + c) + '°.', DEG);
+      }
+    ]
+  });
+
+  const S3 = function (a, b) { return red(F(a, b)); };
+  const k3 = function (f) { return f.d === 1 ? (f.n === 1 ? '' : f.n) + rt(3) : fR((f.n === 1 ? '' : f.n) + rt(3), f.d); };
+  skill9('duong-tron-ngoai-noi', 'Đường tròn ngoại tiếp, nội tiếp tam giác', [
+    'Đường tròn ngoại tiếp tam giác đi qua ba đỉnh; tâm là giao điểm của ba đường trung trực.',
+    'Đường tròn nội tiếp tam giác tiếp xúc với ba cạnh; tâm là giao điểm của ba đường phân giác.',
+    'Tam giác vuông: tâm đường tròn ngoại tiếp là trung điểm cạnh huyền, bán kính bằng nửa cạnh huyền.',
+    'Tam giác đều cạnh a: bán kính đường tròn ngoại tiếp R = ' + fR('a' + rt(3), 3) + ', bán kính đường tròn nội tiếp r = ' + fR('a' + rt(3), 6) + '.'
+  ], {
+    1: [
+      function (R) {
+        const ng = R.chance(0.5), o = ['Ba đường trung trực', 'Ba đường phân giác', 'Ba đường cao', 'Ba đường trung tuyến'], c = o[ng ? 0 : 1];
+        return mc(R, c, o.filter(function (x) { return x !== c; }), 'Tâm đường tròn ' + (ng ? 'ngoại tiếp' : 'nội tiếp') + ' của tam giác là giao điểm của ba đường nào?', ng ? 'Tâm cách đều ba đỉnh.' : 'Tâm cách đều ba cạnh.', 'Tâm cách đều ba ' + (ng ? 'đỉnh' : 'cạnh') + ' nên là giao điểm của ' + c.toLowerCase() + '.');
+      },
+      function (R) {
+        const x = R.int(5, 40);
+        return Q('Tam giác ABC vuông tại A có BC = ' + x + ' cm. Tính bán kính đường tròn ngoại tiếp tam giác ABC.', x / 2, 'Bán kính bằng nửa cạnh huyền.', 'R = BC : 2 = ' + N(x / 2) + ' (cm).', CM);
+      }
+    ],
+    2: [
+      function (R) {
+        const t = R.pick(TRIPLES);
+        return Q('Tam giác ABC vuông tại A có AB = ' + t[0] + ' cm, AC = ' + t[1] + ' cm. Tính bán kính đường tròn ngoại tiếp tam giác.', t[2] / 2, 'Tính cạnh huyền trước.', 'BC = √' + ol(t[0] + '² + ' + t[1] + '²') + ' = ' + t[2] + ' (cm); R = ' + N(t[2] / 2) + ' (cm).', CM);
+      },
+      function (R) {
+        const a = R.int(1, 8) * R.pick([2, 3]), ng = R.chance(0.5), f = S3(a, ng ? 3 : 6), w = distinctWrongs(k3(f), [k3(S3(a, ng ? 6 : 3)), k3(S3(a, 2)), k3(S3(a, 1))], function () { return k3(S3(a * R.int(2, 9), 6)); }, 3), c = function (s) { return s + ' cm'; };
+        return mc(R, c(k3(f)), w.map(c), 'Tam giác đều có cạnh ' + a + ' cm. Bán kính đường tròn ' + (ng ? 'ngoại tiếp' : 'nội tiếp') + ' tam giác bằng bao nhiêu?', ng ? 'R = a√3 : 3.' : 'r = a√3 : 6.', (ng ? 'R' : 'r') + ' = ' + fR(a + rt(3), ng ? 3 : 6) + (k3(f) === fR(a + rt(3), ng ? 3 : 6) ? '' : ' = ' + k3(f)) + ' (cm).');
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.pick(TRIPLES), r = (t[0] + t[1] - t[2]) / 2;
+        return Q('Tam giác vuông có hai cạnh góc vuông dài ' + t[0] + ' cm và ' + t[1] + ' cm. Tính bán kính đường tròn nội tiếp tam giác.', r, 'Diện tích tam giác = (chu vi : 2) · r.', 'Cạnh huyền ' + t[2] + ' cm; chu vi ' + sum(t) + ' cm; diện tích ' + (t[0] * t[1] / 2) + ' cm². r = 2 · ' + (t[0] * t[1] / 2) + DIV + sum(t) + ' = ' + r + ' (cm).', CM);
+      },
+      function (R) {
+        const a = R.int(35, 85);
+        return Q('Đường tròn tâm I nội tiếp tam giác ABC. Biết góc BAC = ' + (2 * Math.floor(a / 2)) + '°. Tính số đo góc BIC.', 90 + Math.floor(a / 2), 'BI, CI là các tia phân giác của góc B và góc C.', 'Góc IBC + góc ICB = (180° − ' + (2 * Math.floor(a / 2)) + '°) : 2 = ' + (90 - Math.floor(a / 2)) + '°; góc BIC = ' + (90 + Math.floor(a / 2)) + '°.', DEG);
+      }
+    ]
+  });
+
+  const quadFig = function (lab) { return circFig({ A: -120, B: -25, C: 55, D: 160 }, ['AB', 'BC', 'CD', 'DA'], function (P) { return gT([116, 105], 'O') + (lab ? gA(P.A, P.D, P.B, lab) : ''); }, 'Tứ giác ABCD nội tiếp đường tròn tâm O'); };
+  skill9('tu-giac-noi-tiep', 'Tứ giác nội tiếp', [
+    'Tứ giác có bốn đỉnh nằm trên một đường tròn gọi là tứ giác nội tiếp đường tròn.',
+    'Trong tứ giác nội tiếp, tổng số đo hai góc đối diện bằng 180°.',
+    'Hình chữ nhật, hình vuông nội tiếp đường tròn có tâm là giao điểm hai đường chéo, bán kính bằng nửa đường chéo.'
+  ], {
+    1: [
+      function (R) {
+        const a = R.int(60, 125), t = R.pick([['A', 'C'], ['B', 'D'], ['C', 'A'], ['D', 'B']]);
+        return Q(quadFig() + '<p>Tứ giác ABCD nội tiếp đường tròn (O) có góc ' + t[0] + ' = ' + a + '°. Tính số đo góc ' + t[1] + '.</p>', 180 - a, 'Hai góc đối diện có tổng bằng 180°.', 'Góc ' + t[1] + ' = 180° − ' + a + '° = ' + (180 - a) + '°.', DEG);
+      },
+      function (R) {
+        return mc(R, R.pick(['Hình chữ nhật', 'Hình vuông', 'Hình thang cân']), R.sample(['Hình bình hành không có góc vuông', 'Hình thoi không có góc vuông', 'Hình thang vuông không phải hình chữ nhật', 'Tứ giác có hai góc đối đều là góc tù'], 3), 'Hình nào sau đây luôn nội tiếp được một đường tròn?', 'Kiểm tra tổng hai góc đối diện.', 'Hình này có tổng hai góc đối diện bằng 180°; các hình còn lại thì không.');
+      }
+    ],
+    2: [
+      function (R) {
+        const t = R.pick(TRIPLES);
+        return Q('Hình chữ nhật có hai cạnh dài ' + t[0] + ' cm và ' + t[1] + ' cm. Tính bán kính đường tròn ngoại tiếp hình chữ nhật.', t[2] / 2, 'Bán kính bằng nửa đường chéo.', 'Đường chéo = √' + ol(t[0] + '² + ' + t[1] + '²') + ' = ' + t[2] + ' cm; R = ' + N(t[2] / 2) + ' (cm).', CM);
+      },
+      function (R) {
+        const a = R.int(60, 120), b = R.int(60, 120), t = R.chance(0.5);
+        return Q('Tứ giác ABCD nội tiếp đường tròn có góc A = ' + a + '°, góc B = ' + b + '°. Tính số đo góc ' + (t ? 'C' : 'D') + '.', 180 - (t ? a : b), 'Góc A đối diện góc C, góc B đối diện góc D.', 'Góc ' + (t ? 'C' : 'D') + ' = 180° − ' + (t ? a : b) + '° = ' + (180 - (t ? a : b)) + '°.', DEG);
+      }
+    ],
+    3: [
+      function (R) {
+        const p = R.pick([[1, 2], [2, 3], [4, 5], [1, 3], [5, 7], [7, 8], [2, 7], [3, 7], [1, 5]]), u = 180 / (p[0] + p[1]);
+        return Q('Tứ giác ABCD nội tiếp đường tròn có góc A và góc C tỉ lệ với ' + p[0] + ' và ' + p[1] + '. Tính số đo góc A.', p[0] * u, 'Góc A + góc C = 180°.', 'Góc A = 180°' + DOT + fR(p[0], p[0] + p[1]) + ' = ' + (p[0] * u) + '°.', DEG);
+      },
+      function (R) {
+        const d = 2 * R.int(5, 35);
+        return Q('Tứ giác ABCD nội tiếp đường tròn, góc A lớn hơn góc C là ' + d + '°. Tính số đo góc C.', 90 - d / 2, 'Biết tổng và hiệu của hai góc.', 'Góc A + góc C = 180°, góc A − góc C = ' + d + '° nên góc C = (180° − ' + d + '°) : 2 = ' + (90 - d / 2) + '°.', DEG);
+      }
+    ]
+  });
+
+  const POLY = { 3: 'tam giác đều', 4: 'hình vuông', 5: 'ngũ giác đều', 6: 'lục giác đều', 8: 'bát giác đều', 9: 'đa giác đều 9 cạnh', 10: 'đa giác đều 10 cạnh', 12: 'đa giác đều 12 cạnh' };
+  const polyFig = function (n) { const pts = range(0, n - 1).map(function (i) { return cPt(-90 + 360 / n * i, 80); }); let s = gE([130, 105], 80, 80, 'ds'); pts.forEach(function (p, i) { s += gL(p, pts[(i + 1) % n]); }); return geo(260, 205, s + gD([130, 105]) + gT([124, 121], 'O') + gL([130, 105], pts[1], 'ds') + gL([130, 105], pts[2], 'ds'), cap(POLY[n]) + ' nội tiếp đường tròn tâm O'); };
+  skill9('da-giac-deu', 'Đa giác đều và phép quay', [
+    'Đa giác đều là đa giác lồi có tất cả các cạnh bằng nhau và tất cả các góc bằng nhau.',
+    'Tổng các góc của đa giác n cạnh bằng (n − 2) · 180°; mỗi góc của đa giác đều n cạnh bằng ' + fR('(n − 2) · 180°', 'n') + '.',
+    'Phép quay tâm O giữ nguyên đa giác đều n cạnh tâm O khi góc quay là bội của 360° : n.',
+    'Lục giác đều nội tiếp đường tròn bán kính R có cạnh bằng R.'
+  ], {
+    1: [
+      function (R) {
+        const n = R.pick([4, 5, 6, 8, 10, 12]);
+        return Q(polyFig(n) + '<p>' + cap(POLY[n]) + ' có tâm O. Hai đỉnh liên tiếp nhìn từ O dưới góc bao nhiêu độ (góc ở tâm ứng với một cạnh)?</p>', 360 / n, 'Các góc ở tâm bằng nhau và có tổng 360°.', '360° : ' + n + ' = ' + (360 / n) + '°.', DEG);
+      },
+      function (R) {
+        const x = R.int(3, 20);
+        return R.chance(0.5) ? Q('Lục giác đều nội tiếp đường tròn bán kính ' + x + ' cm. Tính độ dài cạnh của lục giác đều.', x, 'Lục giác đều được ghép từ 6 tam giác đều chung đỉnh O.', 'Cạnh của lục giác đều bằng bán kính: ' + x + ' cm.', CM)
+          : Q('Lục giác đều nội tiếp đường tròn bán kính ' + x + ' cm. Tính chu vi của lục giác đều.', 6 * x, 'Cạnh của lục giác đều bằng bán kính.', '6 · ' + x + ' = ' + (6 * x) + ' (cm).', CM);
+      }
+    ],
+    2: [
+      function (R) {
+        const n = R.pick([5, 6, 8, 9, 10, 12]);
+        return Q('Tính số đo mỗi góc của ' + POLY[n] + '.', (n - 2) * 180 / n, 'Tổng các góc bằng (n − 2) · 180°.', '(' + n + ' − 2) · 180° : ' + n + ' = ' + ((n - 2) * 180 / n) + '°.', DEG);
+      },
+      function (R) {
+        const n = R.pick([4, 5, 6, 8]), u = 360 / n, k = R.int(1, n - 1), w = R.sample([20, 50, 70, 80, 100, 110, 130, 140, 160, 200, 250].filter(function (x) { return x % u; }), 3);
+        return mc(R, (k * u) + '°', w.map(function (x) { return x + '°'; }), 'Phép quay thuận chiều tâm O với góc quay nào sau đây giữ nguyên ' + POLY[n] + ' tâm O?', 'Góc quay phải là bội của 360° : ' + n + '.', '360° : ' + n + ' = ' + u + '°; ' + (k * u) + '° = ' + k + DOT + u + '°.');
+      }
+    ],
+    3: [
+      function (R) {
+        const n = R.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), g = (n - 2) * 180 / n;
+        return Q('Mỗi góc của một đa giác đều bằng ' + g + '°. Đa giác đó có bao nhiêu cạnh?', n, 'Giải phương trình (n − 2) · 180 = ' + g + 'n.', '180n − 360 = ' + g + 'n nên ' + (180 - g) + 'n = 360, suy ra n = ' + n + '.', { unit: 'cạnh' });
+      },
+      function (R) {
+        const n = R.pick([3, 4, 5, 6, 8, 9, 10, 12]);
+        return Q('Có bao nhiêu phép quay thuận chiều tâm O, góc quay lớn hơn 0° và không vượt quá 360°, giữ nguyên ' + POLY[n] + ' tâm O?', n, 'Góc quay là bội của 360° : ' + n + '.', 'Các góc quay là 1; 2; …; ' + n + ' lần của ' + (360 / n) + '°: có ' + n + ' phép quay.');
+      }
+    ]
+  });
+
+  const PI314 = ' (lấy π ≈ 3,14)';
+  const cylFig = function (r, h) { return geo(230, 190, gE([110, 32], 60, 15) + gL([50, 32], [50, 150]) + gL([170, 32], [170, 150]) + gPath('M50 150A60 15 0 0 0 170 150') + gPath('M50 150A60 15 0 0 1 170 150', 'ds') + gL([110, 32], [170, 32]) + gD([110, 32]) + gT([142, 8], r, 'sm') + gT([198, 90], h, 'sm'), 'Hình trụ'); };
+  const coneFig = function (r, h, l) { return geo(250, 185, gL([120, 15], [55, 145]) + gL([120, 15], [185, 145]) + gPath('M55 145A65 16 0 0 0 185 145') + gPath('M55 145A65 16 0 0 1 185 145', 'ds') + gL([120, 15], [120, 145], 'ds') + gL([120, 145], [185, 145], 'ds') + gT([152, 171], r, 'sm') + (h ? gT([143, 112], h, 'sm') : '') + (l ? gT([184, 72], l, 'sm') : ''), 'Hình nón'); };
+  const sphFig = function (r) { return geo(220, 180, gE([110, 90], 72, 72) + gPath('M38 90A72 18 0 0 0 182 90') + gPath('M38 90A72 18 0 0 1 182 90', 'ds') + gL([110, 90], [182, 90], 'ds') + gD([110, 90]) + gT([144, 98], r, 'sm'), 'Hình cầu'); };
+  const cu = function (x) { return x + ' cm'; };
+  /* Đáp án dạng kπ: hỏi hệ số k */
+  const askPi = function (what, u) { return ' ' + what + ' bằng kπ ' + u + '. Tìm k.'; };
+  skill9('hinh-tru', 'Hình trụ', [
+    'Hình trụ bán kính đáy r, chiều cao h: diện tích xung quanh S = 2πrh.',
+    'Diện tích toàn phần bằng diện tích xung quanh cộng diện tích hai đáy: 2πrh + 2πr².',
+    'Thể tích: V = πr²h.'
+  ], {
+    1: [
+      function (R) {
+        const r = R.int(2, 10), h = R.int(3, 15), v = R.chance(0.5);
+        return Q(cylFig(cu(r), cu(h)) + '<p>Hình trụ có bán kính đáy ' + r + ' cm, chiều cao ' + h + ' cm.' + askPi(v ? 'Thể tích' : 'Diện tích xung quanh', v ? 'cm³' : 'cm²') + '</p>', v ? r * r * h : 2 * r * h, v ? 'V = πr²h.' : 'Sxq = 2πrh.', v ? 'V = π' + DOT + r + '²' + DOT + h + ' = ' + N(r * r * h) + 'π (cm³).' : 'Sxq = 2π' + DOT + r + DOT + h + ' = ' + (2 * r * h) + 'π (cm²).');
+      }
+    ],
+    2: [
+      function (R) {
+        const r = R.int(2, 10), h = R.int(3, 15);
+        return Q('Hình trụ có bán kính đáy ' + r + ' cm, chiều cao ' + h + ' cm. Tính thể tích hình trụ' + PI314 + '.', fix(3.14 * r * r * h), 'V = πr²h.', '3,14' + DOT + r + '²' + DOT + h + ' = ' + N(3.14 * r * r * h) + ' (cm³).', CM3);
+      },
+      function (R) {
+        const d = 2 * R.int(2, 8), h = R.int(3, 12), r = d / 2, k = 2 * r * h + 2 * r * r;
+        return Q('Hình trụ có đường kính đáy ' + d + ' cm, chiều cao ' + h + ' cm.' + askPi('Diện tích toàn phần', 'cm²'), k, 'Bán kính bằng nửa đường kính; cộng diện tích xung quanh với hai đáy.', 'r = ' + r + ' cm; 2π' + DOT + r + DOT + h + ' + 2π' + DOT + r + '² = ' + k + 'π (cm²).');
+      }
+    ],
+    3: [
+      function (R) {
+        const r = R.int(2, 9), h = R.int(3, 15);
+        return Q('Hình trụ có bán kính đáy ' + r + ' cm và thể tích ' + N(r * r * h) + 'π cm³. Tính chiều cao của hình trụ.', h, 'h = V : (πr²).', N(r * r * h) + 'π : ' + (r * r) + 'π = ' + h + ' (cm).', CM);
+      },
+      function (R) {
+        const r = R.int(3, 10), x = R.int(1, 4);
+        return Q('Một cốc nước dạng hình trụ có bán kính đáy (phía trong) ' + r + ' cm đang chứa nước. Thả chìm hoàn toàn một hòn sỏi vào cốc thì mực nước dâng thêm ' + x + ' cm và nước không tràn. Tính thể tích hòn sỏi' + PI314 + '.', fix(3.14 * r * r * x), 'Thể tích hòn sỏi bằng thể tích phần nước dâng lên.', 'V = 3,14' + DOT + r + '²' + DOT + x + ' = ' + N(3.14 * r * r * x) + ' (cm³).', CM3);
+      }
+    ]
+  });
+
+  skill9('hinh-non', 'Hình nón', [
+    'Hình nón bán kính đáy r, chiều cao h, đường sinh l: l² = r² + h².',
+    'Diện tích xung quanh: S = πrl. Diện tích toàn phần: πrl + πr².',
+    'Thể tích: V = ' + fR(1, 3) + 'πr²h.'
+  ], {
+    1: [
+      function (R) {
+        const r = R.int(2, 10), l = r + R.int(2, 10);
+        return Q(coneFig(cu(r), '', cu(l)) + '<p>Hình nón có bán kính đáy ' + r + ' cm, độ dài đường sinh ' + l + ' cm.' + askPi('Diện tích xung quanh', 'cm²') + '</p>', r * l, 'Sxq = πrl.', 'Sxq = π' + DOT + r + DOT + l + ' = ' + (r * l) + 'π (cm²).');
+      },
+      function (R) {
+        const r = R.int(2, 9), h = 3 * R.int(1, 6);
+        return Q(coneFig(cu(r), cu(h), '') + '<p>Hình nón có bán kính đáy ' + r + ' cm, chiều cao ' + h + ' cm.' + askPi('Thể tích', 'cm³') + '</p>', r * r * h / 3, 'V = πr²h : 3.', 'V = π' + DOT + r + '²' + DOT + h + DIV + '3 = ' + (r * r * h / 3) + 'π (cm³).');
+      }
+    ],
+    2: [
+      function (R) {
+        const t = R.pick(TRIPLES), i = R.int(0, 1);
+        return Q('Hình nón có bán kính đáy ' + t[i] + ' cm, chiều cao ' + t[1 - i] + ' cm. Tính độ dài đường sinh.', t[2], 'l² = r² + h².', 'l = √' + ol(t[i] + '² + ' + t[1 - i] + '²') + ' = ' + t[2] + ' (cm).', CM);
+      },
+      function (R) {
+        const r = R.int(2, 10), h = 3 * R.int(1, 5);
+        return Q('Hình nón có bán kính đáy ' + r + ' cm, chiều cao ' + h + ' cm. Tính thể tích hình nón' + PI314 + '.', fix(3.14 * r * r * h / 3), 'V = πr²h : 3.', '3,14' + DOT + r + '²' + DOT + h + DIV + '3 = ' + N(3.14 * r * r * h / 3) + ' (cm³).', CM3);
+      }
+    ],
+    3: [
+      function (R) {
+        const t = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]), i = R.int(0, 1), r = t[i], k = r * t[2];
+        return Q('Hình nón có bán kính đáy ' + r + ' cm, chiều cao ' + t[1 - i] + ' cm.' + askPi('Diện tích xung quanh', 'cm²'), k, 'Tính đường sinh trước.', 'l = √' + ol(r + '² + ' + t[1 - i] + '²') + ' = ' + t[2] + ' (cm); Sxq = π' + DOT + r + DOT + t[2] + ' = ' + k + 'π (cm²).');
+      },
+      function (R) {
+        const r = R.int(2, 8), h = R.int(1, 5) * 3;
+        return Q('Hình nón có bán kính đáy ' + r + ' cm và thể tích ' + (r * r * h / 3) + 'π cm³. Tính chiều cao của hình nón.', h, 'h = 3V : (πr²).', '3' + DOT + (r * r * h / 3) + 'π : ' + (r * r) + 'π = ' + h + ' (cm).', CM);
+      }
+    ]
+  });
+
+  skill9('hinh-cau', 'Hình cầu', [
+    'Mặt cầu bán kính R có diện tích S = 4πR².',
+    'Hình cầu bán kính R có thể tích V = ' + fR(4, 3) + 'πR³.',
+    'Cắt hình cầu bởi một mặt phẳng, phần chung là một hình tròn; mặt phẳng đi qua tâm cho hình tròn bán kính R (hình tròn lớn).'
+  ], {
+    1: [
+      function (R) {
+        const r = R.int(2, 15);
+        return Q(sphFig(cu(r)) + '<p>Mặt cầu có bán kính ' + r + ' cm.' + askPi('Diện tích mặt cầu', 'cm²') + '</p>', 4 * r * r, 'S = 4πR².', 'S = 4π' + DOT + r + '² = ' + (4 * r * r) + 'π (cm²).');
+      },
+      function (R) {
+        const r = 3 * R.int(1, 5);
+        return Q(sphFig(cu(r)) + '<p>Hình cầu có bán kính ' + r + ' cm.' + askPi('Thể tích', 'cm³') + '</p>', 4 * r * r * r / 3, 'V = 4πR³ : 3.', 'V = 4π' + DOT + r + '³ : 3 = ' + N(4 * r * r * r / 3) + 'π (cm³).');
+      }
+    ],
+    2: [
+      function (R) {
+        const d = 2 * R.int(2, 12), r = d / 2;
+        return Q('Một quả bóng dạng hình cầu có đường kính ' + d + ' cm. Tính diện tích bề mặt quả bóng' + PI314 + '.', fix(12.56 * r * r), 'Bán kính bằng nửa đường kính; S = 4πR².', '4 · 3,14' + DOT + r + '² = ' + N(12.56 * r * r) + ' (cm²).', CM2);
+      },
+      function (R) {
+        const r = 3 * R.int(1, 5);
+        return Q('Tính thể tích hình cầu có bán kính ' + r + ' cm' + PI314 + '.', fix(3.14 * 4 * r * r * r / 3), 'V = 4πR³ : 3.', '4 · 3,14' + DOT + r + '³ : 3 = ' + N(3.14 * 4 * r * r * r / 3) + ' (cm³).', CM3);
+      }
+    ],
+    3: [
+      function (R) {
+        const r = R.int(2, 15);
+        return Q('Mặt cầu có diện tích ' + N(4 * r * r) + 'π cm². Tính bán kính của mặt cầu.', r, 'R² = S : (4π).', 'R² = ' + N(4 * r * r) + ' : 4 = ' + (r * r) + ' nên R = ' + r + ' (cm).', CM);
+      },
+      function (R) {
+        const r = 3 * R.int(1, 4), k = 2 * r * r * r / 3;
+        return Q('Một hộp hình trụ chứa vừa khít một quả bóng hình cầu bán kính ' + r + ' cm (quả bóng chạm hai đáy và mặt xung quanh của hộp).' + askPi('Thể tích phần hộp nằm ngoài quả bóng', 'cm³'), k, 'Hộp có bán kính đáy ' + r + ' cm và chiều cao bằng đường kính quả bóng.', 'V hộp = π' + DOT + r + '²' + DOT + (2 * r) + ' = ' + N(2 * r * r * r) + 'π; V bóng = ' + N(4 * r * r * r / 3) + 'π; phần còn lại ' + N(k) + 'π (cm³).');
+      }
+    ]
+  });
+
+  /* ===== Lớp 6: thêm dạng bài cho các bài học kỳ 2 ===== */
+  const more = function (id, lv, gen) { SK[id].gens[lv].push(gen); };
+  const rowFig = function (names, xs) { return geo(300, 66, gL([10, 28], [290, 28]) + names.map(function (n, i) { return gD([xs[i], 28]) + gT([xs[i], 48], n); }).join(''), 'Các điểm ' + names.join(', ') + ' theo thứ tự trên một đường thẳng'); };
+  more('diem-duong-thang', 1, function (R) {
+    const n = R.shuffle(['A', 'B', 'C', 'D']), i = R.int(0, 1), j = i + 2, xs = [40, 40 + R.int(50, 75), 40 + R.int(110, 150), 250];
+    const ch = ['A', 'B', 'C', 'D'];
+    return { type: 'choice', fixed: true, choices: ch, answer: ch.indexOf(n[i + 1]), html: rowFig(n, xs) + '<p>Điểm nào nằm giữa hai điểm ' + n[i] + ' và ' + n[j] + '?</p>', hint: 'Đi từ ' + n[i] + ' đến ' + n[j] + ' ta gặp điểm nào?', explain: 'Điểm ' + n[i + 1] + ' nằm giữa hai điểm ' + n[i] + ' và ' + n[j] + '.' };
+  });
+  more('diem-duong-thang', 2, function (R) {
+    const n = R.int(2, 9);
+    return Q('Trên một đường thẳng lấy ' + n + ' điểm phân biệt. Có bao nhiêu tia có gốc là một trong các điểm đó và nằm trên đường thẳng đã cho?', 2 * n, 'Mỗi điểm trên đường thẳng là gốc chung của hai tia đối nhau.', '2' + DOT + n + ' = ' + (2 * n) + ' (tia).', { unit: 'tia' });
+  });
+  more('diem-duong-thang', 3, function (R) {
+    const n = R.int(4, 9), v = n * (n - 1) / 2;
+    return Q('Cho một số điểm phân biệt, trong đó không có ba điểm nào thẳng hàng. Kẻ các đường thẳng đi qua từng cặp điểm thì được ' + v + ' đường thẳng. Có bao nhiêu điểm?', n, 'Nếu có n điểm thì số đường thẳng là n · (n − 1) : 2.', 'n · (n − 1) = 2' + DOT + v + ' = ' + (2 * v) + ' = ' + n + DOT + (n - 1) + ' nên có ' + n + ' điểm.', { unit: 'điểm' });
+  });
+  more('doan-thang', 1, function (R) {
+    const a = R.int(3, 12), b = R.int(3, 12), c = R.int(3, 12), xs = [35, 35 + 230 * a / (a + b + c), 35 + 230 * (a + b) / (a + b + c), 265];
+    return Q(rowFig(['A', 'B', 'C', 'D'], xs) + '<p>Trong hình vẽ, AB = ' + a + ' cm, BC = ' + b + ' cm, CD = ' + c + ' cm. Độ dài đoạn thẳng AD là bao nhiêu xăng-ti-mét?</p>', a + b + c, 'Cộng ba đoạn liên tiếp.', a + ' + ' + b + ' + ' + c + ' = ' + (a + b + c) + ' (cm).', { unit: 'cm' });
+  });
+  more('doan-thang', 2, function (R) {
+    const a = R.int(2, 12), yes = R.chance(0.5), c = yes ? 2 * a : 2 * a + R.int(1, 5);
+    return yesno(yes, 'Điểm M nằm giữa hai điểm A và B. Biết AB = ' + c + ' cm, AM = ' + a + ' cm. M có phải là trung điểm của đoạn thẳng AB không?', 'Tính MB rồi so sánh với AM.', 'MB = ' + c + ' − ' + a + ' = ' + (c - a) + ' (cm)' + (yes ? ' = AM nên M là trung điểm của AB.' : ' ≠ AM nên M không là trung điểm của AB.'));
+  });
+  more('doan-thang', 3, function (R) {
+    const a = R.int(2, 12), b = R.int(2, 12);
+    return Q('Trên hai tia đối nhau Ox và Oy lần lượt lấy điểm A và B sao cho OA = ' + a + ' cm, OB = ' + b + ' cm. Độ dài đoạn thẳng AB là bao nhiêu xăng-ti-mét?', a + b, 'O nằm giữa A và B.', 'AB = OA + OB = ' + a + ' + ' + b + ' = ' + (a + b) + ' (cm).', { unit: 'cm' });
+  });
+  more('goc', 1, function (R) {
+    const t = R.int(0, 2), m = [R.int(25, 65), 90, R.int(115, 155)][t], a = -m * Math.PI / 180, O = [t === 2 ? 130 : 60, 125], x = [O[0] + 120, 125], y = [O[0] + 105 * Math.cos(a), O[1] + 105 * Math.sin(a)];
+    return { type: 'choice', fixed: true, choices: GOC.slice(), answer: t, html: geo(270, 150, gL(O, x) + gL(O, y) + gA(O, x, y, '', t === 1) + gT([O[0] - 4, 139], 'O') + gT([x[0] + 9, 125], 'x') + gT([y[0] + (t === 2 ? -10 : 11), y[1] - 2], 'y'), 'Góc xOy') + '<p>Góc xOy trong hình là góc gì?</p>', hint: 'So sánh với góc vuông (góc của tờ giấy).', explain: 'Góc xOy ' + ['nhỏ hơn góc vuông nên là góc nhọn.', 'có kí hiệu góc vuông nên là góc vuông.', 'lớn hơn góc vuông và nhỏ hơn góc bẹt nên là góc tù.'][t] };
+  });
+  more('goc', 2, function (R) {
+    const tu = R.chance(0.5), n = R.int(2, 4), a = R.sample(range(8, 88), tu ? 5 - n : n), b = R.sample(range(92, 178), tu ? n : 5 - n), l = R.shuffle(a.concat(b, [90]));
+    return Q('Cho các góc có số đo: ' + l.map(function (x) { return x + '°'; }).join('; ') + '. Có bao nhiêu góc ' + (tu ? 'tù' : 'nhọn') + '?', n, tu ? 'Góc tù lớn hơn 90° và nhỏ hơn 180°.' : 'Góc nhọn nhỏ hơn 90°.', 'Các góc ' + (tu ? 'tù' : 'nhọn') + ': ' + (tu ? b : a).slice().sort(function (x, y) { return x - y; }).map(function (x) { return x + '°'; }).join('; ') + '.', { unit: 'góc' });
+  });
+  more('doi-xung', 2, function (R) {
+    const c = R.pick(['N', 'S', 'Z', 'H', 'I', 'O', 'X']);
+    return mc(R, 'Chữ ' + c, R.sample(['A', 'M', 'T', 'U', 'V', 'Y', 'E', 'C', 'D', 'L'], 3).map(function (x) { return 'Chữ ' + x; }), 'Chữ cái in hoa nào sau đây có tâm đối xứng?', 'Quay chữ cái nửa vòng, chữ nào vẫn như cũ?', 'Quay chữ ' + c + ' nửa vòng quanh điểm chính giữa thì được chính nó.');
+  });
+  more('thong-ke', 2, function (R) {
+    const T = R.pick(TOPICS), v = distinctVals(R, 4, 2, 12, R.pick([1, 5])), k = R.pick(v.slice().sort(function (a, b) { return a - b; }).slice(0, 3)), n = v.filter(function (x) { return x > k; }).length;
+    return Q(barSVG(T.t, T.cats, [v]) + '<p>Có bao nhiêu ' + T.item + ' có số ' + T.unit + ' lớn hơn ' + k + '?</p>', n, 'So sánh số trên đầu mỗi cột với ' + k + '.', 'Các số lớn hơn ' + k + ': ' + v.filter(function (x) { return x > k; }).join('; ') + '. Có ' + n + ' ' + T.item + '.');
+  });
+  more('thong-ke', 3, function (R) {
+    const cats = ['6A', '6B', '6C', '6D']; let u, w, d; do { u = cats.map(function () { return R.int(8, 24); }); w = cats.map(function () { return R.int(8, 24); }); d = u.map(function (x, i) { return Math.abs(x - w[i]); }); } while (d.filter(function (x) { return x === Math.max.apply(null, d); }).length > 1);
+    const i = d.indexOf(Math.max.apply(null, d));
+    return { type: 'choice', fixed: true, choices: cats.map(function (c) { return 'Lớp ' + c; }), answer: i, html: barSVG('Số cây trồng được trong hai đợt', cats, [u, w], ['Đợt 1', 'Đợt 2']) + '<p>Lớp nào có số cây ở hai đợt chênh lệch nhiều nhất?</p>', hint: 'Tính hiệu hai cột của từng lớp.', explain: 'Các hiệu: ' + cats.map(function (c, j) { return c + ': ' + d[j]; }).join('; ') + '. Lớp ' + cats[i] + ' chênh lệch nhiều nhất.' };
+  });
+  more('xac-suat', 1, function (R) {
+    const n = R.int(1, 6), e = R.pick([['là số chẵn', function (x) { return x % 2 === 0; }], ['là số lẻ', function (x) { return x % 2 === 1; }], ['lớn hơn 3', function (x) { return x > 3; }], ['là số nguyên tố', isPrime], ['không vượt quá 2', function (x) { return x <= 2; }]]), y = e[1](n);
+    return yesno(y, 'Gieo một con xúc xắc được mặt ' + n + ' chấm. Sự kiện “Số chấm xuất hiện ' + e[0] + '” có xảy ra không?', 'Kiểm tra số ' + n + ' có thỏa mãn điều kiện không.', 'Số ' + n + (y ? ' ' : ' không ') + 'thỏa mãn nên sự kiện ' + (y ? 'xảy ra.' : 'không xảy ra.'));
+  });
+  more('xac-suat', 3, function (R) {
+    const n = R.pick([20, 25, 40, 50]), v = splitTotal(R, 3, n, 3, 1), i = R.int(0, 2), c = ['Đỏ', 'Xanh', 'Vàng'];
+    return Q(tableHTML('Kết quả quay vòng quay ' + n + ' lần', ['Màu', 'Số lần'], c.map(function (x, j) { return [x, String(v[j])]; })) + '<p>Tính xác suất thực nghiệm của sự kiện “Mũi tên không chỉ vào màu ' + c[i].toLowerCase() + '”.</p>', red(F(n - v[i], n)), 'Đếm số lần chỉ vào hai màu còn lại.', 'Có ' + n + ' − ' + v[i] + ' = ' + (n - v[i]) + ' lần; xác suất thực nghiệm = ' + fTo(n - v[i], n) + '.', { type: 'frac', placeholder: 'Ví dụ: 3/10' });
+  });
+
+  const PART79 = 'tập 1 phần Số và Đại số, tập 2 đủ các chương';
   const CUR = {
     kntt: { grade: 6, name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
       [1, 'Chương I. Tập hợp các số tự nhiên', [['Bài 1. Tập hợp', 'tap-hop'], ['Bài 2. Cách ghi số tự nhiên', 'so-tu-nhien'], ['Bài 3. Thứ tự trong tập hợp các số tự nhiên', 'so-tu-nhien'], ['Bài 4. Phép cộng và phép trừ số tự nhiên', 'tinh-N'], ['Bài 5. Phép nhân và phép chia số tự nhiên', 'tinh-N'], ['Bài 6. Lũy thừa với số mũ tự nhiên', 'luy-thua'], ['Bài 7. Thứ tự thực hiện các phép tính', 'thu-tu-phep-tinh']]],
@@ -5024,60 +6716,87 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       [2, 'Chương 5. Phân số và số thập phân', [['Bài 1. Phân số với tử và mẫu là số nguyên', 'phan-so'], ['Bài 2. So sánh các phân số. Hỗn số dương', 'so-sanh-phan-so'], ['Bài 3. Phép cộng và phép trừ phân số', 'cong-tru-phan-so'], ['Bài 4. Phép nhân và phép chia phân số', 'nhan-chia-phan-so'], ['Bài 5. Số thập phân', 'so-thap-phan'], ['Bài 6. Phép cộng và phép trừ số thập phân', 'tinh-thap-phan'], ['Bài 7. Phép nhân, phép chia số thập phân', 'tinh-thap-phan'], ['Bài 8. Ước lượng và làm tròn số', 'lam-tron'], ['Bài 9. Tỉ số. Tỉ số phần trăm', 'ti-so-phan-tram'], ['Bài 10. Hai bài toán về phân số', 'bai-toan-phan-so']]],
       [2, 'Chương 6. Hình học phẳng', [['Bài 1. Điểm. Đường thẳng', 'diem-duong-thang'], ['Bài 2. Hai đường thẳng cắt nhau, hai đường thẳng song song', 'diem-duong-thang'], ['Bài 3. Đoạn thẳng', 'doan-thang'], ['Bài 4. Tia', 'diem-duong-thang'], ['Bài 5. Góc', 'goc']]]
     ] },
-    /* Lớp 9: phần Số và Đại số (bỏ các chương Hình học, Thống kê và Xác suất) */
-    kntt9: { grade: 9, part: 'Số và Đại số', name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+    /* Lớp 9: tập 1 phần Số và Đại số, tập 2 đủ các chương */
+    kntt9: { grade: 9, part: PART79, name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
       [1, 'Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn', [['Bài 1. Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 2. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải bài toán bằng cách lập hệ phương trình', 'bai-toan-he-pt']]],
       [1, 'Chương II. Phương trình và bất phương trình bậc nhất một ẩn', [['Bài 4. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 5. Bất đẳng thức và tính chất', 'bat-dang-thuc'], ['Bài 6. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
       [1, 'Chương III. Căn bậc hai và căn bậc ba', [['Bài 7. Căn bậc hai và căn thức bậc hai', 'can-bac-hai'], ['Bài 8. Khai căn bậc hai với phép nhân và phép chia', 'khai-phuong'], ['Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai', 'bien-doi-can'], ['Bài 10. Căn bậc ba và căn thức bậc ba', 'can-bac-ba']]],
-      [2, 'Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 18. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 19. Phương trình bậc hai một ẩn', 'pt-bac-hai'], ['Bài 20. Định lí Viète và ứng dụng', 'viete'], ['Bài 21. Giải bài toán bằng cách lập phương trình', 'bai-toan-pt-bac-hai']]]
+      [2, 'Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 18. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 19. Phương trình bậc hai một ẩn', 'pt-bac-hai'], ['Bài 20. Định lí Viète và ứng dụng', 'viete'], ['Bài 21. Giải bài toán bằng cách lập phương trình', 'bai-toan-pt-bac-hai']]],
+      [2, 'Chương VII. Tần số và tần số tương đối', [['Bài 22. Bảng tần số và biểu đồ tần số', 'tan-so'], ['Bài 23. Bảng tần số tương đối và biểu đồ tần số tương đối', 'tan-so-tuong-doi'], ['Bài 24. Bảng tần số, tần số tương đối ghép nhóm và biểu đồ', 'ghep-nhom']], 'c7'],
+      [2, 'Chương VIII. Xác suất của biến cố trong một số mô hình xác suất đơn giản', [['Bài 25. Phép thử ngẫu nhiên và không gian mẫu', 'khong-gian-mau'], ['Bài 26. Xác suất của biến cố liên quan tới phép thử', 'xac-suat-9']], 'c8'],
+      [2, 'Chương IX. Đường tròn ngoại tiếp và đường tròn nội tiếp', [['Bài 27. Góc nội tiếp', 'goc-noi-tiep'], ['Bài 28. Đường tròn ngoại tiếp và đường tròn nội tiếp của một tam giác', 'duong-tron-ngoai-noi'], ['Bài 29. Tứ giác nội tiếp', 'tu-giac-noi-tiep'], ['Bài 30. Đa giác đều', 'da-giac-deu']], 'c9'],
+      [2, 'Chương X. Một số hình khối trong thực tiễn', [['Bài 31. Hình trụ và hình nón', 'hinh-tru hinh-non'], ['Bài 32. Hình cầu', 'hinh-cau']], 'c10']
     ] },
-    ctst9: { grade: 9, part: 'Số và Đại số', name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+    ctst9: { grade: 9, part: PART79, name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
       [1, 'Chương 1. Phương trình và hệ phương trình', [['Bài 1. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 2. Phương trình bậc nhất hai ẩn và hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt bai-toan-he-pt']]],
       [1, 'Chương 2. Bất đẳng thức. Bất phương trình bậc nhất một ẩn', [['Bài 1. Bất đẳng thức', 'bat-dang-thuc'], ['Bài 2. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
       [1, 'Chương 3. Căn thức', [['Bài 1. Căn bậc hai', 'can-bac-hai'], ['Bài 2. Căn bậc ba', 'can-bac-ba'], ['Bài 3. Tính chất của phép khai phương', 'khai-phuong'], ['Bài 4. Biến đổi đơn giản biểu thức chứa căn thức bậc hai', 'bien-doi-can']]],
-      [2, 'Chương 6. Hàm số y = ax² (a ≠ 0) và phương trình bậc hai một ẩn', [['Bài 1. Hàm số và đồ thị của hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
+      [2, 'Chương 6. Hàm số y = ax² (a ≠ 0) và phương trình bậc hai một ẩn', [['Bài 1. Hàm số và đồ thị của hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]],
+      [2, 'Chương 7. Một số yếu tố thống kê', [['Bài 1. Bảng tần số và biểu đồ tần số', 'tan-so'], ['Bài 2. Bảng tần số tương đối và biểu đồ tần số tương đối', 'tan-so-tuong-doi'], ['Bài 3. Biểu diễn số liệu ghép nhóm', 'ghep-nhom']], 'c7'],
+      [2, 'Chương 8. Một số yếu tố xác suất', [['Bài 1. Không gian mẫu và biến cố', 'khong-gian-mau'], ['Bài 2. Xác suất của biến cố', 'xac-suat-9']], 'c8'],
+      [2, 'Chương 9. Tứ giác nội tiếp. Đa giác đều', [['Bài 1. Đường tròn ngoại tiếp tam giác. Đường tròn nội tiếp tam giác', 'duong-tron-ngoai-noi'], ['Bài 2. Tứ giác nội tiếp', 'tu-giac-noi-tiep'], ['Bài 3. Đa giác đều và phép quay', 'da-giac-deu']], 'c9'],
+      [2, 'Chương 10. Các hình khối trong thực tiễn', [['Bài 1. Hình trụ', 'hinh-tru'], ['Bài 2. Hình nón', 'hinh-non'], ['Bài 3. Hình cầu', 'hinh-cau']], 'c10']
     ] },
-    cd9: { grade: 9, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+    cd9: { grade: 9, part: PART79, name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
       [1, 'Chương I. Phương trình và hệ phương trình bậc nhất', [['Bài 1. Phương trình quy về phương trình bậc nhất một ẩn', 'pt-quy-bac-nhat'], ['Bài 2. Phương trình bậc nhất hai ẩn. Hệ hai phương trình bậc nhất hai ẩn', 'he-pt'], ['Bài 3. Giải hệ hai phương trình bậc nhất hai ẩn', 'he-pt bai-toan-he-pt']]],
       [1, 'Chương II. Bất đẳng thức. Bất phương trình bậc nhất một ẩn', [['Bài 1. Bất đẳng thức', 'bat-dang-thuc'], ['Bài 2. Bất phương trình bậc nhất một ẩn', 'bpt-bac-nhat']]],
       [1, 'Chương III. Căn thức', [['Bài 1. Căn bậc hai và căn bậc ba của số thực', 'can-bac-hai can-bac-ba'], ['Bài 2. Một số phép tính về căn bậc hai của số thực', 'khai-phuong'], ['Bài 3. Căn thức bậc hai và căn thức bậc ba của biểu thức đại số', 'can-bac-hai can-bac-ba'], ['Bài 4. Một số phép biến đổi căn thức bậc hai của biểu thức đại số', 'bien-doi-can']]],
-      [2, 'Chương VII. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 1. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]]
+      [2, 'Chương VI. Một số yếu tố thống kê và xác suất', [['Bài 1. Mô tả và biểu diễn dữ liệu trên các bảng, biểu đồ', 'tan-so'], ['Bài 2. Tần số. Tần số tương đối', 'tan-so tan-so-tuong-doi'], ['Bài 3. Tần số ghép nhóm. Tần số tương đối ghép nhóm', 'ghep-nhom'], ['Bài 4. Phép thử ngẫu nhiên và không gian mẫu. Xác suất của biến cố', 'khong-gian-mau xac-suat-9']], 'c6'],
+      [2, 'Chương VII. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn', [['Bài 1. Hàm số y = ax² (a ≠ 0)', 'ham-so-ax2'], ['Bài 2. Phương trình bậc hai một ẩn', 'pt-bac-hai bai-toan-pt-bac-hai'], ['Bài 3. Định lí Viète', 'viete']]],
+      [2, 'Chương VIII. Đường tròn ngoại tiếp và đường tròn nội tiếp', [['Bài 1. Đường tròn ngoại tiếp tam giác. Đường tròn nội tiếp tam giác', 'duong-tron-ngoai-noi'], ['Bài 2. Tứ giác nội tiếp đường tròn', 'tu-giac-noi-tiep']], 'c8'],
+      [2, 'Chương IX. Đa giác đều', [['Bài 1. Đa giác đều. Hình đa giác đều trong thực tiễn', 'da-giac-deu'], ['Bài 2. Phép quay', 'da-giac-deu']], 'c9'],
+      [2, 'Chương X. Hình học trực quan', [['Bài 1. Hình trụ', 'hinh-tru'], ['Bài 2. Hình nón', 'hinh-non'], ['Bài 3. Hình cầu', 'hinh-cau']], 'c10']
     ] },
-    /* Lớp 7: phần Số và Đại số */
-    kntt7: { grade: 7, part: 'Số và Đại số', name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+    /* Lớp 7: tập 1 phần Số và Đại số, tập 2 đủ các chương */
+    kntt7: { grade: 7, part: PART79, name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
       [1, 'Chương I. Số hữu tỉ', [['Bài 1. Tập hợp các số hữu tỉ', 'so-huu-ti'], ['Bài 2. Cộng, trừ, nhân, chia số hữu tỉ', 'tinh-Q'], ['Bài 3. Lũy thừa với số mũ tự nhiên của một số hữu tỉ', 'luy-thua-Q'], ['Bài 4. Thứ tự thực hiện các phép tính. Quy tắc chuyển vế', 'chuyen-ve']]],
       [1, 'Chương II. Số thực', [['Bài 5. Làm quen với số thập phân vô hạn tuần hoàn', 'tp-vo-han lam-tron-7'], ['Bài 6. Số vô tỉ. Căn bậc hai số học', 'can-sh'], ['Bài 7. Tập hợp các số thực', 'so-thuc']]],
       [2, 'Chương VI. Tỉ lệ thức và đại lượng tỉ lệ', [['Bài 20. Tỉ lệ thức', 'ti-le-thuc'], ['Bài 21. Tính chất của dãy tỉ số bằng nhau', 'day-ti-so'], ['Bài 22. Đại lượng tỉ lệ thuận', 'ti-le-thuan'], ['Bài 23. Đại lượng tỉ lệ nghịch', 'ti-le-nghich']]],
-      [2, 'Chương VII. Biểu thức đại số và đa thức một biến', [['Bài 24. Biểu thức đại số', 'bieu-thuc-7'], ['Bài 25. Đa thức một biến', 'da-thuc-7'], ['Bài 26. Phép cộng và phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 27. Phép nhân đa thức một biến', 'nhan-dt7'], ['Bài 28. Phép chia đa thức một biến', 'chia-dt7']]]
+      [2, 'Chương VII. Biểu thức đại số và đa thức một biến', [['Bài 24. Biểu thức đại số', 'bieu-thuc-7'], ['Bài 25. Đa thức một biến', 'da-thuc-7'], ['Bài 26. Phép cộng và phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 27. Phép nhân đa thức một biến', 'nhan-dt7'], ['Bài 28. Phép chia đa thức một biến', 'chia-dt7']]],
+      [2, 'Chương VIII. Làm quen với biến cố và xác suất của biến cố', [['Bài 29. Làm quen với biến cố', 'bien-co-7'], ['Bài 30. Làm quen với xác suất của biến cố', 'xac-suat-7']], 'c8'],
+      [2, 'Chương IX. Quan hệ giữa các yếu tố trong một tam giác', [['Bài 31. Quan hệ giữa góc và cạnh đối diện trong một tam giác', 'goc-canh-7'], ['Bài 32. Quan hệ giữa đường vuông góc và đường xiên', 'duong-xien'], ['Bài 33. Quan hệ giữa ba cạnh của một tam giác', 'bdt-tam-giac'], ['Bài 34. Sự đồng quy của ba đường trung tuyến, ba đường phân giác trong một tam giác', 'trung-tuyen phan-giac-7'], ['Bài 35. Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác', 'trung-truc duong-cao']], 'c9'],
+      [2, 'Chương X. Một số hình khối trong thực tiễn', [['Bài 36. Hình hộp chữ nhật và hình lập phương', 'hinh-hop'], ['Bài 37. Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác', 'lang-tru']], 'c10']
     ] },
-    ctst7: { grade: 7, part: 'Số và Đại số', name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+    ctst7: { grade: 7, part: PART79, name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
       [1, 'Chương 1. Số hữu tỉ', [['Bài 1. Tập hợp các số hữu tỉ', 'so-huu-ti'], ['Bài 2. Các phép tính với số hữu tỉ', 'tinh-Q'], ['Bài 3. Lũy thừa của một số hữu tỉ', 'luy-thua-Q'], ['Bài 4. Quy tắc dấu ngoặc và quy tắc chuyển vế', 'chuyen-ve']]],
       [1, 'Chương 2. Số thực', [['Bài 1. Số vô tỉ. Căn bậc hai số học', 'tp-vo-han can-sh'], ['Bài 2. Số thực. Giá trị tuyệt đối của một số thực', 'so-thuc'], ['Bài 3. Làm tròn số và ước lượng kết quả', 'lam-tron-7']]],
       [2, 'Chương 6. Các đại lượng tỉ lệ', [['Bài 1. Tỉ lệ thức – Dãy tỉ số bằng nhau', 'ti-le-thuc day-ti-so'], ['Bài 2. Đại lượng tỉ lệ thuận', 'ti-le-thuan'], ['Bài 3. Đại lượng tỉ lệ nghịch', 'ti-le-nghich']]],
-      [2, 'Chương 7. Biểu thức đại số', [['Bài 1. Biểu thức số, biểu thức đại số', 'bieu-thuc-7'], ['Bài 2. Đa thức một biến', 'da-thuc-7'], ['Bài 3. Phép cộng và phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 4. Phép nhân và phép chia đa thức một biến', 'nhan-dt7 chia-dt7']]]
+      [2, 'Chương 7. Biểu thức đại số', [['Bài 1. Biểu thức số, biểu thức đại số', 'bieu-thuc-7'], ['Bài 2. Đa thức một biến', 'da-thuc-7'], ['Bài 3. Phép cộng và phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 4. Phép nhân và phép chia đa thức một biến', 'nhan-dt7 chia-dt7']]],
+      [2, 'Chương 8. Tam giác', [['Bài 1. Góc và cạnh của một tam giác', 'tong-goc-7 bdt-tam-giac'], ['Bài 2. Tam giác bằng nhau', 'tam-giac-bang-nhau'], ['Bài 3. Tam giác cân', 'tam-giac-can'], ['Bài 4. Đường vuông góc và đường xiên', 'duong-xien goc-canh-7'], ['Bài 5. Đường trung trực của một đoạn thẳng', 'trung-truc'], ['Bài 6. Tính chất ba đường trung trực của tam giác', 'trung-truc'], ['Bài 7. Tính chất ba đường trung tuyến của tam giác', 'trung-tuyen'], ['Bài 8. Tính chất ba đường cao của tam giác', 'duong-cao'], ['Bài 9. Tính chất ba đường phân giác của tam giác', 'phan-giac-7']], 'c8'],
+      [2, 'Chương 9. Một số yếu tố xác suất', [['Bài 1. Làm quen với biến cố ngẫu nhiên', 'bien-co-7'], ['Bài 2. Làm quen với xác suất của biến cố ngẫu nhiên', 'xac-suat-7']], 'c9']
     ] },
-    cd7: { grade: 7, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+    cd7: { grade: 7, part: PART79, name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
       [1, 'Chương I. Số hữu tỉ', [['Bài 1. Tập hợp ℚ các số hữu tỉ', 'so-huu-ti'], ['Bài 2. Cộng, trừ, nhân, chia số hữu tỉ', 'tinh-Q'], ['Bài 3. Phép tính lũy thừa với số mũ tự nhiên của một số hữu tỉ', 'luy-thua-Q'], ['Bài 4. Thứ tự thực hiện các phép tính. Quy tắc dấu ngoặc', 'chuyen-ve'], ['Bài 5. Biểu diễn thập phân của một số hữu tỉ', 'tp-vo-han']]],
       [1, 'Chương II. Số thực', [['Bài 1. Số vô tỉ. Căn bậc hai số học', 'can-sh'], ['Bài 2. Tập hợp ℝ các số thực', 'so-thuc'], ['Bài 3. Giá trị tuyệt đối của một số thực', 'so-thuc'], ['Bài 4. Làm tròn và ước lượng', 'lam-tron-7'], ['Bài 5. Tỉ lệ thức', 'ti-le-thuc'], ['Bài 6. Dãy tỉ số bằng nhau', 'day-ti-so'], ['Bài 7. Đại lượng tỉ lệ thuận', 'ti-le-thuan'], ['Bài 8. Đại lượng tỉ lệ nghịch', 'ti-le-nghich']]],
-      [2, 'Chương VI. Biểu thức đại số', [['Bài 1. Biểu thức số. Biểu thức đại số', 'bieu-thuc-7'], ['Bài 2. Đa thức một biến. Nghiệm của đa thức một biến', 'da-thuc-7'], ['Bài 3. Phép cộng, phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 4. Phép nhân đa thức một biến', 'nhan-dt7'], ['Bài 5. Phép chia đa thức một biến', 'chia-dt7']]]
+      [2, 'Chương V. Một số yếu tố thống kê và xác suất', [['Bài 1. Thu thập, phân loại và biểu diễn dữ liệu', 'du-lieu-7'], ['Bài 2. Phân tích và xử lí dữ liệu', 'du-lieu-7'], ['Bài 3. Biểu đồ đoạn thẳng', 'bieu-do-7'], ['Bài 4. Biểu đồ hình quạt tròn', 'bieu-do-7'], ['Bài 5. Biến cố trong một số trò chơi đơn giản', 'bien-co-7'], ['Bài 6. Xác suất của biến cố ngẫu nhiên trong một số trò chơi đơn giản', 'xac-suat-7']], 'c5'],
+      [2, 'Chương VI. Biểu thức đại số', [['Bài 1. Biểu thức số. Biểu thức đại số', 'bieu-thuc-7'], ['Bài 2. Đa thức một biến. Nghiệm của đa thức một biến', 'da-thuc-7'], ['Bài 3. Phép cộng, phép trừ đa thức một biến', 'cong-tru-dt7'], ['Bài 4. Phép nhân đa thức một biến', 'nhan-dt7'], ['Bài 5. Phép chia đa thức một biến', 'chia-dt7']]],
+      [2, 'Chương VII. Tam giác', [['Bài 1. Tổng các góc của một tam giác', 'tong-goc-7'], ['Bài 2. Quan hệ giữa góc và cạnh đối diện. Bất đẳng thức tam giác', 'goc-canh-7 bdt-tam-giac'], ['Bài 3. Hai tam giác bằng nhau', 'tam-giac-bang-nhau'], ['Bài 4. Trường hợp bằng nhau thứ nhất của tam giác: cạnh – cạnh – cạnh', 'tam-giac-bang-nhau'], ['Bài 5. Trường hợp bằng nhau thứ hai của tam giác: cạnh – góc – cạnh', 'tam-giac-bang-nhau'], ['Bài 6. Trường hợp bằng nhau thứ ba của tam giác: góc – cạnh – góc', 'tam-giac-bang-nhau'], ['Bài 7. Tam giác cân', 'tam-giac-can'], ['Bài 8. Đường vuông góc và đường xiên', 'duong-xien'], ['Bài 9. Đường trung trực của một đoạn thẳng', 'trung-truc'], ['Bài 10. Tính chất ba đường trung tuyến của tam giác', 'trung-tuyen'], ['Bài 11. Tính chất ba đường phân giác của tam giác', 'phan-giac-7'], ['Bài 12. Tính chất ba đường trung trực của tam giác', 'trung-truc'], ['Bài 13. Tính chất ba đường cao của tam giác', 'duong-cao']], 'c7']
     ] },
-    /* Lớp 8: phần Số và Đại số */
-    kntt8: { grade: 8, part: 'Số và Đại số', name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
+    /* Lớp 8: tập 1 phần Số và Đại số, tập 2 đủ các chương */
+    kntt8: { grade: 8, part: PART79, name: 'Kết nối tri thức với cuộc sống', short: 'Kết nối tri thức', chapters: [
       [1, 'Chương I. Đa thức', [['Bài 1. Đơn thức', 'don-thuc'], ['Bài 2. Đa thức', 'da-thuc-8'], ['Bài 3. Phép cộng và phép trừ đa thức', 'cong-tru-8'], ['Bài 4. Phép nhân đa thức', 'nhan-8'], ['Bài 5. Phép chia đa thức cho đơn thức', 'chia-8']]],
       [1, 'Chương II. Hằng đẳng thức đáng nhớ và ứng dụng', [['Bài 6. Hiệu hai bình phương. Bình phương của một tổng hay một hiệu', 'hdt-bp'], ['Bài 7. Lập phương của một tổng. Lập phương của một hiệu', 'hdt-lp'], ['Bài 8. Tổng và hiệu hai lập phương', 'hdt-lp'], ['Bài 9. Phân tích đa thức thành nhân tử', 'phan-tich']]],
       [2, 'Chương VI. Phân thức đại số', [['Bài 21. Phân thức đại số', 'phan-thuc'], ['Bài 22. Tính chất cơ bản của phân thức đại số', 'phan-thuc'], ['Bài 23. Phép cộng và phép trừ phân thức đại số', 'cong-tru-pt'], ['Bài 24. Phép nhân và phép chia phân thức đại số', 'nhan-chia-pt']]],
-      [2, 'Chương VII. Phương trình bậc nhất và hàm số bậc nhất', [['Bài 25. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 26. Giải bài toán bằng cách lập phương trình', 'bai-toan-pt'], ['Bài 27. Khái niệm hàm số và đồ thị của hàm số', 'ham-so'], ['Bài 28. Hàm số bậc nhất và đồ thị của hàm số bậc nhất', 'ham-so-bac-nhat'], ['Bài 29. Hệ số góc của đường thẳng', 'he-so-goc']]]
+      [2, 'Chương VII. Phương trình bậc nhất và hàm số bậc nhất', [['Bài 25. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 26. Giải bài toán bằng cách lập phương trình', 'bai-toan-pt'], ['Bài 27. Khái niệm hàm số và đồ thị của hàm số', 'ham-so'], ['Bài 28. Hàm số bậc nhất và đồ thị của hàm số bậc nhất', 'ham-so-bac-nhat'], ['Bài 29. Hệ số góc của đường thẳng', 'he-so-goc']]],
+      [2, 'Chương VIII. Mở đầu về tính xác suất của biến cố', [['Bài 30. Kết quả có thể và kết quả thuận lợi', 'xac-suat-8'], ['Bài 31. Cách tính xác suất của biến cố bằng tỉ số', 'xac-suat-8'], ['Bài 32. Mối liên hệ giữa xác suất thực nghiệm với xác suất và ứng dụng', 'xs-thuc-nghiem-8']], 'c8'],
+      [2, 'Chương IX. Tam giác đồng dạng', [['Bài 33. Hai tam giác đồng dạng', 'dong-dang'], ['Bài 34. Ba trường hợp đồng dạng của hai tam giác', 'th-dong-dang'], ['Bài 35. Định lí Pythagore và ứng dụng', 'pythagore'], ['Bài 36. Các trường hợp đồng dạng của hai tam giác vuông', 'dong-dang-vuong'], ['Bài 37. Hình đồng dạng', 'hinh-dong-dang']], 'c9'],
+      [2, 'Chương X. Một số hình khối trong thực tiễn', [['Bài 38. Hình chóp tam giác đều', 'hinh-chop'], ['Bài 39. Hình chóp tứ giác đều', 'hinh-chop']], 'c10']
     ] },
-    ctst8: { grade: 8, part: 'Số và Đại số', name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
+    ctst8: { grade: 8, part: PART79, name: 'Chân trời sáng tạo', short: 'Chân trời sáng tạo', chapters: [
       [1, 'Chương 1. Biểu thức đại số', [['Bài 1. Đơn thức và đa thức nhiều biến', 'don-thuc da-thuc-8'], ['Bài 2. Các phép toán với đa thức nhiều biến', 'cong-tru-8 nhan-8 chia-8'], ['Bài 3. Hằng đẳng thức đáng nhớ', 'hdt-bp hdt-lp'], ['Bài 4. Phân tích đa thức thành nhân tử', 'phan-tich'], ['Bài 5. Phân thức đại số', 'phan-thuc'], ['Bài 6. Cộng, trừ phân thức', 'cong-tru-pt'], ['Bài 7. Nhân, chia phân thức', 'nhan-chia-pt']]],
       [2, 'Chương 5. Hàm số và đồ thị', [['Bài 1. Khái niệm hàm số', 'ham-so'], ['Bài 2. Tọa độ của một điểm và đồ thị của hàm số', 'ham-so'], ['Bài 3. Hàm số bậc nhất y = ax + b (a ≠ 0)', 'ham-so-bac-nhat'], ['Bài 4. Hệ số góc của đường thẳng', 'he-so-goc']]],
-      [2, 'Chương 6. Phương trình', [['Bài 1. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 2. Giải bài toán bằng cách lập phương trình bậc nhất một ẩn', 'bai-toan-pt']]]
+      [2, 'Chương 6. Phương trình', [['Bài 1. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 2. Giải bài toán bằng cách lập phương trình bậc nhất một ẩn', 'bai-toan-pt']]],
+      [2, 'Chương 7. Định lí Thalès', [['Bài 1. Định lí Thalès trong tam giác', 'thales'], ['Bài 2. Đường trung bình của tam giác', 'duong-trung-binh'], ['Bài 3. Tính chất đường phân giác của tam giác', 'phan-giac-8']], 'c7'],
+      [2, 'Chương 8. Hình đồng dạng', [['Bài 1. Hai tam giác đồng dạng', 'dong-dang'], ['Bài 2. Các trường hợp đồng dạng của hai tam giác', 'th-dong-dang'], ['Bài 3. Các trường hợp đồng dạng của hai tam giác vuông', 'dong-dang-vuong'], ['Bài 4. Hai hình đồng dạng', 'hinh-dong-dang']], 'c8'],
+      [2, 'Chương 9. Một số yếu tố xác suất', [['Bài 1. Mô tả xác suất bằng tỉ số', 'xac-suat-8'], ['Bài 2. Xác suất lí thuyết và xác suất thực nghiệm', 'xs-thuc-nghiem-8']], 'c9']
     ] },
-    cd8: { grade: 8, part: 'Số và Đại số', name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
+    cd8: { grade: 8, part: PART79, name: 'Cánh Diều', short: 'Cánh Diều', chapters: [
       [1, 'Chương I. Đa thức nhiều biến', [['Bài 1. Đơn thức nhiều biến. Đa thức nhiều biến', 'don-thuc da-thuc-8'], ['Bài 2. Các phép tính với đa thức nhiều biến', 'cong-tru-8 nhan-8 chia-8'], ['Bài 3. Hằng đẳng thức đáng nhớ', 'hdt-bp hdt-lp'], ['Bài 4. Vận dụng hằng đẳng thức vào phân tích đa thức thành nhân tử', 'phan-tich']]],
       [1, 'Chương II. Phân thức đại số', [['Bài 1. Phân thức đại số', 'phan-thuc'], ['Bài 2. Phép cộng, phép trừ phân thức đại số', 'cong-tru-pt'], ['Bài 3. Phép nhân, phép chia phân thức đại số', 'nhan-chia-pt']]],
       [1, 'Chương III. Hàm số và đồ thị', [['Bài 1. Hàm số', 'ham-so'], ['Bài 2. Mặt phẳng tọa độ. Đồ thị của hàm số', 'ham-so'], ['Bài 3. Hàm số bậc nhất y = ax + b (a ≠ 0)', 'ham-so-bac-nhat'], ['Bài 4. Đồ thị của hàm số bậc nhất y = ax + b (a ≠ 0)', 'ham-so-bac-nhat he-so-goc']]],
-      [2, 'Chương VII. Phương trình bậc nhất một ẩn', [['Bài 1. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 2. Ứng dụng của phương trình bậc nhất một ẩn', 'bai-toan-pt']]]
+      [2, 'Chương VI. Một số yếu tố thống kê và xác suất', [['Bài 1. Thu thập và phân loại dữ liệu', 'du-lieu-8'], ['Bài 2. Mô tả và biểu diễn dữ liệu trên các bảng, biểu đồ', 'du-lieu-8'], ['Bài 3. Phân tích và xử lí dữ liệu thu được ở dạng bảng, biểu đồ', 'du-lieu-8'], ['Bài 4. Xác suất của biến cố ngẫu nhiên trong một số trò chơi đơn giản', 'xac-suat-8'], ['Bài 5. Xác suất thực nghiệm của một biến cố trong một số trò chơi đơn giản', 'xs-thuc-nghiem-8']], 'c6'],
+      [2, 'Chương VII. Phương trình bậc nhất một ẩn', [['Bài 1. Phương trình bậc nhất một ẩn', 'pt-bac-nhat'], ['Bài 2. Ứng dụng của phương trình bậc nhất một ẩn', 'bai-toan-pt']]],
+      [2, 'Chương VIII. Tam giác đồng dạng. Hình đồng dạng', [['Bài 1. Định lí Thalès trong tam giác', 'thales'], ['Bài 2. Ứng dụng của định lí Thalès trong tam giác', 'thales'], ['Bài 3. Đường trung bình của tam giác', 'duong-trung-binh'], ['Bài 4. Tính chất đường phân giác của tam giác', 'phan-giac-8'], ['Bài 5. Tam giác đồng dạng', 'dong-dang'], ['Bài 6. Trường hợp đồng dạng thứ nhất của tam giác', 'th-dong-dang'], ['Bài 7. Trường hợp đồng dạng thứ hai của tam giác', 'th-dong-dang'], ['Bài 8. Trường hợp đồng dạng thứ ba của tam giác', 'th-dong-dang dong-dang-vuong'], ['Bài 9. Hình đồng dạng', 'hinh-dong-dang'], ['Bài 10. Hình đồng dạng trong thực tiễn', 'hinh-dong-dang']], 'c8']
     ] }
   };
   const GRADES = [6, 7, 8, 9];
@@ -5088,14 +6807,16 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     if (LCACHE[series]) return LCACHE[series];
     const c = CUR[series], out = [];
     if (!c) return [];
+    let num = 0;
     c.chapters.forEach(function (ch, ci) {
-      const all = [];
+      /* Mã bài lưu trong dữ liệu của bé: chương thêm sau có khóa riêng (ch[3]) để mã của các bài cũ không đổi */
+      const all = [], key = ch[3] || String(++num);
       ch[2].forEach(function (l, li) {
         const sk = l[1].split(' ');
         sk.forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); });
-        out.push({ id: series + '-' + (ci + 1) + '-' + (li + 1), title: l[0], skills: sk, vol: ch[0], ch: ci + 1, chTitle: ch[1], review: false });
+        out.push({ id: series + '-' + key + '-' + (li + 1), title: l[0], skills: sk, vol: ch[0], ch: ci + 1, chTitle: ch[1], review: false });
       });
-      out.push({ id: series + '-' + (ci + 1) + '-on', title: 'Ôn tập ' + ch[1].split('.')[0] + ' (luyện tập chung, bài tập cuối chương)', skills: all, vol: ch[0], ch: ci + 1, chTitle: ch[1], review: true });
+      out.push({ id: series + '-' + key + '-on', title: 'Ôn tập ' + ch[1].split('.')[0] + ' (luyện tập chung, bài tập cuối chương)', skills: all, vol: ch[0], ch: ci + 1, chTitle: ch[1], review: true });
     });
     out.forEach(function (l, i) { l.order = i; });
     LCACHE[series] = out;
@@ -5454,19 +7175,25 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     ['Phương trình bậc nhất', ['pt-quy-bac-nhat', 'he-pt', 'bai-toan-he-pt']],
     ['Bất phương trình', ['bat-dang-thuc', 'bpt-bac-nhat']],
     ['Căn thức', ['can-bac-hai', 'khai-phuong', 'bien-doi-can', 'can-bac-ba']],
-    ['Phương trình bậc hai', ['ham-so-ax2', 'pt-bac-hai', 'viete', 'bai-toan-pt-bac-hai']]
+    ['Phương trình bậc hai', ['ham-so-ax2', 'pt-bac-hai', 'viete', 'bai-toan-pt-bac-hai']],
+    ['Hình học', ['goc-noi-tiep', 'duong-tron-ngoai-noi', 'tu-giac-noi-tiep', 'da-giac-deu', 'hinh-tru', 'hinh-non', 'hinh-cau']],
+    ['Thống kê, xác suất', ['tan-so', 'tan-so-tuong-doi', 'ghep-nhom', 'khong-gian-mau', 'xac-suat-9']]
   ];
   const STRANDS7 = [
     ['Số hữu tỉ', ['so-huu-ti', 'tinh-Q', 'luy-thua-Q', 'chuyen-ve']],
     ['Số thực', ['tp-vo-han', 'lam-tron-7', 'can-sh', 'so-thuc']],
     ['Đại lượng tỉ lệ', ['ti-le-thuc', 'day-ti-so', 'ti-le-thuan', 'ti-le-nghich']],
-    ['Biểu thức đại số', ['bieu-thuc-7', 'da-thuc-7', 'cong-tru-dt7', 'nhan-dt7', 'chia-dt7']]
+    ['Biểu thức đại số', ['bieu-thuc-7', 'da-thuc-7', 'cong-tru-dt7', 'nhan-dt7', 'chia-dt7']],
+    ['Hình học', ['tong-goc-7', 'goc-canh-7', 'bdt-tam-giac', 'tam-giac-bang-nhau', 'tam-giac-can', 'duong-xien', 'trung-truc', 'trung-tuyen', 'phan-giac-7', 'duong-cao', 'hinh-hop', 'lang-tru']],
+    ['Thống kê, xác suất', ['du-lieu-7', 'bieu-do-7', 'bien-co-7', 'xac-suat-7']]
   ];
   const STRANDS8 = [
     ['Đa thức', ['don-thuc', 'da-thuc-8', 'cong-tru-8', 'nhan-8', 'chia-8']],
     ['Hằng đẳng thức', ['hdt-bp', 'hdt-lp', 'phan-tich']],
     ['Phân thức đại số', ['phan-thuc', 'cong-tru-pt', 'nhan-chia-pt']],
-    ['Phương trình, hàm số', ['pt-bac-nhat', 'bai-toan-pt', 'ham-so', 'ham-so-bac-nhat', 'he-so-goc']]
+    ['Phương trình, hàm số', ['pt-bac-nhat', 'bai-toan-pt', 'ham-so', 'ham-so-bac-nhat', 'he-so-goc']],
+    ['Hình học', ['thales', 'duong-trung-binh', 'phan-giac-8', 'dong-dang', 'th-dong-dang', 'pythagore', 'dong-dang-vuong', 'hinh-dong-dang', 'hinh-chop']],
+    ['Thống kê, xác suất', ['du-lieu-8', 'xac-suat-8', 'xs-thuc-nghiem-8']]
   ];
   const strands = function () { return ({ 7: STRANDS7, 8: STRANDS8, 9: STRANDS9 })[data && data.grade] || STRANDS6; };
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -5817,7 +7544,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
       field('Nickname', '<input type="text" name="nick" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Ví dụ: Bin">') +
       '<p class="note">Nickname dùng để đăng nhập và để chào bé, từ 2 đến 20 ký tự.</p>' +
       '<div class="grid2">' + field('Mật khẩu (ít nhất 4 ký tự)', pwInput('pw')) + field('Nhập lại mật khẩu', pwInput('pw2')) + '</div>' +
-      '<fieldset><legend>Lớp</legend><div class="grades">' + grades.join('') + '</div><p class="note">Hiện có Lớp 6, 7, 8 và 9 (Toán lớp 7, 8, 9: phần Số và Đại số). Các lớp khác sắp có.</p></fieldset>' +
+      '<fieldset><legend>Lớp</legend><div class="grades">' + grades.join('') + '</div><p class="note">Hiện có Lớp 6, 7, 8 và 9 (Toán lớp 7, 8, 9: phần Số và Đại số của tập 1 và đủ các chương của tập 2). Các lớp khác sắp có.</p></fieldset>' +
       field('Email phụ huynh', '<input type="email" name="email" maxlength="80" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="phuhuynh@email.com">') +
       '<p class="note">Dùng để xác minh khi bé quên mật khẩu và để phụ huynh nhận báo cáo, gửi từ Góc phụ huynh. Website không tự gửi email.</p>' +
       '<p class="err" role="alert"></p><button class="btn wide" type="submit">Đăng ký</button></form>' +
@@ -5872,7 +7599,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     const h = new Date().getHours();
     return { text: h < 5 ? 'Chào buổi tối' : h < 11 ? 'Chào buổi sáng' : h < 13 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối', night: h >= 18 || h < 5 };
   }
-  function mathSub() { const cur = curLesson(); return (data.grade > 6 ? 'Số và Đại số · ' : '') + (!data.series ? 'Chọn bộ sách để bắt đầu' : !cur ? 'Chọn bài đang học' : cur.title); }
+  function mathSub() { const cur = curLesson(); return !data.series ? 'Chọn bộ sách để bắt đầu' : !cur ? 'Chọn bài đang học' : cur.title; }
   function vHome() {
     const g = greeting(), A = data.attempts, nToday = sum(A.filter(function (a) { return new Date(a.at).toDateString() === today(); }).map(function (a) { return a.total; })), done = doneToday('daily');
     const hero = '<section class="hero"><div class="hart">' + heroArt(data.child.avatar) + '</div><div class="htxt"><p class="eyebrow">Lớp ' + data.grade + '</p><h2>' + g.text + ', ' + esc(data.child.name) + '! ' + icon(g.night ? 'moon' : 'sun', 'sunic') + '</h2>' +
@@ -5890,7 +7617,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
     return hero + subjects + tiles;
   }
   function vSeries() {
-    return '<p class="lead">Sách Toán ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (data.grade > 6 ? ' Vở Toán lớp ' + data.grade + ' hiện có phần Số và Đại số.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade).map(function (k) {
+    return '<p class="lead">Sách Toán ' + data.grade + ' của con thuộc bộ nào? Tên bộ sách in trên bìa. Chọn xong, con chọn bài đang học.' + (data.grade > 6 ? ' Vở Toán lớp ' + data.grade + ' hiện có phần Số và Đại số của tập 1 và đủ các chương của tập 2.' : '') + '</p><div class="sergrid">' + E.seriesOf(data.grade).map(function (k) {
       const on = data.series === k;
       return '<button class="sercard' + (on ? ' on' : '') + '" data-act="set-series" data-k="' + k + '" aria-pressed="' + on + '">' + bookArt(SERIES[k].color, data.grade) + '<b>' + esc(E.CUR[k].name) + '</b><small>' + SERIES[k].pub + '</small></button>';
     }).join('') + '</div>';
@@ -6068,7 +7795,7 @@ details p { margin: 0 0 4px; line-height: 1.6; }
   function vLesson() {
     const L = E.lessons(data.series), pick = ui.pick || data.lessonId, chs = [];
     L.forEach(function (l) { let c = chs.filter(function (x) { return x.ch === l.ch; })[0]; if (!c) chs.push(c = { ch: l.ch, vol: l.vol, title: l.chTitle, items: [] }); c.items.push(l); });
-    return '<p class="lead">Mở sách Toán ' + data.grade + ' (' + esc(E.CUR[data.series].name) + (E.CUR[data.series].part ? ', phần ' + esc(E.CUR[data.series].part) : '') + '), tìm bài đang học rồi chọn ở dưới. Có thể ghi thêm số trang.</p>' +
+    return '<p class="lead">Mở sách Toán ' + data.grade + ' (' + esc(E.CUR[data.series].name) + (E.CUR[data.series].part ? ', ' + esc(E.CUR[data.series].part) : '') + '), tìm bài đang học rồi chọn ở dưới. Có thể ghi thêm số trang.</p>' +
       '<div class="card picker"><label class="fld"><span>Tìm nhanh theo số bài hoặc tên bài</span><input type="search" id="lsearch" placeholder="Ví dụ: 15 hoặc dấu ngoặc" autocomplete="off"></label>' +
       '<div class="tabs" role="tablist">' + [1, 2].map(function (v) { return '<button class="tab' + (v === ui.vol ? ' on' : '') + '" role="tab" aria-selected="' + (v === ui.vol) + '" data-act="vol" data-v="' + v + '">Tập ' + v + '</button>'; }).join('') + '</div>' +
       '<div class="lessons">' + chs.map(function (c) {
